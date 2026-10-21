@@ -245,8 +245,11 @@
       if (typeof Logger !== 'undefined' && typeof Logger.log === 'function') {
         Logger.log('Báo cáo điền đơn J&T (Fill Report)', JSON.stringify(results));
       }
-    }
+    },
+
+    setPaymentMethod: setJTPaymentMethod
   };
 
+  globalThis.setJTPaymentMethod = setJTPaymentMethod;
   globalThis.JTAdapter = JTAdapter;
 })();

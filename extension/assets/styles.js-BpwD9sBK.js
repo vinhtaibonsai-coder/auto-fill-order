@@ -3858,6 +3858,28 @@
     white-space: nowrap;
     max-width: 100%;
 }
+.af-compare-pill-action {
+    font-size: 11px;
+    font-weight: 750;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 2.5px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+.af-compare-pill-action:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1e40af;
+    transform: translateY(-1px);
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.15);
+}
 
 /* Administrative Divisions Breakdown Chips */
 .af-geo-carrier-note {

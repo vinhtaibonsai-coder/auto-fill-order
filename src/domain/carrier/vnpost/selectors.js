@@ -54,7 +54,7 @@
       'input[name="PROP0018"]',
       'input[name*="COD" i]'
     ],
-    shipFeeKeywords: ['thu phí ship', 'thu ship', 'thu cước ship', 'thu cước vận chuyển', 'người gửi trả cước'],
+    shipFeeKeywords: ['thu phí ship', 'thu ship', 'thu cước ship', 'thu cước vận chuyển', 'thu tiền cước người nhận', 'người nhận trả cước', 'thu cước người nhận', 'cước người nhận', 'thu cước', 'thu phí vận chuyển'],
     accountSelectors: [
       'span.name___WfKAK',
       'span[class*="name___"]',

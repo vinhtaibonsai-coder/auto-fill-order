@@ -95,12 +95,33 @@
 
   function setVNPostShipFee(enable) {
     try {
-      const rows = Array.from(document.querySelectorAll('tr.g-tr, tr, [role="row"]'));
+      // 1. Kiểm tra Ant Design radio group nếu VNPost hiển thị dạng chọn Radio (Người gửi trả vs Người nhận trả)
+      const radioWrappers = Array.from(document.querySelectorAll('.ant-radio-wrapper, label.ant-radio-wrapper, .ant-radio'));
+      for (const rw of radioWrappers) {
+        const txt = (rw.innerText || rw.textContent || '').trim().toLowerCase();
+        const isTarget = enable 
+          ? (/người\s*nhận|khách\s*trả|người\s*nhận\s*thanh\s*toán/i.test(txt))
+          : (/người\s*gửi|shop\s*trả|người\s*gửi\s*thanh\s*toán/i.test(txt));
+        if (isTarget) {
+          const isChecked = rw.classList.contains('ant-radio-wrapper-checked') ||
+                            rw.classList.contains('ant-radio-checked') ||
+                            !!rw.querySelector('input[type="radio"]:checked');
+          if (!isChecked) {
+            const clickEl = rw.querySelector('input[type="radio"]') || rw;
+            if (typeof simulateFullClick === 'function') simulateFullClick(clickEl);
+            else clickEl.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: typeof window !== 'undefined' ? window : null }));
+          }
+          return true;
+        }
+      }
+
+      // 2. Kiểm tra checkbox trong bảng dịch vụ cộng thêm (Dịch vụ thu cước ship)
+      const rows = Array.from(document.querySelectorAll('tr.g-tr, tr, [role="row"], .ant-table-row'));
       let shipFeeRow = rows.find(row => {
         const text = row.innerText?.toLowerCase();
         if (!text) return false;
         // Bỏ qua row liên quan hủy đơn, khai giá, bảo hiểm
-        if (/hủy|khai giá|bảo hiểm/i.test(text)) return false;
+        if (/hủy|khai giá|bảo hiểm|hoàn/i.test(text)) return false;
         return VNPOST_SELECTORS.shipFeeKeywords.some(kw => text.includes(kw));
       });
 
@@ -115,7 +136,7 @@
         const label = Array.from(document.querySelectorAll('label, span')).find(el => {
           const text = el.innerText?.toLowerCase() || '';
           // Bỏ qua nhãn liên quan hủy đơn, khai giá, bảo hiểm
-          if (/hủy|khai giá|bảo hiểm/i.test(text)) return false;
+          if (/hủy|khai giá|bảo hiểm|hoàn/i.test(text)) return false;
           return VNPOST_SELECTORS.shipFeeKeywords.some(kw => text.includes(kw));
         });
         if (label) {
@@ -126,13 +147,16 @@
 
       if (checkbox) {
         if (enable && !checkbox.checked) {
-          checkbox.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: typeof window !== 'undefined' ? window : null }));
+          if (typeof simulateFullClick === 'function') simulateFullClick(checkbox);
+          else checkbox.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: typeof window !== 'undefined' ? window : null }));
           return true;
         }
         if (!enable && checkbox.checked) {
-          checkbox.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: typeof window !== 'undefined' ? window : null }));
+          if (typeof simulateFullClick === 'function') simulateFullClick(checkbox);
+          else checkbox.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: typeof window !== 'undefined' ? window : null }));
           return true;
         }
+        return true;
       }
       return false;
     } catch (e) { console.warn('setVNPostShipFee error', e); return false; }
@@ -678,20 +702,19 @@
         setTimeout(() => autoCOD(codAmount), 2200);
       }
 
-      // Thu phí ship: thực hiện SAU khi form đã điền xong
-      // (delay 500ms để đảm bảo checkbox đã hiện sau khi form load)
-      if (collectFee) {
-        setTimeout(() => {
-          const ok = setVNPostShipFee(true);
-          if (!ok) {
-            // Thử lần 2 sau 1 giây nếu lần đầu chưa tìm thấy checkbox
-            setTimeout(() => setVNPostShipFee(true), 1000);
-          }
-        }, 500);
-      }
-    }
+      // Đồng bộ Người trả cước: thực hiện SAU khi form đã load dịch vụ
+      setTimeout(() => {
+        const ok = setVNPostShipFee(Boolean(collectFee));
+        if (!ok) {
+          setTimeout(() => setVNPostShipFee(Boolean(collectFee)), 1000);
+        }
+      }, 500);
+    },
+
+    setShipFee: setVNPostShipFee
 
   };
 
+  globalThis.setVNPostShipFee = setVNPostShipFee;
   globalThis.VNPostAdapter = VNPostAdapter;
 })();

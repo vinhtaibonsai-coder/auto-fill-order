@@ -363,12 +363,12 @@ const OrderProcessor = {
       if (!text) return false;
       const low = text.toLowerCase();
 
-      // Rule 1: Kiểm tra quy tắc PHỦ ĐỊNH trước (Free ship / Đã thanh toán ship)
-      const isNegative = /(?:bên\s*bán\s*chịu\s*ship|freeship|free\s*ship|bao\s*ship|đã\s*ck\s*ship|đã\s*chuyển\s*khoản\s*ship|shop\s*chịu\s*ship|không\s*thu\s*ship|miễn\s*phí\s*ship|miễn\s*phí\s*vận\s*chuyển|k\s*thu\s*ship|ko\s*thu\s*ship|0k\s*ship|k\s*ship|ko\s*ship)/i.test(low);
+      // Rule 1: Kiểm tra quy tắc PHỦ ĐỊNH trước (Shop / Người gửi trả cước, Free ship, Không thu ship/cước)
+      const isNegative = /(?:thu\s*(?:cước|cuoc|ship|phí|phi|tiền\s*cước|tien\s*cuoc)|cước|cuoc|phí\s*ship|phi\s*ship)\s*[:=\-]\s*(?:không|k\b|ko\b|khong|shop|người\s*gửi|nguoi\s*gui|no\b|false|0(?:\s*đ|\s*k|\s*d)?\b)|(?:freeship|free\s*ship|bao\s*ship|bao\s*cước|bao\s*cuoc|miễn\s*phí\s*ship|mien\s*phi\s*ship|miễn\s*phí\s*vận\s*chuyển|mien\s*phi\s*van\s*chuyen|miễn\s*phí\s*cước|miễn\s*cước|mien\s*cuoc)|(?:shop|bên\s*bán|ben\s*ban)\s*(?:trả|tra|chịu|chiu|bao|thanh\s*toán|thanh\s*toan)\s*(?:cước|cuoc|ship|phí|phi|vận\s*chuyển|van\s*chuyen)?|(?:người|nguoi|bên|ben)\s*(?:gửi|gui)\s*(?:trả|tra|chịu|chiu|thanh\s*toán|thanh\s*toan)\s*(?:cước|cuoc|ship|phí|phi)?|(?:không|ko\b|k\b|khong)\s*thu\s*(?:cước|cuoc|ship|phí|phi|tiền\s*cước|tien\s*cuoc)|đã\s*(?:ck|chuyển\s*khoản|chuyen\s*khoan|thanh\s*toán|thanh\s*toan)\s*(?:cước|cuoc|ship|phí|phi)|(?:0k|0đ|0d)\s*(?:ship|cước|cuoc)/i.test(low);
       if (isNegative) return false;
 
-      // Rule 2: Kiểm tra quy tắc KHẲNG ĐỊNH (Thu cước người nhận)
-      const isPositive = /(?:\.\s*cước\s*:\s*có|thu\s*ship\s*:\s*có|thu\s*cước\s*:\s*có|có\s*thu\s*ship|có\s*thu\s*cước|\+\s*cước|\+\s*cuoc|\+\s*phí\s*ship|\+\s*ship|người\s*nhận\s*trả\s*ship|khách\s*trả\s*ship|cước\s*người\s*nhận|chỉ\s*thu\s*cước|thu\s*cước|chỉ\s*thu\s*ship|thu\s*ship)/i.test(low);
+      // Rule 2: Kiểm tra quy tắc KHẲNG ĐỊNH (Người nhận / Khách trả cước, Thu cước/ship)
+      const isPositive = /(?:thu\s*(?:cước|cuoc|ship|phí|phi|tiền\s*cước|tien\s*cuoc)|cước|cuoc|phí\s*ship|phi\s*ship)\s*[:=\-]\s*(?:có|co\b|khách|khach|người\s*nhận|nguoi\s*nhan|yes\b|true\b|\d+k?)|(?:\+\s*(?:cước|cuoc|phí\s*ship|phi\s*ship|ship|tiền\s*ship|tien\s*ship|tiền\s*cước|tien\s*cuoc))|(?:người\s*nhận|nguoi\s*nhan|khách(?:\s*hàng)?|khach(?:\s*hang)?|bên\s*nhận|ben\s*nhan|bên\s*mua|ben\s*mua)\s*(?:trả|tra|chịu|chiu|thanh\s*toán|thanh\s*toan)\s*(?:cước|cuoc|ship|phí|phi)?|(?:cước\s*người\s*nhận|cuoc\s*nguoi\s*nhan|chỉ\s*thu\s*cước|chi\s*thu\s*cuoc|chỉ\s*thu\s*ship|chi\s*thu\s*ship|có\s*thu\s*cước|co\s*thu\s*cuoc|có\s*thu\s*ship|co\s*thu\s*ship|thu\s*phí\s*ship|thu\s*phi\s*ship|thu\s*cước\s*ship|thu\s*cuoc\s*ship|thu\s*cước|thu\s*cuoc|thu\s*ship)/i.test(low);
       return isPositive;
     },
 

@@ -2255,6 +2255,28 @@
         });
       });
 
+      const feeEl = root.getElementById('rev-fee');
+      if (feeEl && !feeEl.__af_fee_bound) {
+        feeEl.__af_fee_bound = true;
+        feeEl.style.cursor = 'pointer';
+        feeEl.title = 'Bấm để đổi Thu cước (CÓ: Người nhận trả / KHÔNG: Shop trả)';
+        feeEl.addEventListener('click', () => {
+          if (!globalThis.parsedDataStore) return;
+          const newFee = !globalThis.parsedDataStore.collectFee;
+          globalThis.parsedDataStore.collectFee = newFee;
+          feeEl.textContent = newFee ? 'CÓ' : 'KHÔNG';
+          feeEl.classList.toggle('fee-status--yes', newFee);
+          feeEl.classList.toggle('fee-status--no', !newFee);
+          if (typeof onFieldEditHandler === 'function') {
+            Promise.resolve(onFieldEditHandler('collectFee', newFee))
+              .finally(() => updateOrderReadinessBadge(globalThis.parsedDataStore));
+          }
+          if (typeof showVnpostToast === 'function') {
+            showVnpostToast(`Đã chuyển Thu cước sang: ${newFee ? 'CÓ (Người nhận trả)' : 'KHÔNG (Shop trả)'}`, 'info');
+          }
+        });
+      }
+
       const btnMinimize = root.getElementById('vnpost-btn-minimize');
       btnMinimize.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2692,7 +2714,8 @@
         platform = 'vnpost',
         onConfirm,
         onCancel,
-        onUpdateCOD
+        onUpdateCOD,
+        onUpdateCollectFee
       } = options;
 
       let host = document.getElementById('vnpost-autofill-shadow-host');
@@ -2969,15 +2992,15 @@
           );
         }
 
-        const cWeightClean = (cWeightNum > 0 && cWeightNum < 50 && isJT) ? Math.round(cWeightNum * 1000) : Math.round(cWeightNum);
-        const pWeightClean = (pWeightNum > 0 && pWeightNum < 50 && isJT) ? Math.round(pWeightNum * 1000) : Math.round(pWeightNum);
+        const cWeightClean = (cWeightNum > 0 && isJT) ? (cWeightNum >= 100 ? Math.round(cWeightNum) : Math.round(cWeightNum * 1000)) : Math.round(cWeightNum);
+        const pWeightClean = (pWeightNum > 0 && isJT) ? (pWeightNum >= 100 ? Math.round(pWeightNum) : Math.round(pWeightNum * 1000)) : Math.round(pWeightNum);
 
         const cWeightDisplay = isJT
-          ? (cWeightNum > 0 ? (cWeightNum < 50 ? `${cWeightNum} kg` : `${cWeightNum / 1000} kg`) : '0.2 kg')
+          ? (cWeightNum > 0 ? (cWeightNum < 100 ? `${cWeightNum} kg` : `${cWeightNum / 1000} kg`) : '0.2 kg')
           : (cWeightNum > 0 ? `${cWeightNum} g` : '200 g');
 
         const pWeightDisplay = isJT
-          ? (pWeightNum > 0 ? (pWeightNum < 50 ? `${pWeightNum} kg` : `${pWeightNum / 1000} kg`) : '0.2 kg')
+          ? (pWeightNum > 0 ? (pWeightNum < 100 ? `${pWeightNum} kg` : `${pWeightNum / 1000} kg`) : '0.2 kg')
           : (pWeightNum > 0 ? `${pWeightNum} g` : '200 g');
 
         const isWeightMatch = (cWeightClean > 0 && pWeightClean > 0) ? (Math.abs(cWeightClean - pWeightClean) <= 1) : true;
@@ -3172,7 +3195,13 @@
                     ${renderCompareRow('Người trả cước',
                       currentOrderData.collectFee ? 'Người nhận trả cước' : 'Shop trả cước',
                       activePanelData.collectFee ? 'Người nhận trả cước' : 'Shop trả cước',
-                      Boolean(currentOrderData.collectFee) === Boolean(activePanelData.collectFee)
+                      Boolean(currentOrderData.collectFee) === Boolean(activePanelData.collectFee),
+                      false,
+                      Boolean(currentOrderData.collectFee) !== Boolean(activePanelData.collectFee) ? `
+                        <button type="button" class="af-compare-pill-action" id="modal-sync-fee-btn" title="Bấm để đồng bộ người trả cước theo Panel Auto Fill">
+                          ${APPROVAL_ICONS.zap} Đồng bộ sang ${activePanelData.collectFee ? 'Người nhận trả' : 'Shop trả'}
+                        </button>
+                      ` : null
                     )}
                     
                     ${renderCompareRow('Ghi chú phát', cNoteDisplay, pNoteDisplay, isNoteMatch, false, noteCustomPill)}
@@ -3403,6 +3432,21 @@
             renderModalContent();
             if (typeof showVnpostToast === 'function') {
               showVnpostToast('✓ Đã xác nhận đơn 0đ (Khách chuyển khoản/Quà tặng)!', 'info');
+            }
+          };
+        }
+
+        const syncFeeBtn = modalOverlay.querySelector('#modal-sync-fee-btn');
+        if (syncFeeBtn) {
+          syncFeeBtn.onclick = async () => {
+            const targetFee = Boolean(activePanelData.collectFee);
+            currentOrderData.collectFee = targetFee;
+            if (typeof onUpdateCollectFee === 'function') {
+              await onUpdateCollectFee(targetFee);
+            }
+            renderModalContent();
+            if (typeof showVnpostToast === 'function') {
+              showVnpostToast(`✓ Đã đồng bộ người trả cước thành "${targetFee ? 'Người nhận trả cước' : 'Shop trả cước'}" trên biểu mẫu!`, 'success');
             }
           };
         }

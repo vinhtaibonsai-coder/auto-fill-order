@@ -1950,6 +1950,13 @@
                 if (newCod === 0) globalThis.parsedDataStore.codExplicitZero = true;
                 if (typeof displayParsedData === 'function') displayParsedData(globalThis.parsedDataStore);
               }
+            },
+            onUpdateCollectFee: async (newFee) => {
+              await updateSingleCarrierFieldInDOM(activePlatform, 'collectFee', newFee);
+              if (globalThis.parsedDataStore) {
+                globalThis.parsedDataStore.collectFee = newFee;
+                if (typeof displayParsedData === 'function') displayParsedData(globalThis.parsedDataStore);
+              }
             }
           });
 
@@ -2900,6 +2907,25 @@
         } else if (platId === 'jt') {
           let wEl = document.querySelector('input[placeholder="Nhập trọng lượng"]') || document.querySelector('input[placeholder*="trọng lượng"]');
           if (wEl) safeSetDomInput(wEl, String(numWeight > 10 ? (numWeight / 1000).toFixed(2) : numWeight));
+        }
+        return;
+      }
+
+      // 7. Trường Thu cước / Người trả cước (collectFee)
+      if (field === 'collectFee') {
+        const feeBool = Boolean(value);
+        if (platId === 'vnpost') {
+          if (typeof globalThis.setVNPostShipFee === 'function') {
+            globalThis.setVNPostShipFee(feeBool);
+          } else if (typeof VNPostAdapter !== 'undefined' && typeof VNPostAdapter.setShipFee === 'function') {
+            VNPostAdapter.setShipFee(feeBool);
+          }
+        } else if (platId === 'jt') {
+          if (typeof globalThis.setJTPaymentMethod === 'function') {
+            globalThis.setJTPaymentMethod(feeBool);
+          } else if (typeof JTAdapter !== 'undefined' && typeof JTAdapter.setPaymentMethod === 'function') {
+            JTAdapter.setPaymentMethod(feeBool);
+          }
         }
         return;
       }
@@ -4383,12 +4409,54 @@
           codAmount = parseInt(String(codEl.value).replace(/\D/g, ''), 10) || 0;
         }
 
-        const shipFeeBox = document.querySelector('input#collectFee') || 
-                           document.querySelector('input[name="collectFee"]') || 
-                           document.querySelector('input#form-create-order_collectFee') ||
-                           document.querySelector('input[type="checkbox"][name*="collect" i]') ||
-                           document.querySelector('input[type="checkbox"][id*="collect" i]');
-        if (shipFeeBox) collectFee = !!shipFeeBox.checked;
+        // 8. Thu phí ship / Người trả cước trên VNPost
+        // a) Kiểm tra các radio button người trả cước (ant-radio-group)
+        const radioWrappers = Array.from(document.querySelectorAll('.ant-radio-wrapper, label.ant-radio-wrapper, .ant-radio'));
+        let payerRadioFound = false;
+        for (const rw of radioWrappers) {
+          const txt = (rw.innerText || rw.textContent || '').trim().toLowerCase();
+          const isChecked = rw.classList.contains('ant-radio-wrapper-checked') ||
+                            rw.classList.contains('ant-radio-checked') ||
+                            !!rw.querySelector('input[type="radio"]:checked');
+          if (isChecked) {
+            if (/người\s*nhận|khách\s*trả|người\s*nhận\s*thanh\s*toán/i.test(txt)) {
+              collectFee = true;
+              payerRadioFound = true;
+              break;
+            } else if (/người\s*gửi|shop\s*trả|người\s*gửi\s*thanh\s*toán/i.test(txt)) {
+              collectFee = false;
+              payerRadioFound = true;
+              break;
+            }
+          }
+        }
+
+        // b) Nếu chưa tìm thấy qua radio, kiểm tra qua checkbox trong bảng dịch vụ cộng thêm (Dịch vụ thu cước)
+        if (!payerRadioFound) {
+          const rows = Array.from(document.querySelectorAll('tr.g-tr, tr, [role="row"], .ant-table-row, .ant-form-item'));
+          const kwList = (typeof VNPOST_SELECTORS !== 'undefined' && VNPOST_SELECTORS.shipFeeKeywords) || [
+            'thu phí ship', 'thu ship', 'thu cước ship', 'thu cước vận chuyển', 'thu tiền cước người nhận',
+            'người nhận trả cước', 'thu cước người nhận', 'cước người nhận', 'thu cước', 'thu phí vận chuyển'
+          ];
+          const shipFeeRow = rows.find(row => {
+            const text = (row.innerText || row.textContent || '').toLowerCase();
+            if (!text || /hủy|khai giá|bảo hiểm|hoàn/i.test(text)) return false;
+            return kwList.some(kw => text.includes(kw));
+          });
+
+          if (shipFeeRow) {
+            const cb = shipFeeRow.querySelector('input.ant-checkbox-input, input[type="checkbox"]');
+            const cbWrapper = shipFeeRow.querySelector('.ant-checkbox-wrapper, .ant-checkbox');
+            if (cb) {
+              collectFee = !!cb.checked;
+            } else if (cbWrapper) {
+              collectFee = cbWrapper.classList.contains('ant-checkbox-checked') || cbWrapper.classList.contains('ant-checkbox-wrapper-checked');
+            }
+          } else {
+            const directFeeBox = document.querySelector('input#collectFee, input[name="collectFee"], input#form-create-order_collectFee, input[type="checkbox"][name*="collect" i], input[type="checkbox"][id*="collect" i]');
+            if (directFeeBox) collectFee = !!directFeeBox.checked;
+          }
+        }
 
         // 9. Cân nặng (khối lượng)
         let weightEl = document.querySelector('#form-create-order_weight') ||
@@ -4536,6 +4604,22 @@
           const parts = productItem.split('|').map(s => s.trim()).filter(Boolean);
           if (parts.length > 1) {
             extraNote = parts.slice(1).join(' | ');
+          }
+        }
+
+        // Phương thức thanh toán / Người trả cước trên J&T
+        const jtRadioWrappers = Array.from(document.querySelectorAll('label.el-radio, .el-radio'));
+        for (const rw of jtRadioWrappers) {
+          const txt = (rw.innerText || rw.textContent || '').trim().toLowerCase();
+          const isChecked = rw.classList.contains('is-checked') || !!rw.querySelector('input[type="radio"]:checked');
+          if (isChecked) {
+            if (txt.includes('người nhận thanh toán') || txt.includes('người nhận trả')) {
+              collectFee = true;
+              break;
+            } else if (txt.includes('thanh toán cuối tháng') || txt.includes('người gửi thanh toán') || txt.includes('shop trả')) {
+              collectFee = false;
+              break;
+            }
           }
         }
       }

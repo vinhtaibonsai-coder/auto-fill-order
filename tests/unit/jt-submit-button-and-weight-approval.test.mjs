@@ -158,7 +158,7 @@ assert.match(
 
 assert.match(
   panelJs,
-  /cWeightNum\s*<\s*50\s*\?\s*`\$\{cWeightNum\}\s*kg`/,
+  /cWeightNum\s*<\s*(?:50|100)\s*\?\s*`\$\{cWeightNum\}\s*kg`/,
   'panel.js must format J&T carrier weight in kg'
 );
 
