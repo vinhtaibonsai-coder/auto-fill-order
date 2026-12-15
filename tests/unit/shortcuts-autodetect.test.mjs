@@ -47,7 +47,7 @@ assert.equal(vnpost2.getCurrentPlatform().id, 'vnpost');
 const jt = getRuntime('https://khachhang.jtexpress.vn/orderCreate');
 assert.equal(jt.getCurrentPlatform().id, 'jt');
 
-const viettel = getRuntime('https://viettelpost.vn/order/create');
+const viettel = getRuntime('https://viettelpost.vn/order/tao-don-le');
 assert.equal(viettel.getCurrentPlatform().id, 'viettel');
 
 const ghtk = getRuntime('https://khachhang.ghtk.vn/orders');
