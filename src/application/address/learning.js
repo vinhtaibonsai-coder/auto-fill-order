@@ -10,6 +10,7 @@
   const _syncTimers = new Map();
   const _retryAttempts = new Map();
   const _syncingShops = new Set();
+  let _cachedShopId = '';
 
   const SOURCE_RANK = {
     admin_verified: 500,
@@ -261,8 +262,41 @@
 
     async _resolveShopId(explicitShopId = null) {
       if (explicitShopId) return String(explicitShopId);
+
+      // 1. Try global / memory sources (luôn ưu tiên trạng thái active shop thực tế)
+      const globalShopId = globalThis.__ACTIVE_SHOP_ID__ ||
+        (typeof globalThis.AuthSession?._cachedSession?.active_shop_id === 'string' ? globalThis.AuthSession._cachedSession.active_shop_id : '');
+      if (globalShopId) {
+        return String(globalShopId);
+      }
+
+      // 2. Direct read from chrome.storage.local (NO network fetch, NO token refresh)
+      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+        try {
+          const res = await new Promise(r => chrome.storage.local.get(['activeShopId', 'vnpost_session'], r));
+          const sid = res?.activeShopId || res?.vnpost_session?.active_shop_id || '';
+          if (sid) {
+            return String(sid);
+          }
+        } catch (_) {}
+      }
+
+      // 3. Fallback to localStorage without token refresh or network calls
+      if (typeof localStorage !== 'undefined') {
+        try {
+          const sid = localStorage.getItem('activeShopId') || parseStored(localStorage.getItem('vnpost_session'), null)?.active_shop_id || '';
+          if (sid) {
+            return String(sid);
+          }
+        } catch (_) {}
+      }
+
+      // 4. Fallback to getAuthAndConfig if not yet resolved
       const { session } = await this.getAuthAndConfig();
-      return session?.active_shop_id ? String(session.active_shop_id) : '';
+      if (session?.active_shop_id) {
+        return String(session.active_shop_id);
+      }
+      return '';
     },
 
     async activateShop(explicitShopId = null) {
@@ -403,6 +437,7 @@
           this._scheduleCloudSync(shopId, Math.min(RETRY_MAX_MS, 2500 * (2 ** Math.min(attempt, 5))));
         }
       }, delayMs);
+      if (timer && typeof timer.unref === 'function') timer.unref();
       _syncTimers.set(shopId, timer);
     },
 
@@ -641,6 +676,7 @@
           changes.vnpost_session?.newValue?.active_shop_id ||
           ''
         );
+        _cachedShopId = newShopId;
         globalThis.__SHOP_ADDRESS_ALIASES_CACHE__ = [];
         if (newShopId) {
           AddressLearning.activateShop(newShopId).catch(() => {});

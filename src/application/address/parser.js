@@ -8,9 +8,9 @@
   };
 
   const AddressParser = {
-    tryToSplitWithoutCommas(addressStr) {
+    tryToSplitWithoutCommas(addressStr, alreadyNormalized = false) {
       if (typeof ADM_DB === 'undefined') return { street: addressStr, ward: "", district: "", province: "" };
-      if (typeof AddressNormalizer !== 'undefined' && typeof AddressNormalizer.normalize === 'function') {
+      if (!alreadyNormalized && typeof AddressNormalizer !== 'undefined' && typeof AddressNormalizer.normalize === 'function') {
         addressStr = AddressNormalizer.normalize(addressStr);
       }
       let s = addressStr.trim();
@@ -42,7 +42,7 @@
           }
           if (idx !== -1 && (idx === 0 || sLow[idx - 1] === ' ' || sLow[idx - 1] === ',')) {
             const after = sLow.substring(idx + mLen).trim();
-            if (!after || /^(đơn|ko|không|chưa|nhé|nha|nghe|ơi|ạ|cho|xem|giao|kiểm)\b/i.test(after)) {
+            if (!after || /^(?:đơn|ko|không|chưa|nhé|nha|nghe|ơi|ạ|dạ|cho|xem|giao|kiểm)(?!\p{L})/iu.test(after)) {
               let startIndex = idx;
               const beforeStr = s.substring(0, idx).trimEnd();
               const beforeClean = beforeStr.replace(/[,\s\-]+$/, '');
@@ -143,6 +143,7 @@
           if (foundWard) {
             ward = foundWard.name;
             street = s.substring(0, foundWard.index).trim().replace(/[,\s\-]+$/, '');
+            street = street.replace(/[\s,]+(?:phường|phuong|xã|xa|thị trấn|thi tran|quận|quan|huyện|huyen|thị xã|thi xa|tỉnh|tinh|thành phố|thanh pho|tp\.?|q\.?|h\.?|p\.?|tx\.?)[\s,]*$/i, '').trim();
           } else {
             street = s;
           }
@@ -234,6 +235,7 @@
             ward = foundWard.name;
             district = foundWard.distName || "";
             street = s.substring(0, foundWard.index).trim().replace(/[,\s\-]+$/, '');
+            street = street.replace(/[\s,]+(?:phường|phuong|xã|xa|thị trấn|thi tran|quận|quan|huyện|huyen|thị xã|thi xa|tỉnh|tinh|thành phố|thanh pho|tp\.?|q\.?|h\.?|p\.?|tx\.?)[\s,]*$/i, '').trim();
           } else {
             street = s;
           }
@@ -245,12 +247,17 @@
       return { street, ward, district, province };
     },
 
-    parse(normalizedAddress) {
+    parse(normalizedAddress, alreadyNormalized = false) {
       if (!normalizedAddress) return { street: "", ward: "", district: "", province: "", confidence: 0 };
-      if (typeof AddressNormalizer !== 'undefined' && typeof AddressNormalizer.normalize === 'function') {
+      if (!alreadyNormalized && typeof AddressNormalizer !== 'undefined' && typeof AddressNormalizer.normalize === 'function') {
         normalizedAddress = AddressNormalizer.normalize(normalizedAddress);
       }
       
+      // Sửa lỗi dấu phẩy đặt sau tiền tố hành chính (vd: "66/4 Kp.6 Phường, Tân Mai" -> "66/4 Kp.6, Phường Tân Mai")
+      normalizedAddress = String(normalizedAddress)
+        .replace(/([^\s,]+)\s+(phường|phuong|xã|xa|thị\s*trấn|thi\s*tran|quận|quan|huyện|huyen|thị\s*xã|thi\s*xa|thành\s*phố|thanh\s*pho|tp\.?|q\.?|h\.?|p\.?|tx\.?)\s*,\s*([^\s,]+)/gi, '$1, $2 $3')
+        .replace(/,\s*,+/g, ',').trim();
+
       // Phân tách qua dấu phẩy và lọc bỏ phần tử rác chỉ chứa từ khóa hành chính chung chung (ví dụ: "Phường", "Quận") do AI điền sai
       const parts = normalizedAddress.split(',')
         .map(p => {
@@ -546,14 +553,36 @@
             } else if (pClean.endsWith(" " + wClean)) {
               matchedWard = w;
               streetRemainder = cleanPart.substring(0, cleanPart.length - wClean.length).trim();
+              streetRemainder = streetRemainder.replace(/[\s,]+(?:phường|phuong|xã|xa|thị trấn|thi tran|quận|quan|huyện|huyen|thị xã|thi xa|tỉnh|tinh|thành phố|thanh pho|tp\.?|q\.?|h\.?|p\.?|tx\.?)[\s,]*$/i, '').trim();
               break;
             } else if (pClean.endsWith(" " + wFull)) {
               matchedWard = w;
               streetRemainder = cleanPart.substring(0, cleanPart.length - wFull.length).trim();
+              streetRemainder = streetRemainder.replace(/[\s,]+(?:phường|phuong|xã|xa|thị trấn|thi tran|quận|quan|huyện|huyen|thị xã|thi xa|tỉnh|tinh|thành phố|thanh pho|tp\.?|q\.?|h\.?|p\.?|tx\.?)[\s,]*$/i, '').trim();
               break;
             } else if (wClean.startsWith(pClean) || pClean.startsWith(wClean)) {
               matchedWard = w;
               break;
+            }
+          }
+
+          if (!matchedWard) {
+            let newAdmDb = (typeof globalThis !== 'undefined' && globalThis.NEW_ADM_DB) || (typeof NEW_ADM_DB !== 'undefined' ? NEW_ADM_DB : null);
+            if (newAdmDb && newAdmDb.provinces && newAdmDb.wards) {
+              const _pp = (val) => normTone(String(val || '')).replace(/^(tinh|thanh pho|tp\.?|t\.?)\s+/, '').trim();
+              const matchProv = newAdmDb.provinces.find(p => _pp(p.name) === _pp(province));
+              if (matchProv) {
+                const newWards = newAdmDb.wards[matchProv.name] || [];
+                const pCleanNorm = normTone(cleanPart);
+                const foundNW = newWards.find(w => {
+                  const baseW = w.name.replace(/\s*-\s*[^,]+$/, '').trim();
+                  const baseWClean = normTone(baseW.replace(/^(phường|xã|thị trấn|p\.|x\.)\s+/i, '').trim());
+                  return baseWClean === pCleanNorm || normTone(baseW) === pCleanNorm || normTone(w.name) === pCleanNorm;
+                });
+                if (foundNW) {
+                  matchedWard = foundNW.name.replace(/\s*-\s*[^,]+$/, '').trim();
+                }
+              }
             }
           }
 
@@ -627,11 +656,13 @@
                 resolvedWard = w;
                 resolvedDist = dist.name;
                 streetRemainder = cleanPart.substring(0, cleanPart.length - wClean.length).trim();
+                streetRemainder = streetRemainder.replace(/[\s,]+(?:phường|phuong|xã|xa|thị trấn|thi tran|quận|quan|huyện|huyen|thị xã|thi xa|tỉnh|tinh|thành phố|thanh pho|tp\.?|q\.?|h\.?|p\.?|tx\.?)[\s,]*$/i, '').trim();
                 break;
               } else if (pClean.endsWith(" " + wFull)) {
                 resolvedWard = w;
                 resolvedDist = dist.name;
                 streetRemainder = cleanPart.substring(0, cleanPart.length - wFull.length).trim();
+                streetRemainder = streetRemainder.replace(/[\s,]+(?:phường|phuong|xã|xa|thị trấn|thi tran|quận|quan|huyện|huyen|thị xã|thi xa|tỉnh|tinh|thành phố|thanh pho|tp\.?|q\.?|h\.?|p\.?|tx\.?)[\s,]*$/i, '').trim();
                 break;
               } else if (wClean.startsWith(pClean) || pClean.startsWith(wClean)) {
                 resolvedWard = w;
@@ -667,14 +698,33 @@
       }
       
       // Fallback cho địa chỉ không có dấu phẩy hoặc dấu phẩy đặt sai vị trí hoặc địa chỉ 2 cấp mới thiếu quận/huyện
-      if (!isTwoLevel && (!province || (!district && !ward) || (!ward && district))) {
+      if (!isTwoLevel && (!province || (!district && !ward))) {
         const noCommaAddress = normalizedAddress.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
-        const parsedNoCommas = this.tryToSplitWithoutCommas(noCommaAddress);
+        const parsedNoCommas = this.tryToSplitWithoutCommas(noCommaAddress, true);
         if (parsedNoCommas.province && (parsedNoCommas.district || parsedNoCommas.ward)) {
           province = parsedNoCommas.province;
           district = parsedNoCommas.district;
           ward = parsedNoCommas.ward;
-          street = parsedNoCommas.street;
+          
+          // Giữ nguyên các dấu phẩy gốc trong phần số nhà / tên đường nếu có
+          let recoveredStreet = parsedNoCommas.street;
+          if (normalizedAddress.includes(',')) {
+            let tailClean = normalizedAddress;
+            const provShort = province.replace(/^(tỉnh|thành phố|tp\.?)\s+/i, '').trim();
+            const distShort = (district || '').replace(/^(quận|huyện|thị xã|thành phố|tp\.?)\s+/i, '').trim();
+            const wardShort = (ward || '').replace(/^(phường|xã|thị trấn|p\.|x\.)\s+/i, '').trim();
+            const escapedParts = [province, provShort, district, distShort, ward, wardShort, 'hcm', 'hn', 'dn', 'bd', 'vt', 'ct', 'btan', 'bthanh', 'bchanh', 'tbinh', 'tphu', 'tduc']
+              .filter(Boolean)
+              .map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const tailRegex = new RegExp(`[\\s,]+(?:${escapedParts.join('|')})[\\s,]*$`, 'gi');
+            for (let k = 0; k < 5; k++) {
+              tailClean = tailClean.replace(tailRegex, '').trim();
+            }
+            if (tailClean && tailClean.length >= 3) {
+              recoveredStreet = tailClean;
+            }
+          }
+          street = recoveredStreet;
           
           confidence = 10;
           if (province) confidence += 30;
@@ -692,6 +742,7 @@
           streetParts.push(parts[i]);
         }
         street = streetParts.join(', ').trim();
+        street = street.replace(/[\s,]+(?:phường|phuong|xã|xa|thị trấn|thi tran|quận|quan|huyện|huyen|thị xã|thi xa|tỉnh|tinh|thành phố|thanh pho|tp\.?|q\.?|h\.?|p\.?|tx\.?)[\s,]*$/i, '').trim();
       }
       
       if (street) {
@@ -705,6 +756,9 @@
         return s.split(/\s+/).map(word => {
           if (!word) return "";
           if (/^[0-9]+$/.test(word)) return word;
+          if (/^(?:[a-z]{1,2}\d+|\d+[a-z]?)(?:\/(?:[a-z]?\d+[a-z]?))+$/i.test(word)) {
+            return word.toUpperCase();
+          }
           return word.charAt(0).toUpperCase() + word.slice(1);
         }).join(' ');
       };
@@ -713,14 +767,17 @@
       let formattedDistrict = district ? capitalizeAddressLevel(district) : "";
       if (formattedDistrict) {
         formattedDistrict = formattedDistrict
-          .replace(/^Thành Phố\b/i, "Thành phố")
-          .replace(/^Thị Xã\b/i, "Thị xã")
-          .replace(/^Thị Trấn\b/i, "Thị trấn");
+          .replace(/^Thành Phố(?:\s+|$)/i, "Thành phố ")
+          .replace(/^Thị Xã(?:\s+|$)/i, "Thị xã ")
+          .replace(/^Thị Trấn(?:\s+|$)/i, "Thị trấn ")
+          .trim();
       }
 
       let formattedProvince = province ? capitalizeAddressLevel(province) : "";
       if (formattedProvince) {
-        formattedProvince = formattedProvince.replace(/^Thành Phố\b/i, "Thành phố");
+        formattedProvince = formattedProvince
+          .replace(/^Thành Phố(?:\s+|$)/i, "Thành phố ")
+          .trim();
       }
 
       // Chuẩn hóa viết hoa cho Ward
@@ -734,7 +791,7 @@
         }
       }
       
-      return {
+      const parsedResult = {
         street: capitalizeAddressLevel(street),
         ward: formattedWard,
         district: formattedDistrict,
@@ -742,6 +799,17 @@
         confidence: Math.min(confidence, 100),
         isTwoLevel: Boolean(isTwoLevel || (!formattedDistrict && formattedWard && formattedProvince))
       };
+
+      if (typeof AddressSanitizer !== 'undefined' && typeof AddressSanitizer.cleanObject === 'function') {
+        const cleaned = AddressSanitizer.cleanObject(parsedResult);
+        return {
+          ...cleaned,
+          confidence: parsedResult.confidence,
+          isTwoLevel: parsedResult.isTwoLevel
+        };
+      }
+
+      return parsedResult;
     }
   };
 

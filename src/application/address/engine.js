@@ -6,7 +6,17 @@
       }
 
       // 1. Kiểm tra Address Knowledge Base (AKB) trước để đạt tốc độ tối đa (mili giây)
-      const cached = await AddressLearning.lookup(rawAddress, phone);
+      let cached = null;
+      if (typeof AddressLearning !== 'undefined' && typeof AddressLearning.lookup === 'function') {
+        try {
+          cached = await Promise.race([
+            AddressLearning.lookup(rawAddress, phone),
+            new Promise(r => setTimeout(() => r(null), 500))
+          ]);
+        } catch (_) {
+          cached = null;
+        }
+      }
       if (cached) {
         let match = cached.match;
         if (typeof AddressSanitizer !== 'undefined' && typeof AddressSanitizer.cleanObject === 'function') {
@@ -50,7 +60,7 @@
       let normalized = AddressNormalizer.normalize(rawAddress);
 
       // 3. Phân tích địa chỉ các bộ (Fuzzy Match & Database Lookup)
-      let parsed = AddressParser.parse(normalized);
+      let parsed = AddressParser.parse(normalized, true);
 
       // 4. Áp dụng quy tắc địa lý (Sáp nhập 2025, đặc thù quận/huyện)
       let ruled = await AddressRules.applyRules(parsed);
@@ -83,12 +93,12 @@
         finalResult = AddressSanitizer.cleanObject(finalResult);
       }
 
-      // Tự động lưu địa chỉ phân tích cục bộ thành công có độ tin cậy cao vào AKB
-      if (finalResult.confidence >= 85) {
-        await AddressLearning.learn(rawAddress, finalResult, phone, {
+      // Tự động lưu địa chỉ phân tích cục bộ thành công có độ tin cậy cao vào AKB (bất đồng bộ không chặn trả kết quả)
+      if (finalResult.confidence >= 85 && typeof AddressLearning !== 'undefined' && typeof AddressLearning.learn === 'function') {
+        AddressLearning.learn(rawAddress, finalResult, phone, {
           sourceType: 'local_pipeline',
           verified: false
-        });
+        }).catch(() => {});
       }
 
       return finalResult;

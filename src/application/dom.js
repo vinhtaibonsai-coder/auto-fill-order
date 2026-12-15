@@ -1,32 +1,54 @@
 (() => {
+  /**
+   * Thiết lập giá trị cho ô nhập liệu, vượt qua hệ thống value tracking của React, Vue, Angular
+   * Kỹ thuật kế thừa từ Automa browser automation engine
+   */
+  function setNativeValue(element, value) {
+    if (!element) return;
+    try {
+      const valueSetter = Object.getOwnPropertyDescriptor(element, 'value')?.set;
+      const prototype = Object.getPrototypeOf(element);
+      const prototypeValueSetter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
+
+      if (prototypeValueSetter && valueSetter !== prototypeValueSetter) {
+        prototypeValueSetter.call(element, value);
+      } else if (valueSetter) {
+        valueSetter.call(element, value);
+      } else {
+        element.value = value;
+      }
+    } catch (_) {
+      element.value = value;
+    }
+  }
+
   function setInputValue(el, val) {
     if (!el) return;
     try {
       el.focus();
       
       const lastValue = el.value;
-      el.value = val;
       
+      // 1. Reset React _valueTracker nếu có
       const tracker = el._valueTracker;
       if (tracker) {
         tracker.setValue(lastValue);
       }
       
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new Event('change', { bubbles: true }));
+      // 2. Set native value bằng prototype descriptor
+      setNativeValue(el, val);
       
-      const nativeSetter = Object.getOwnPropertyDescriptor(
-        el.tagName === 'TEXTAREA' ? (globalThis.HTMLTextAreaElement ? globalThis.HTMLTextAreaElement.prototype : null) : (globalThis.HTMLInputElement ? globalThis.HTMLInputElement.prototype : null), 
-        "value"
-      )?.set;
+      // 3. Dispatch chuỗi sự kiện tiêu chuẩn W3C (bubbles: true, composed: true cho Shadow DOM)
+      try {
+        if (typeof InputEvent !== 'undefined') {
+          el.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, composed: true, data: String(val), inputType: 'insertReplacementText' }));
+        }
+      } catch (_) {}
       
-      if (nativeSetter) {
-        nativeSetter.call(el, val);
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+      el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
       
-      // Hỗ trợ Vue (Element UI) cập nhật v-model trực tiếp bằng cách tìm kiếm Vue component từ DOM lên
+      // 4. Hỗ trợ Vue (Element UI / Vue 2 & Vue 3) cập nhật v-model trực tiếp
       let currentParent = el;
       let vueComponent = null;
       while (currentParent) {
@@ -37,10 +59,15 @@
             break;
           }
         }
+        // Vue 3 component instance
+        if (currentParent.__vueParentComponent) {
+          vueComponent = currentParent.__vueParentComponent;
+          break;
+        }
         currentParent = currentParent.parentElement;
       }
       if (!vueComponent) {
-        vueComponent = el.__vue__ || el.closest('.el-input, .el-textarea, .el-select, .el-input-number')?.__vue__;
+        vueComponent = el.__vue__ || (typeof el.closest === 'function' ? el.closest('.el-input, .el-textarea, .el-select, .el-input-number')?.__vue__ : null);
       }
 
       if (vueComponent) {
@@ -54,6 +81,7 @@
           if (typeof vueComponent.$emit === 'function') {
             vueComponent.$emit('input', val);
             vueComponent.$emit('change', val);
+            vueComponent.$emit('update:modelValue', val);
           }
           if (typeof vueComponent.handleInput === 'function') {
             vueComponent.handleInput({ target: { value: val } });
@@ -62,18 +90,76 @@
           console.warn("Vue state update error:", vueErr);
         }
       }
+
+      // 5. Hỗ trợ Angular reactive form
+      if (el.classList && el.classList.contains('ng-untouched')) {
+        el.classList.remove('ng-untouched');
+        el.classList.add('ng-touched', 'ng-dirty');
+      }
       
       el.blur();
     } catch (e) { console.error("Lỗi điền form: ", e); }
   }
 
+  /**
+   * Mô phỏng gõ phím chân thực (Keyboard simulation) cho các ô input có mask lọc số hoặc format tiền
+   */
+  async function simulateTyping(el, text, delayMs = 10) {
+    if (!el || text == null) return;
+    try {
+      el.focus();
+      el.value = '';
+      setNativeValue(el, '');
+      el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+
+      const str = String(text);
+      for (let i = 0; i < str.length; i++) {
+        const char = str[i];
+        const keyOpts = { key: char, char: char, bubbles: true, composed: true, cancelable: true };
+
+        try { el.dispatchEvent(new KeyboardEvent('keydown', keyOpts)); } catch (_) {}
+        try { el.dispatchEvent(new KeyboardEvent('keypress', keyOpts)); } catch (_) {}
+
+        setNativeValue(el, el.value + char);
+        try {
+          if (typeof InputEvent !== 'undefined') {
+            el.dispatchEvent(new InputEvent('input', { data: char, bubbles: true, composed: true, inputType: 'insertText' }));
+          } else {
+            el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+          }
+        } catch (_) {
+          el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        }
+
+        try { el.dispatchEvent(new KeyboardEvent('keyup', keyOpts)); } catch (_) {}
+
+        if (delayMs > 0 && i < str.length - 1) {
+          await new Promise(r => setTimeout(r, delayMs));
+        }
+      }
+      el.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+      el.blur();
+    } catch (e) {
+      // Fallback về setInputValue thông thường nếu môi trường không hỗ trợ KeyboardEvent
+      setInputValue(el, text);
+    }
+  }
+
   function findFieldInput(labelPatterns, fallbacks, isTextarea = false) {
     if (typeof document === 'undefined') return null;
     
-    // 1. Tìm thông qua nhãn chứa từ khóa
-    const labels = document.querySelectorAll('label, span');
+    // 1. Tìm nhanh qua danh sách bộ chọn fallback (id, placeholder, name) — O(1) querySelector
+    if (Array.isArray(fallbacks)) {
+      for (const sel of fallbacks) {
+        const el = document.querySelector(sel);
+        if (el) return el;
+      }
+    }
+
+    // 2. Tìm thông qua nhãn biểu mẫu chứa từ khóa (chỉ quét label và form-item label, tránh quét toàn bộ thẻ span)
+    const labels = document.querySelectorAll('label, .el-form-item__label, .ant-form-item-label, .form-label');
     for (const lbl of labels) {
-      const text = (lbl.innerText || '').trim();
+      const text = (lbl.innerText || lbl.textContent || '').trim();
       if (text && labelPatterns.some(p => p.test(text))) {
         const container = lbl.closest('.ant-form-item, .el-form-item, .form-group') || lbl.parentElement?.parentElement;
         if (container) {
@@ -84,11 +170,6 @@
       }
     }
 
-    // 2. Tìm qua danh sách bộ chọn fallback
-    for (const sel of fallbacks) {
-      const el = document.querySelector(sel);
-      if (el) return el;
-    }
     return null;
   }
 
@@ -164,9 +245,86 @@
     });
   }
 
+  /**
+   * Bắt phần tử DOM xuất hiện tức thời bằng MutationObserver (học hỏi từ Automa)
+   * Giúp mở dropdowns / selects ảo phản hồi trong 0ms thay vì đợi poll timer
+   */
+  function waitForSelectorWithObserver(selector, timeoutMs = 3000, rootNode = null) {
+    const root = rootNode || (typeof document !== 'undefined' ? document : null);
+    if (!root) return Promise.resolve(null);
+
+    const existing = root.querySelector(selector);
+    if (existing) return Promise.resolve(existing);
+
+    if (typeof MutationObserver === 'undefined') {
+      return waitFor(() => root.querySelector(selector), timeoutMs, 25);
+    }
+
+    return new Promise((resolve) => {
+      let isDone = false;
+      let timer = null;
+
+      const observer = new MutationObserver(() => {
+        const el = root.querySelector(selector);
+        if (el && !isDone) {
+          isDone = true;
+          observer.disconnect();
+          if (timer) clearTimeout(timer);
+          resolve(el);
+        }
+      });
+
+      timer = setTimeout(() => {
+        if (!isDone) {
+          isDone = true;
+          observer.disconnect();
+          resolve(root.querySelector(selector));
+        }
+      }, timeoutMs);
+
+      try {
+        observer.observe(root === document ? (document.body || document.documentElement) : root, {
+          childList: true,
+          subtree: true
+        });
+      } catch (_) {
+        clearTimeout(timer);
+        resolve(root.querySelector(selector));
+      }
+    });
+  }
+
+  /**
+   * Tự động chọn item trong các Custom Select / Portal Dropdown (Element UI, AntD, Select2)
+   */
+  async function selectOptionFromPortal(portalContainerSelector, optionItemSelector, targetText, timeoutMs = 2500) {
+    if (typeof document === 'undefined') return false;
+    const normTarget = String(targetText || '').trim().toLowerCase();
+    if (!normTarget) return false;
+
+    // Chờ portal dropdown container xuất hiện trên document.body
+    const container = await waitForSelectorWithObserver(portalContainerSelector, timeoutMs, document.body);
+    if (!container) return false;
+
+    // Tìm option con phù hợp
+    const options = container.querySelectorAll(optionItemSelector);
+    for (const opt of options) {
+      const optText = (opt.innerText || opt.textContent || '').trim().toLowerCase();
+      if (optText === normTarget || optText.includes(normTarget)) {
+        simulateFullClick(opt);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  globalThis.setNativeValue = setNativeValue;
   globalThis.setInputValue = setInputValue;
+  globalThis.simulateTyping = simulateTyping;
   globalThis.findFieldInput = findFieldInput;
   globalThis.simulateFullClick = simulateFullClick;
   globalThis.invokeReactHandler = invokeReactHandler;
   globalThis.waitFor = waitFor;
+  globalThis.waitForSelectorWithObserver = waitForSelectorWithObserver;
+  globalThis.selectOptionFromPortal = selectOptionFromPortal;
 })();

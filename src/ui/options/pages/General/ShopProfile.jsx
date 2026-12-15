@@ -362,18 +362,41 @@ export default function ShopProfile() {
       const pkgWeight = Number(savedShop.default_package_weight) || 0;
       if (pkgWeight > 0) {
         const pkgWeightKg = pkgWeight >= 10 ? (pkgWeight / 1000) : pkgWeight;
+        const pkgWeightGram = pkgWeight >= 10 ? pkgWeight : Math.round(pkgWeight * 1000);
         if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-          await chrome.storage.local.set({
-            default_package_weight: pkgWeight,
-            default_weight_vnpost: pkgWeight,
-            default_weight_jt: pkgWeightKg,
-            default_package_note: savedShop.default_package_note || ''
-          });
+          // Cập nhật cả order_default_settings để giữ đồng bộ toàn diện giữa 2 màn hình cài đặt
+          try {
+            const currentOrd = await new Promise(r => chrome.storage.local.get(['order_default_settings'], r));
+            const cur = currentOrd?.order_default_settings || {};
+            await chrome.storage.local.set({
+              order_default_settings: {
+                ...cur,
+                defaultWeightKg: pkgWeightKg,
+                defaultWeight: pkgWeightGram
+              },
+              default_package_weight: pkgWeight,
+              default_weight_vnpost: pkgWeightGram,
+              default_weight_jt: pkgWeightKg,
+              default_package_note: savedShop.default_package_note || ''
+            });
+          } catch (_) {
+            await chrome.storage.local.set({
+              default_package_weight: pkgWeight,
+              default_weight_vnpost: pkgWeightGram,
+              default_weight_jt: pkgWeightKg,
+              default_package_note: savedShop.default_package_note || ''
+            });
+          }
         }
         try {
           localStorage.setItem('default_package_weight', String(pkgWeight));
-          localStorage.setItem('default_weight_vnpost', String(pkgWeight));
+          localStorage.setItem('default_weight_vnpost', String(pkgWeightGram));
           localStorage.setItem('default_weight_jt', String(pkgWeightKg));
+          const curOrdRaw = localStorage.getItem('order_default_settings');
+          const curOrd = curOrdRaw ? JSON.parse(curOrdRaw) : {};
+          curOrd.defaultWeightKg = pkgWeightKg;
+          curOrd.defaultWeight = pkgWeightGram;
+          localStorage.setItem('order_default_settings', JSON.stringify(curOrd));
           if (savedShop.default_package_note) localStorage.setItem('default_package_note', savedShop.default_package_note);
         } catch (_) {}
       }
@@ -599,6 +622,9 @@ export default function ShopProfile() {
               <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr 220px', gap: '14px' }}>
                 <Field label="Trọng lượng mặc định (gram)">
                   <input type="number" min="1" value={shop.default_package_weight} onChange={(e) => updateShop({ default_package_weight: e.target.value })} style={fieldStyle} />
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748b)', marginTop: '4px' }}>
+                    ≈ {(Number(shop.default_package_weight) || 0) >= 10 ? ((Number(shop.default_package_weight) || 0) / 1000) : (Number(shop.default_package_weight) || 0)} kg cho J&T Express
+                  </div>
                 </Field>
                 <Field label="Ghi chú phát hàng mặc định">
                   <input value={shop.default_package_note} onChange={(e) => updateShop({ default_package_note: e.target.value })} placeholder="Ví dụ: Gọi trước khi giao, cho xem hàng..." style={fieldStyle} />

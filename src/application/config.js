@@ -4,7 +4,7 @@
 
 const APP_CONFIG = {
   name: 'Auto Fill Order',
-  version: '1.0.2',
+  version: '1.0.4',
   defaultTimeoutMs: 15000,
   maxRetryAttempts: 3,
   supportedCarriers: ['vnpost', 'jt', 'viettel', 'ghtk']

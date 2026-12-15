@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Package, Truck, Sparkles, Check, CheckCircle2, Zap, HelpCircle, Save, Sliders, ShieldCheck, Cloud, RefreshCw, AlertCircle } from 'lucide-react';
 import { AuthSession } from '../../../../domain/auth/auth.session.esm.js';
 
@@ -23,18 +23,23 @@ export default function OrderSettings() {
   const [errorMessage, setErrorMessage] = useState('');
 
   const [blacklist, setBlacklist] = useState([]);
+  const blacklistRef = useRef(blacklist);
+  blacklistRef.current = blacklist;
   const [newPhone, setNewPhone] = useState('');
   const [newReason, setNewReason] = useState('');
 
   const syncToStorage = async (data, nextBlacklist) => {
     try {
-      const bl = nextBlacklist !== undefined ? nextBlacklist : blacklist;
+      const bl = nextBlacklist !== undefined ? nextBlacklist : (blacklistRef.current || []);
+      const weightGram = Number(data.defaultWeight) || (data.defaultWeightKg ? Math.round(Number(data.defaultWeightKg) * 1000) : 200);
+      const weightKg = Number(data.defaultWeightKg) || (data.defaultWeight ? (Number(data.defaultWeight) >= 10 ? Number(data.defaultWeight) / 1000 : Number(data.defaultWeight)) : 0.2);
       if (typeof chrome !== 'undefined' && chrome.storage?.local) {
         await chrome.storage.local.set({
           order_default_settings: data,
           default_goods_name: data.defaultItemName,
-          default_weight_vnpost: data.defaultWeight,
-          default_weight_jt: data.defaultWeightKg,
+          default_weight_vnpost: data.defaultWeight || weightGram,
+          default_weight_jt: data.defaultWeightKg || weightKg,
+          default_package_weight: weightGram,
           draft_queue_enabled: data.showDraftQueue ?? true,
           blacklistPhones: bl
         });
@@ -42,8 +47,9 @@ export default function OrderSettings() {
       try {
         localStorage.setItem('order_default_settings', JSON.stringify(data));
         localStorage.setItem('default_goods_name', data.defaultItemName || '');
-        localStorage.setItem('default_weight_vnpost', String(data.defaultWeight || 200));
-        localStorage.setItem('default_weight_jt', String(data.defaultWeightKg || 0.2));
+        localStorage.setItem('default_weight_vnpost', String(data.defaultWeight || weightGram));
+        localStorage.setItem('default_weight_jt', String(data.defaultWeightKg || weightKg));
+        localStorage.setItem('default_package_weight', String(weightGram));
         localStorage.setItem('draft_queue_enabled', String(data.showDraftQueue ?? true));
         localStorage.setItem('blacklistPhones', JSON.stringify(bl));
       } catch (_) {}
@@ -182,7 +188,7 @@ export default function OrderSettings() {
             ...cloudData
           };
           setSettings(merged);
-          await syncToStorage(merged);
+          await syncToStorage(merged, bl);
           setCloudSynced(true);
         }
       }
@@ -203,7 +209,7 @@ export default function OrderSettings() {
     setErrorMessage('');
 
     // 1. Lưu cục bộ ngay lập tức
-    await syncToStorage(settings);
+    await syncToStorage(settings, blacklist);
 
     // 2. Lưu lên Supabase Cloud
     let savedToCloud = false;
@@ -232,15 +238,21 @@ export default function OrderSettings() {
           }
         } catch (_) {}
 
-        // Fallback cập nhật bảng shops trực tiếp
-        if (!savedToCloud) {
+        const syncPackageWeight = Number(settings.defaultWeight) || (settings.defaultWeightKg ? Math.round(Number(settings.defaultWeightKg) * 1000) : 200);
+
+        // Luôn đồng bộ default_package_weight lên bảng shops để ShopService và các adapter carrier đồng nhất
+        try {
           const patchRes = await fetch(`${config.url.replace(/\/$/, '')}/rest/v1/shops?id=eq.${shopId}`, {
             method: 'PATCH',
             headers,
-            body: JSON.stringify({ order_defaults: settings, updated_at: new Date().toISOString() })
+            body: JSON.stringify({ 
+              order_defaults: settings, 
+              default_package_weight: syncPackageWeight,
+              updated_at: new Date().toISOString() 
+            })
           });
           if (patchRes.ok) savedToCloud = true;
-        }
+        } catch (_) {}
       }
     } catch (err) {
       console.warn('[OrderSettings] Cloud save warning:', err.message);

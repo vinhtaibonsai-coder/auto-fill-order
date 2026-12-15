@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { User, Shield, LogOut, ExternalLink, ChevronUp, Check, Zap } from 'lucide-react';
+import { User, Shield, LogOut, ExternalLink, ChevronUp, Check, Zap, FileText } from 'lucide-react';
 import { AuthService } from '../../../domain/auth/auth.service.esm.js';
 
 export default function UserProfileCard({ currentUser, userRole, uiRole, onOpenAdmin, onOpenWorkspace, onLogout, appVersion }) {
@@ -132,6 +132,30 @@ export default function UserProfileCard({ currentUser, userRole, uiRole, onOpenA
                 <ExternalLink size={13} style={{ marginLeft: 'auto', opacity: 0.6 }} />
               </button>
             )}
+
+            <a
+              href="privacy.html"
+              target="_blank"
+              rel="noreferrer"
+              className="popover-menu-item"
+              style={{ textDecoration: 'none', color: 'inherit' }}
+            >
+              <Shield size={15} className="popover-icon" color="#0284c7" />
+              <span>Chính sách bảo mật (PDP)</span>
+              <ExternalLink size={13} style={{ marginLeft: 'auto', opacity: 0.6 }} />
+            </a>
+
+            <a
+              href="terms.html"
+              target="_blank"
+              rel="noreferrer"
+              className="popover-menu-item"
+              style={{ textDecoration: 'none', color: 'inherit' }}
+            >
+              <FileText size={15} className="popover-icon" color="#64748b" />
+              <span>Điều khoản dịch vụ</span>
+              <ExternalLink size={13} style={{ marginLeft: 'auto', opacity: 0.6 }} />
+            </a>
 
             <button className="popover-menu-item logout" onClick={handleLogout}>
               <LogOut size={15} className="popover-icon" />

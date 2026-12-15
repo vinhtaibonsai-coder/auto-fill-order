@@ -92,7 +92,7 @@ const MODEL_REGISTRY: Record<string, string> = {
   parse:         'llama-3.3-70b-versatile',
   address:       'llama-3.3-70b-versatile',
   vision_ocr:    'google-vision-document-ocr',
-  gemini_vision: 'gemini-3.6-flash',
+  gemini_vision: 'gemini-2.0-flash',
   fallback:      'llama-3.3-70b-versatile', // Hỗ trợ fallback thay thế llama-3.1-8b-instant
 };
 
@@ -139,11 +139,17 @@ Deno.serve(async (req) => {
     let isShopKeyMode = false;
 
     if (shopAccessKey) {
-      // Xác thực qua Shop Access Key
+      // Validate format của shopAccessKey để ngăn chặn wildcard (%, _) hoặc ký tự độc hại
+      const KEY_FORMAT_REGEX = /^[A-Za-z0-9\-_]{6,64}$/;
+      if (!KEY_FORMAT_REGEX.test(shopAccessKey)) {
+        return json({ error: 'AI_INVALID_KEY', message: 'Định dạng Shop Access Key không hợp lệ.' }, 401);
+      }
+
+      // Xác thực qua Shop Access Key bằng .eq (tuyệt đối không dùng .ilike để tránh wildcard % và _)
       const { data: shopRow, error: shopKeyErr } = await adminClient
         .from('shops')
         .select('id, name, status')
-        .ilike('shop_access_key', shopAccessKey)
+        .eq('shop_access_key', shopAccessKey)
         .maybeSingle();
 
       if (shopKeyErr || !shopRow) {
@@ -576,9 +582,12 @@ ${rawOcrHint}`;
         // Thử qua từng Gemini Key trong dàn keys (Tự động xoay vòng key khi gặp 429 Quota Exceeded)
         for (let kIdx = 0; kIdx < visionGeminiKeys.length && !geminiSuccess; kIdx++) {
           const curGeminiKey = visionGeminiKeys[kIdx];
-          let chosenModel = body.model || flags?.gemini_model || 'gemini-3.6-flash';
-          if (chosenModel === 'gemini-2.0-flash') chosenModel = 'gemini-3.6-flash';
+          let chosenModel = body.model || flags?.gemini_model || 'gemini-2.0-flash';
           
+          const imgMimeType = (imageBase64 && imageBase64.includes('image/png'))
+            ? 'image/png'
+            : ((imageBase64 && imageBase64.includes('image/webp')) ? 'image/webp' : 'image/jpeg');
+
           const callGeminiApi = async (mod: string) => {
             const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${mod}:generateContent?key=${encodeURIComponent(curGeminiKey)}`;
             const gPayload = {
@@ -588,7 +597,7 @@ ${rawOcrHint}`;
                     { text: visionPrompt },
                     {
                       inline_data: {
-                        mime_type: 'image/jpeg',
+                        mime_type: imgMimeType,
                         data: cleanImgBase64
                       }
                     }
@@ -603,7 +612,7 @@ ${rawOcrHint}`;
             };
 
             const gController = new AbortController();
-            const gTimer = setTimeout(() => gController.abort(), 35000);
+            const gTimer = setTimeout(() => gController.abort(), 15000);
             try {
               return await fetch(geminiUrl, {
                 method: 'POST',
@@ -621,12 +630,9 @@ ${rawOcrHint}`;
 
           const candidateVisionModels = [
             chosenModel,
-            'gemini-3.6-flash',
-            'gemini-3.8-flash',
-            'gemini-3.7-flash',
-            'gemini-3.5-flash-lite',
-            'gemini-1.5-flash',
             'gemini-2.0-flash',
+            'gemini-1.5-flash',
+            'gemini-2.0-flash-lite-preview-02-05',
             'gemini-1.5-pro'
           ].filter((v, i, a) => a.indexOf(v) === i);
 
@@ -885,7 +891,7 @@ ${rawOcrHint}`;
       activeProvider = 'gemini';
       model = (reqProvider === 'gemini' && reqModel)
         ? reqModel
-        : ((defaultDef.provider === 'gemini' && defaultDef.model) ? defaultDef.model : (gValObj?.model || 'gemini-3.6-flash'));
+        : ((defaultDef.provider === 'gemini' && defaultDef.model) ? defaultDef.model : (gValObj?.model || 'gemini-2.0-flash'));
     }
 
     if (geminiKeys.length === 0 && groqKeys.length === 0 && openaiKeys.length === 0) {
@@ -974,14 +980,13 @@ Văn bản địa chỉ: ${text}`;
         lastAiError = 'AI đang quá tải, hệ thống đã dùng kết quả local/fallback để bạn kiểm tra.';
         return null;
       }
-      let gModel = preferredModel.startsWith('gemini') ? preferredModel : 'gemini-3.6-flash';
+      let gModel = preferredModel.startsWith('gemini') ? preferredModel : 'gemini-2.0-flash';
 
       // Duyệt qua từng Gemini Key trong dàn keys
       for (let kIdx = 0; kIdx < geminiKeys.length; kIdx++) {
         const curGeminiKey = geminiKeys[kIdx];
         const callApi = async (mod: string) => {
-          const actualMod = (mod === 'gemini-2.0-flash') ? 'gemini-3.6-flash' : mod;
-          const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${actualMod}:generateContent?key=${encodeURIComponent(curGeminiKey)}`;
+          const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${mod}:generateContent?key=${encodeURIComponent(curGeminiKey)}`;
           const gPayload = {
             contents: [{ parts: [{ text: `${prompt}\n\nVĂN BẢN CẦN XỬ LÝ:\n${text}` }] }],
             generationConfig: {
@@ -991,7 +996,7 @@ Văn bản địa chỉ: ${text}`;
             }
           };
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 35000);
+          const timer = setTimeout(() => controller.abort(), 15000);
           try {
             return await fetch(geminiUrl, {
               method: 'POST',
@@ -1006,12 +1011,9 @@ Văn bản địa chỉ: ${text}`;
 
         const candidateGeminiModels = [
           gModel,
-          'gemini-3.6-flash',
-          'gemini-3.8-flash',
-          'gemini-3.7-flash',
-          'gemini-3.5-flash-lite',
-          'gemini-1.5-flash',
           'gemini-2.0-flash',
+          'gemini-1.5-flash',
+          'gemini-2.0-flash-lite-preview-02-05',
           'gemini-1.5-pro'
         ].filter((v, i, a) => a.indexOf(v) === i);
 
@@ -1225,7 +1227,7 @@ Văn bản địa chỉ: ${text}`;
     } else if (isOpenaiPrimary) {
       executionResult = await executeOpenai(model);
       if (!executionResult && geminiKeys.length > 0) {
-        fallbackModel = 'gemini-3.6-flash';
+        fallbackModel = 'gemini-2.0-flash';
         executionResult = await executeGemini(fallbackModel);
         if (executionResult) usedFallback = true;
       }
@@ -1239,7 +1241,7 @@ Văn bản địa chỉ: ${text}`;
       executionResult = await executeGroq(model);
       // Nếu Groq lỗi -> Tự động chuyển tiếp Gemini
       if (!executionResult && geminiKeys.length > 0) {
-        fallbackModel = 'gemini-3.6-flash';
+        fallbackModel = 'gemini-2.0-flash';
         console.warn("[AI Gateway] Groq thất bại, tự động chuyển tiếp sang Google Gemini AI...", fallbackModel);
         executionResult = await executeGemini(fallbackModel);
         if (executionResult) usedFallback = true;
@@ -1280,7 +1282,7 @@ Văn bản địa chỉ: ${text}`;
     // Nếu tất cả nhà cung cấp đều thất bại
     await adminClient.from('ai_usage_log').insert({
       shop_id: shopId, user_id: userId, device_id: deviceId, request_type: task, status: 'error',
-      model: isGeminiPrimary ? 'gemini-3.6-flash' : 'llama-3.3-70b-versatile',
+      model: isGeminiPrimary ? 'gemini-2.0-flash' : 'llama-3.3-70b-versatile',
       error_message: 'All AI providers unavailable or rate limited'
     });
     return json({ 

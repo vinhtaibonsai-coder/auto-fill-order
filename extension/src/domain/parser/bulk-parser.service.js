@@ -85,7 +85,7 @@
 
     // 2. Thử tách theo phân cách khối dòng trống và phân rã các block chứa nhiều đơn
     const rawBlocks = text.split(/(?:\r?\n\s*){2,}/).map(b => b.trim()).filter(Boolean);
-    if (rawBlocks.length > 1) {
+    if (rawBlocks.length > 1 && rawBlocks.every(b => hasVietnamesePhone(b))) {
       const chunks = [];
       for (const block of rawBlocks) {
         const sub = splitBlockWithMultipleOrders(block);

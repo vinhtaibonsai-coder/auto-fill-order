@@ -55,4 +55,46 @@ console.log('--- Testing AddressSanitizer Deduplication & Normalization ---');
   assert.equal(emptyObj.full_address, '');
 }
 
+// Test 6: Address where street name contains ward name (e.g. Định Công Thượng vs Phường Định Công)
+{
+  const rawAddress = 'Số 2b ngõ 18 ngách 61 định công thượng, Phường Định Công, Thành phố Hà Nội';
+  const cleaned = AddressSanitizer.deduplicate(rawAddress);
+  console.log('Test 6 Cleaned:', cleaned);
+  assert.equal(cleaned, 'Số 2b ngõ 18 ngách 61 định công thượng, Phường Định Công, Thành phố Hà Nội');
+
+  const addrObj = {
+    street: 'Số 2b Ngõ 18 Ngách 61 Định Công Thượng',
+    ward: 'Phường Định Công',
+    district: '',
+    province: 'Thành phố Hà Nội'
+  };
+  const cleanedObj = AddressSanitizer.cleanObject(addrObj);
+  assert.equal(cleanedObj.ward, 'Phường Định Công');
+  assert.equal(cleanedObj.fullAddress, 'Số 2b Ngõ 18 Ngách 61 Định Công Thượng, Phường Định Công, Thành phố Hà Nội');
+}
+
+// Test 7: City with same core name as Province (e.g. Thành phố Bắc Ninh, Tỉnh Bắc Ninh)
+{
+  const rawAddress = 'Số 10 Lý Thái Tổ, Phường Suối Hoa, Thành phố Bắc Ninh, Tỉnh Bắc Ninh';
+  const cleaned = AddressSanitizer.deduplicate(rawAddress);
+  console.log('Test 7 Cleaned:', cleaned);
+  assert.equal(cleaned, 'Số 10 Lý Thái Tổ, Phường Suối Hoa, Thành phố Bắc Ninh, Tỉnh Bắc Ninh');
+}
+
+// Test 8: Ward with same core name as District (e.g. Phường Phú Mỹ, Thị xã Phú Mỹ)
+{
+  const rawAddress = 'Phường Phú Mỹ, Thị xã Phú Mỹ, Tỉnh Bà Rịa - Vũng Tàu';
+  const cleaned = AddressSanitizer.deduplicate(rawAddress);
+  console.log('Test 8 Cleaned:', cleaned);
+  assert.equal(cleaned, 'Phường Phú Mỹ, Thị xã Phú Mỹ, Tỉnh Bà Rịa - Vũng Tàu');
+}
+
+// Test 9: Town with same core name as District (e.g. Thị trấn Thường Tín, Huyện Thường Tín)
+{
+  const rawAddress = 'Thị trấn Thường Tín, Huyện Thường Tín, Thành phố Hà Nội';
+  const cleaned = AddressSanitizer.deduplicate(rawAddress);
+  console.log('Test 9 Cleaned:', cleaned);
+  assert.equal(cleaned, 'Thị trấn Thường Tín, Huyện Thường Tín, Thành phố Hà Nội');
+}
+
 console.log('✅ All AddressSanitizer tests passed successfully!');

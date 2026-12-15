@@ -1,5 +1,6 @@
 ﻿import { describe, it, expect } from 'vitest';
-import { AddressEngine } from '../../src/application/address/engine.js';
+import '../../src/application/address/engine.js';
+const AddressEngine = globalThis.AddressEngine;
 
 describe('AddressEngine', () => {
   it('should be defined', () => {

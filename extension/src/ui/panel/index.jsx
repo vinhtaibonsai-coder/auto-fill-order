@@ -16,7 +16,10 @@ function checkUrlAndInject() {
   } else if (url.includes('donhang.vnpost.vn')) {
     isCreatePage = url.includes('/create') || url.includes('tao-don');
   } else if (url.includes('jtexpress.vn')) {
-    isCreatePage = url.includes('create') || url.includes('Create') || url.includes('add') || url.includes('new');
+    const lowerUrl = url.toLowerCase();
+    isCreatePage = lowerUrl.includes('ordercreate') || lowerUrl.includes('order/create') || lowerUrl.includes('web/order/create') || lowerUrl.includes('order-create') || lowerUrl.includes('tao-don');
+  } else if (url.includes('viettelpost.vn') || url.includes('viettelpost.com.vn')) {
+    isCreatePage = url.includes('/order/tao-don') || url.includes('/order/create') || url.includes('tao-don-le') || url.includes('tao-don-nhanh');
   }
   
   if (isCreatePage) {
@@ -49,6 +52,7 @@ function checkUrlAndInject() {
 // Lắng nghe các sự kiện chuyển trang của Single Page Application (SPA)
 window.addEventListener('popstate', checkUrlAndInject);
 window.addEventListener('hashchange', checkUrlAndInject);
+window.addEventListener('__af_spa_route_change__', checkUrlAndInject);
 
 // Thăm dò định kỳ URL để bắt sự kiện thay đổi route SPA trên các framework (Angular/React/Vue) của hãng
 setInterval(checkUrlAndInject, 500);

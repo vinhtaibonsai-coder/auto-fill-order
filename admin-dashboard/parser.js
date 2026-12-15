@@ -506,7 +506,7 @@
           ca = ca.replace(/^TT(?:\.|\s+)([a-zA-ZÀ-ỹ][a-zA-ZÀ-ỹ\s]*)/i, (m, g) => 'Thị trấn ' + g.trim());
 
           ca = ca.replace(/\s+/g, ' ').trim();
-          ca = ca.replace(/\s+(?:đơn\s+(?:như\s+này|này)|ko\s+tìm\s+thấy(?:\s+địa\s+chỉ)?|không\s+tìm\s+thấy(?:\s+địa\s+chỉ)?|chưa\s+tìm\s+thấy|xem\s+hàng|kiểm\s+tra\s+hàng|(?:nhé|nha(?!\s+(?:trang|xá|mần|bè|nam|bắc|tây|đông|trung))|nghe|ơi|nhé\s+bạn|ạ))\b.*$/i, '').trim();
+          ca = ca.replace(/(?:\s+|[,\.\-\u2013\u2022]\s*)(?<!\p{L})(?:(?:giao|ship|gửi)\s+(?:nhanh|gấp|cho\s+em|cho\s+mình|e|em)\s+)?(?:đơn\s+(?:như\s+này|này)|ko\s+tìm\s+thấy(?:\s+địa\s+chỉ)?|không\s+tìm\s+thấy(?:\s+địa\s+chỉ)?|chưa\s+tìm\s+thấy|xem\s+hàng|kiểm\s+tra\s+hàng|(?:e\s+nhé|em\s+nhé|e\s+nha|em\s+nha|nhé\s+e|nhé\s+em|nha\s+e|nha\s+em|nhé|nha(?!\s+(?:trang|xá|mần|bè|nam|bắc|tây|đông|trung))|nghe|ơi|nhé\s+bạn|nhé\s+shop|nhé\s+ad|nhé\s+anh|nhé\s+chị|nhé\s+ạ|nha\s+ạ|(?:cảm|cám)\s*ơn|ạ\s*$|dạ\s*$))(?!\p{L}).*$/giu, '').trim();
           ca = ca.replace(/^[-\s\.\,\/]+|[-\s\.\,\/]+$/g, '').trim();
 
           if (!address) { address = ca; }

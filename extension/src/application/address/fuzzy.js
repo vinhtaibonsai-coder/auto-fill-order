@@ -49,11 +49,33 @@
       const prefixRegex = /^(tỉnh|tinh|thành\s*phố|thanh\s*pho|tp\.?|t\.?|quận|quan|huyện|huyen|thị\s*xã|thi\s*xa|q\.?|h\.?|phường|phuong|xã|xa|thị\s*trấn|thi\s*tran|p\.?|x\.?|tt\.?)\s+/i;
       
       const queryClean = removeAccentsFn(query.trim().toLowerCase()).replace(prefixRegex, '').trim();
+      const qWords = queryClean.split(/\s+/).filter(Boolean);
       
       for (const cand of candidates) {
         const candClean = removeAccentsFn(cand.trim().toLowerCase()).replace(prefixRegex, '').trim();
         if (candClean === queryClean) {
           return { match: cand, score: 1.0 };
+        }
+
+        const cWords = candClean.split(/\s+/).filter(Boolean);
+        // Kiểm tra cấp từ (word-level check) cho địa danh nhiều từ:
+        // Ngăn chặn các từ khác biệt hoàn toàn (vd: "Hương" vs "Trường", "Bình" vs "Phú")
+        // bị nhận nhầm do trùng tiền tố (Xuân, Tân) và vần đuôi (-ương).
+        if (qWords.length === cWords.length && qWords.length > 1) {
+          let wordMismatch = false;
+          for (let wIdx = 0; wIdx < qWords.length; wIdx++) {
+            const qw = qWords[wIdx];
+            const cw = cWords[wIdx];
+            if (qw === cw) continue;
+            const wMax = Math.max(qw.length, cw.length);
+            const wDist = this.levenshtein(qw, cw);
+            const wScore = (wMax - wDist) / wMax;
+            if (wDist >= 2 || wScore < 0.72) {
+              wordMismatch = true;
+              break;
+            }
+          }
+          if (wordMismatch) continue;
         }
         
         if (candClean.length >= 4) {

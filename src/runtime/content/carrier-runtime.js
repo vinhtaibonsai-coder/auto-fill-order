@@ -10,10 +10,10 @@
   function getCurrentPlatform() {
     const url = typeof global.location !== 'undefined' ? global.location.href.toLowerCase() : '';
     if (url.includes('my.vnpost.vn/order/domestic/create') || (url.includes('donhang.vnpost.vn') && (url.includes('/create') || url.includes('tao-don')))) return PLATFORMS.vnpost;
-    if (url.includes('jtexpress.vn') && (url.includes('ordercreate') || url.includes('order/create') || url.includes('web/order/create') || url.includes('order-create'))) return PLATFORMS.jt;
+    if (url.includes('jtexpress.vn') && (url.includes('ordercreate') || url.includes('order/create') || url.includes('web/order/create') || url.includes('order-create') || url.includes('tao-don'))) return PLATFORMS.jt;
     if (url.includes('ghn.vn')) return PLATFORMS.ghn;
     if (url.includes('ghtk.vn')) return PLATFORMS.ghtk;
-    if (url.includes('viettelpost.vn/order/tao-don-le')) return PLATFORMS.viettel;
+    if ((url.includes('viettelpost.vn') || url.includes('viettelpost.com.vn')) && (url.includes('/order/tao-don') || url.includes('/order/create') || url.includes('tao-don-le') || url.includes('tao-don-nhanh'))) return PLATFORMS.viettel;
     return null;
   }
 
@@ -66,7 +66,18 @@
       const config = await global.SupabaseCloud.loadConfig();
       const session = await global.AuthSession.getSession();
       if (!config?.url || !session?.access_token) return { ok: false, reason: 'NO_SESSION' };
-      const response = await fetch(`${config.url}/rest/v1/remote_selector_releases?carrier_code=eq.${carrierCode}&status=eq.active&select=version,selectors,min_extension_version&order=version.desc&limit=1`, { headers: { apikey: config.anonKey, Authorization: `Bearer ${session.access_token}` }, cache: 'no-store' });
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 1200) : null;
+      let response;
+      try {
+        response = await fetch(`${config.url}/rest/v1/remote_selector_releases?carrier_code=eq.${carrierCode}&status=eq.active&select=version,selectors,min_extension_version&order=version.desc&limit=1`, {
+          headers: { apikey: config.anonKey, Authorization: `Bearer ${session.access_token}` },
+          cache: 'no-store',
+          signal: ctrl ? ctrl.signal : undefined
+        });
+      } finally {
+        if (tid) clearTimeout(tid);
+      }
       if (!response.ok) throw new Error(`HTTP_${response.status}`);
       const release = (await response.json())[0];
       const clientVersion = global.chrome?.runtime?.getManifest?.().version || '0.0.0';

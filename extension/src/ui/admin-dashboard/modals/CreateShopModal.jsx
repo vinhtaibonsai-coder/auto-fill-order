@@ -21,6 +21,7 @@ export default function CreateShopModal({ open, onClose, onSubmit }) {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [pdpAgreed, setPdpAgreed] = useState(false); // Tuân thủ Điều 9 Luật 91/2025/QH15 & Khoản 3 Điều 6 NĐ 356/2025/NĐ-CP (Mặc định un-checked)
 
   useEffect(() => {
     if (open) {
@@ -35,6 +36,7 @@ export default function CreateShopModal({ open, onClose, onSubmit }) {
       });
       setShowPassword(true);
       setError('');
+      setPdpAgreed(false);
       setSubmitting(false);
     }
   }, [open]);
@@ -67,6 +69,10 @@ export default function CreateShopModal({ open, onClose, onSubmit }) {
     }
     if (!form.password || form.password.length < 6) {
       setError('Mật khẩu tạm phải có ít nhất 6 ký tự.');
+      return;
+    }
+    if (!pdpAgreed) {
+      setError('Vui lòng xác nhận Chủ Shop đã đồng ý với Chính sách bảo vệ dữ liệu cá nhân trước khi cấp tài khoản.');
       return;
     }
 
@@ -212,6 +218,33 @@ export default function CreateShopModal({ open, onClose, onSubmit }) {
               );
             })}
           </div>
+        </div>
+
+        {/* Checkbox xác nhận đồng ý Chính sách bảo vệ dữ liệu cá nhân (PDP) - Mặc định un-checked */}
+        <div style={{
+          background: '#f8fafc',
+          border: '1px solid #e2e8f0',
+          borderRadius: 8,
+          padding: '10px 14px',
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 10
+        }}>
+          <input
+            type="checkbox"
+            id="adminConfirmPdpConsent"
+            checked={pdpAgreed}
+            onChange={(e) => setPdpAgreed(e.target.checked)}
+            style={{ marginTop: 3, cursor: 'pointer', width: 16, height: 16, accentColor: '#2563eb' }}
+            required
+          />
+          <label htmlFor="adminConfirmPdpConsent" style={{ fontSize: 12.5, color: '#475569', lineHeight: 1.45, cursor: 'pointer', userSelect: 'none' }}>
+            Xác nhận Chủ Shop đã được thông báo và đồng ý với{' '}
+            <a href="privacy.html" target="_blank" rel="noreferrer" style={{ color: '#2563eb', fontWeight: 600, textDecoration: 'underline' }}>
+              Chính sách bảo vệ dữ liệu cá nhân (PDP)
+            </a>{' '}
+            và Điều khoản sử dụng (Tuân thủ Điều 9 Luật 91/2025/QH15 & NĐ 356/2025/NĐ-CP).
+          </label>
         </div>
 
         {/* Error alert */}

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+
+if (!globalThis.WebSocket) {
+  globalThis.WebSocket = class {};
+}
+
 import { createClient } from '@supabase/supabase-js';
 
 const root = process.cwd();

@@ -1,26 +1,6 @@
 // Bảng tra cứu sáp nhập xã/phường sau Nghị quyết 2025 (chuẩn hoá)
 // Auto-generated & cleaned for Vietnamese Order Parsing
 export const WARD_MERGER_MAP = {
-  "- (Quảng Ninh)": {
-    "ward": "Xã Hải Hòa",
-    "province": "Quảng Ninh"
-  },
-  "- (Thành phố Hải Phòng)": {
-    "ward": "Xã Đường An",
-    "province": "Thành phố Hải Phòng"
-  },
-  "- (Tây Ninh)": {
-    "ward": "Xã Trà Vong",
-    "province": "Tây Ninh"
-  },
-  "- (phần còn lại sau khi sáp nhập vào xã Canh Vinh)": {
-    "ward": "Xã Canh Liên",
-    "province": "Gia Lai"
-  },
-  "- (quận Kiến An)": {
-    "ward": "Phường Kiến An",
-    "province": "Thành phố Hải Phòng"
-  },
   "Huyện Bạch Long Vĩ (Thành phố Hải Phòng)": {
     "ward": "Phường Bạch Đằng",
     "province": "Thành phố Hải Phòng"
@@ -1157,10 +1137,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Sơn Đông",
     "province": "Vĩnh Long"
   },
-  "Phường 6 (phần còn lại sau khi sáp nhập vào phường Tân Thành)": {
-    "ward": "Phường Hoà Thành",
-    "province": "Cà Mau"
-  },
   "Phường 6 (quận Gò Vấp)": {
     "ward": "Phường An Nhơn",
     "province": "Thành phố Hồ Chí Minh"
@@ -1376,10 +1352,6 @@ export const WARD_MERGER_MAP = {
   "Phường 9 (Tỉnh Đồng Tháp)": {
     "ward": "Phường Mỹ Phong",
     "province": "Tỉnh Đồng Tháp"
-  },
-  "Phường 9 (phần còn lại sau khi sáp nhập vào phường Tuy Hòa)": {
-    "ward": "Phường Bình Kiến",
-    "province": "Đắk Lắk"
   },
   "Phường 9 (quận Phú Nhuận)": {
     "ward": "Phường Đức Nhuận",
@@ -1749,10 +1721,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Đặc khu Phú Quốc",
     "province": "Tỉnh An Giang"
   },
-  "Phường An Thới (phần còn lại sau khi sáp nhập vào phường Cái Khế)": {
-    "ward": "Phường Bình Thủy",
-    "province": "Thành phố Cần Thơ"
-  },
   "Phường An Tân (Tỉnh Gia Lai)": {
     "ward": "Phường An Khê",
     "province": "Tỉnh Gia Lai"
@@ -1877,10 +1845,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Chương Mỹ",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Biên Giang (phần còn lại sau khi sáp nhập vào phường Yên Nghĩa)": {
-    "ward": "Phường Chương Mỹ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Bàng La (Thành phố Hải Phòng)": {
     "ward": "Phường Nam Đồ Sơn",
     "province": "Thành phố Hải Phòng"
@@ -1931,14 +1895,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Bình Chiểu (Thành phố Hồ Chí Minh)": {
     "ward": "Phường Tam Bình",
-    "province": "Thành phố Hồ Chí Minh"
-  },
-  "Phường Bình Chuẩn (Thành phố Hồ Chí Minh)": {
-    "ward": "Phường Thuận Giao",
-    "province": "Thành phố Hồ Chí Minh"
-  },
-  "Phường Bình Chuẩn (thành phố Thuận An)": {
-    "ward": "Phường An Phú",
     "province": "Thành phố Hồ Chí Minh"
   },
   "Phường Bình Dương (Quảng Ninh)": {
@@ -2069,10 +2025,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Bình Thủy",
     "province": "Thành phố Cần Thơ"
   },
-  "Phường Bình Thủy (phần còn lại sau khi sáp nhập vào phường Cái Khế)": {
-    "ward": "Phường Bình Thủy",
-    "province": "Thành phố Cần Thơ"
-  },
   "Phường Bình Trưng Tây (Thành phố Hồ Chí Minh)": {
     "ward": "Phường Bình Trưng",
     "province": "Thành phố Hồ Chí Minh"
@@ -2153,10 +2105,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Cái Khế",
     "province": "Thành phố Cần Thơ"
   },
-  "Phường Bùi Hữu Nghĩa (phần còn lại sau khi sáp nhập vào phường Cái Khế)": {
-    "ward": "Phường Bình Thủy",
-    "province": "Thành phố Cần Thơ"
-  },
   "Phường Bưởi (Thành phố Hà Nội)": {
     "ward": "Phường Tây Hồ",
     "province": "Thành phố Hà Nội"
@@ -2200,14 +2148,6 @@ export const WARD_MERGER_MAP = {
   "Phường Bạch Đằng (Tỉnh Quảng Ninh)": {
     "ward": "Phường Hồng Gai",
     "province": "Tỉnh Quảng Ninh"
-  },
-  "Phường Bạch Đằng (phần còn lại sau khi sáp nhập vào phường Cửa Nam)": {
-    "ward": "Phường Hai Bà Trưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Bạch Đằng (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
   },
   "Phường Bảo An (Khánh Hòa)": {
     "ward": "Phường Bảo An",
@@ -2371,14 +2311,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Bồ Đề (Thành phố Hà Nội)": {
     "ward": "Phường Long Biên",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Bồ Đề (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Bồ Đề (phần còn lại sau khi sáp nhập vào phường Hồng Hà (Thành phố Hà Nội)": {
-    "ward": "Phường Bồ Đề",
     "province": "Thành phố Hà Nội"
   },
   "Phường Bồng Lai (Bắc Ninh)": {
@@ -2689,10 +2621,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hồng Hà",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Chương Dương (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Cách Bi (Bắc Ninh)": {
     "ward": "Phường Bồng Lai",
     "province": "Bắc Ninh"
@@ -2725,14 +2653,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Giảng Võ",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Cát Linh (phần còn lại sau khi sáp nhập vào phường Giảng Võ)": {
-    "ward": "Phường Ô Chợ Dừa",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Cát Linh (phần còn lại sau khi sáp nhập vào phường Ngọc Hà)": {
-    "ward": "Phường Giảng Võ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Cát Lái (Thành phố Hồ Chí Minh)": {
     "ward": "Phường Cát Lái",
     "province": "Thành phố Hồ Chí Minh"
@@ -2758,10 +2678,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Bắc Ninh"
   },
   "Phường Cầu Diễn (Thành phố Hà Nội)": {
-    "ward": "Phường Từ Liêm",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Cầu Diễn (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
     "ward": "Phường Từ Liêm",
     "province": "Thành phố Hà Nội"
   },
@@ -2909,32 +2825,12 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Ngọc Hà",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Cống Vị (phần còn lại sau khi sáp nhập vào phường Ba Đình)": {
-    "ward": "Phường Ngọc Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Cống Vị (phần còn lại sau khi sáp nhập vào phường Ngọc Hà)": {
-    "ward": "Phường Giảng Võ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Cổ Nhuế 1 (Thành phố Hà Nội)": {
     "ward": "Phường Phú Diễn",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Cổ Nhuế 1 (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Nghĩa Đô",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Cổ Nhuế 1 (phần còn lại sau khi sáp nhập vào phường Nghĩa Đô (Thành phố Hà Nội)": {
-    "ward": "Phường Xuân Đỉnh",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Cổ Nhuế 2 (Thành phố Hà Nội)": {
     "ward": "Phường Đông Ngạc",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Cổ Nhuế 2 (phần còn lại sau khi sáp nhập vào phường Đông Ngạc)": {
-    "ward": "Phường Thượng Cát",
     "province": "Thành phố Hà Nội"
   },
   "Phường Cổ Thành (Thành phố Hải Phòng)": {
@@ -2993,14 +2889,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Nam Định",
     "province": "Tỉnh Ninh Bình"
   },
-  "Phường Cửa Nam (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Cửa Nam (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Cửa Nam",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Cửa Nam (thành phố Nam Định)": {
     "ward": "Phường Nam Định",
     "province": "Ninh Bình"
@@ -3017,20 +2905,12 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hoàn Kiếm",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Cửa Đông (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Ba Đình",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Cửa Đại (Thành phố Đà Nẵng)": {
     "ward": "Phường Hội An Đông",
     "province": "Thành phố Đà Nẵng"
   },
   "Phường Cự Khối (Thành phố Hà Nội)": {
     "ward": "Phường Long Biên",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Cự Khối (phần còn lại sau khi sáp nhập vào phường Long Biên)": {
-    "ward": "Xã Bát Tràng",
     "province": "Thành phố Hà Nội"
   },
   "Phường Diên Hồng (Gia Lai)": {
@@ -3129,18 +3009,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Đại Mỗ",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Dương Nội (phần còn lại sau khi sáp nhập vào phường Hà Đông)": {
-    "ward": "Phường Dương Nội",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Dương Nội (phần còn lại sau khi sáp nhập vào phường Tây Mỗ (Thành phố Hà Nội)": {
-    "ward": "Xã An Khánh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Dương Nội (phần còn lại sau khi sáp nhập vào phường Xuân Phương)": {
-    "ward": "Phường Tây Mỗ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Dương Quan (Thành phố Hải Phòng)": {
     "ward": "Phường Thuỷ Nguyên",
     "province": "Thành phố Hải Phòng"
@@ -3165,16 +3033,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Cầu Giấy",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Dịch Vọng (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Nghĩa Đô",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Dịch Vọng Hậu (Thành phố Hà Nội)": {
     "ward": "Phường Cầu Giấy",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Dịch Vọng Hậu (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Nghĩa Đô",
     "province": "Thành phố Hà Nội"
   },
   "Phường Dữu Lâu (Phú Thọ)": {
@@ -3233,10 +3093,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Bồ Đề",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Gia Thụy (phần còn lại sau khi sáp nhập vào phường Long Biên (phần còn lại sau khi sáp nhập vào phường Bồ Đề)": {
-    "ward": "Phường Việt Hưng",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Gia Viên (Thành phố Hải Phòng)": {
     "ward": "Phường Gia Viên",
     "province": "Thành phố Hải Phòng"
@@ -3253,27 +3109,11 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Việt Hưng",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Giang Biên (phần còn lại sau khi sáp nhập vào phường Bồ Đề)": {
-    "ward": "Phường Việt Hưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Giang Biên (phần còn lại sau khi sáp nhập vào phường Việt Hưng)": {
-    "ward": "Phường Phúc Lợi",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Giáp Bát (Thành phố Hà Nội)": {
     "ward": "Phường Hoàng Mai",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Giáp Bát (phần còn lại sau khi sáp nhập vào phường Hoàng Mai (Thành phố Hà Nội)": {
-    "ward": "Phường Định Công",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Giảng Võ (Thành phố Hà Nội)": {
-    "ward": "Phường Giảng Võ",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Giảng Võ (phần còn lại sau khi sáp nhập vào phường Ngọc Hà)": {
     "ward": "Phường Giảng Võ",
     "province": "Thành phố Hà Nội"
   },
@@ -3517,10 +3357,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hoàng Liệt",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Hoàng Liệt (phần còn lại sau khi sáp nhập vào phường Hoàng Mai (Thành phố Hà Nội)": {
-    "ward": "Phường Yên Sở",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Hoàng Lâm (Thành phố Hải Phòng)": {
     "ward": "Phường Thiên Hương",
     "province": "Thành phố Hải Phòng"
@@ -3572,10 +3408,6 @@ export const WARD_MERGER_MAP = {
   "Phường Hoàng Văn Thụ (Tỉnh Thái Nguyên)": {
     "ward": "Phường Phan Đình Phùng",
     "province": "Tỉnh Thái Nguyên"
-  },
-  "Phường Hoàng Văn Thụ (phần còn lại sau khi sáp nhập vào phường Hoàng Mai)": {
-    "ward": "Phường Tương Mai",
-    "province": "Thành phố Hà Nội"
   },
   "Phường Hoàng Đông (Ninh Bình)": {
     "ward": "Phường Duy Hà",
@@ -3639,10 +3471,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Hà Cầu (Thành phố Hà Nội)": {
     "ward": "Phường Hà Đông",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Hà Cầu (phần còn lại sau khi sáp nhập vào phường Hà Đông)": {
-    "ward": "Phường Kiến Hưng",
     "province": "Thành phố Hà Nội"
   },
   "Phường Hà Huy Tập (Hà Tĩnh)": {
@@ -3749,16 +3577,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Cửa Nam",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Hàng Bài (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Cửa Nam",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Hàng Bông (Thành phố Hà Nội)": {
     "ward": "Phường Hoàn Kiếm",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Hàng Bông (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Cửa Nam",
     "province": "Thành phố Hà Nội"
   },
   "Phường Hàng Bạc (Thành phố Hà Nội)": {
@@ -3770,14 +3590,6 @@ export const WARD_MERGER_MAP = {
     "province": "Thành phố Hà Nội"
   },
   "Phường Hàng Bột (Thành phố Hà Nội)": {
-    "ward": "Phường Ô Chợ Dừa",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Hàng Bột (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Hàng Bột (phần còn lại sau khi sáp nhập vào phường Văn Miếu Quốc Tử Giám)": {
     "ward": "Phường Ô Chợ Dừa",
     "province": "Thành phố Hà Nội"
   },
@@ -3795,10 +3607,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Hàng Trống (Thành phố Hà Nội)": {
     "ward": "Phường Hoàn Kiếm",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Hàng Trống (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Cửa Nam",
     "province": "Thành phố Hà Nội"
   },
   "Phường Hàng Đào (Thành phố Hà Nội)": {
@@ -3845,10 +3653,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Phú Yên",
     "province": "Tỉnh Đắk Lắk"
   },
-  "Phường Hòa Hiệp Bắc (phần còn lại sau khi sáp nhập vào phường Phú Yên)": {
-    "ward": "Phường Hòa Hiệp",
-    "province": "Đắk Lắk"
-  },
   "Phường Hòa Hiệp Bắc (Đắk Lắk)": {
     "ward": "Phường Phú Yên",
     "province": "Đắk Lắk"
@@ -3861,14 +3665,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hòa Hiệp",
     "province": "Tỉnh Đắk Lắk"
   },
-  "Phường Hòa Hiệp Nam (phần còn lại sau khi sáp nhập vào phường Phú Yên)": {
-    "ward": "Phường Hòa Hiệp",
-    "province": "Đắk Lắk"
-  },
-  "Phường Hòa Hiệp Trung (phần còn lại sau khi sáp nhập vào phường Phú Yên)": {
-    "ward": "Phường Hòa Hiệp",
-    "province": "Đắk Lắk"
-  },
   "Phường Hòa Hương (Thành phố Đà Nẵng)": {
     "ward": "Phường Hương Trà",
     "province": "Thành phố Đà Nẵng"
@@ -3878,10 +3674,6 @@ export const WARD_MERGER_MAP = {
     "province": "Thành phố Đà Nẵng"
   },
   "Phường Hòa Khánh Bắc (Thành phố Đà Nẵng)": {
-    "ward": "Phường Liên Chiểu",
-    "province": "Thành phố Đà Nẵng"
-  },
-  "Phường Hòa Khánh Bắc (phần còn lại sau khi sáp nhập vào phường Hải Vân)": {
     "ward": "Phường Liên Chiểu",
     "province": "Thành phố Đà Nẵng"
   },
@@ -4174,14 +3966,6 @@ export const WARD_MERGER_MAP = {
     "province": "Thành phố Huế"
   },
   "Phường Hạ Đình (Thành phố Hà Nội)": {
-    "ward": "Phường Khương Đình",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Hạ Đình (phần còn lại sau khi sáp nhập vào phường Khương Đình)": {
-    "ward": "Phường Thanh Liệt",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Hạ Đình (phần còn lại sau khi sáp nhập vào phường Thanh Xuân)": {
     "ward": "Phường Khương Đình",
     "province": "Thành phố Hà Nội"
   },
@@ -4545,10 +4329,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Văn Miếu - Quốc Tử Giám",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Khâm Thiên (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Khúc Xuyên (Bắc Ninh)": {
     "ward": "Phường Kinh Bắc",
     "province": "Bắc Ninh"
@@ -4569,24 +4349,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Phương Liệt",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Khương Trung (phần còn lại sau khi sáp nhập vào phường Khương Đình)": {
-    "ward": "Phường Phương Liệt",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Khương Trung (phần còn lại sau khi sáp nhập vào phường Thanh Xuân)": {
-    "ward": "Phường Khương Đình",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Khương Đình (Thành phố Hà Nội)": {
     "ward": "Phường Phương Liệt",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Khương Đình (phần còn lại sau khi sáp nhập vào phường Khương Đình)": {
-    "ward": "Phường Phương Liệt",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Khương Đình (phần còn lại sau khi sáp nhập vào phường Thanh Xuân)": {
-    "ward": "Phường Khương Đình",
     "province": "Thành phố Hà Nội"
   },
   "Phường Khắc Niệm (Bắc Ninh)": {
@@ -4625,18 +4389,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Ba Đình",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Kim Mã (phần còn lại sau khi sáp nhập vào phường Ba Đình (phần còn lại sau khi sáp nhập vào phường Ngọc Hà)": {
-    "ward": "Phường Giảng Võ",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Kim Mã (phần còn lại sau khi sáp nhập vào phường Ba Đình)": {
-    "ward": "Phường Ngọc Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Kim Mã (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Ba Đình",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Kim Sơn (Quảng Ninh)": {
     "ward": "Phường Mạo Khê",
     "province": "Quảng Ninh"
@@ -4671,10 +4423,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Kiến Hưng (Thành phố Hà Nội)": {
     "ward": "Phường Kiến Hưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Kiến Hưng (phần còn lại sau khi sáp nhập vào phường Phú Lương (Thành phố Hà Nội)": {
-    "ward": "Xã Đại Thanh",
     "province": "Thành phố Hà Nội"
   },
   "Phường Kênh Dương (Thành phố Hải Phòng)": {
@@ -4757,10 +4505,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hà Đông",
     "province": "Thành phố Hà Nội"
   },
-  "Phường La Khê (phần còn lại sau khi sáp nhập vào phường Hà Đông)": {
-    "ward": "Phường Dương Nội",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Lam Hạ (Tỉnh Ninh Bình)": {
     "ward": "Phường Hà Nam",
     "province": "Tỉnh Ninh Bình"
@@ -4833,10 +4577,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Ngọc Hà",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Liễu Giai (phần còn lại sau khi sáp nhập vào phường Ba Đình)": {
-    "ward": "Phường Ngọc Hà",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Long Anh (Thanh Hóa)": {
     "ward": "Phường Nguyệt Viên",
     "province": "Thanh Hóa"
@@ -4847,10 +4587,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Long Biên (Thành phố Hà Nội)": {
     "ward": "Phường Long Biên",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Long Biên (phần còn lại sau khi sáp nhập vào phường Long Biên)": {
-    "ward": "Phường Bồ Đề",
     "province": "Thành phố Hà Nội"
   },
   "Phường Long Bình (Thành phố Hồ Chí Minh)": {
@@ -4904,10 +4640,6 @@ export const WARD_MERGER_MAP = {
   "Phường Long Hòa (Tỉnh Đồng Tháp)": {
     "ward": "Phường Gò Công",
     "province": "Tỉnh Đồng Tháp"
-  },
-  "Phường Long Hòa (phần còn lại sau khi sáp nhập vào phường An Bình)": {
-    "ward": "Phường Long Tuyền",
-    "province": "Thành phố Cần Thơ"
   },
   "Phường Long Hòa (thành phố Gò Công)": {
     "ward": "Phường Gò Công",
@@ -5041,10 +4773,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường An Bình",
     "province": "Thành phố Cần Thơ"
   },
-  "Phường Long Tuyền (phần còn lại sau khi sáp nhập vào phường An Bình)": {
-    "ward": "Phường Long Tuyền",
-    "province": "Thành phố Cần Thơ"
-  },
   "Phường Long Tâm (Thành phố Hồ Chí Minh)": {
     "ward": "Phường Tam Long",
     "province": "Thành phố Hồ Chí Minh"
@@ -5070,14 +4798,6 @@ export const WARD_MERGER_MAP = {
     "province": "Thành phố Hồ Chí Minh"
   },
   "Phường Láng Hạ (Thành phố Hà Nội)": {
-    "ward": "Phường Giảng Võ",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Láng Hạ (phần còn lại sau khi sáp nhập vào phường Giảng Võ (Thành phố Hà Nội)": {
-    "ward": "Phường Láng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Láng Hạ (phần còn lại sau khi sáp nhập vào phường Ngọc Hà)": {
     "ward": "Phường Giảng Võ",
     "province": "Thành phố Hà Nội"
   },
@@ -5181,14 +4901,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Bạch Mai",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Lê Đại Hành (phần còn lại sau khi sáp nhập vào phường Cửa Nam)": {
-    "ward": "Phường Hai Bà Trưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Lê Đại Hành (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Lộc Thọ (Khánh Hòa)": {
     "ward": "Phường Nha Trang",
     "province": "Khánh Hòa"
@@ -5199,10 +4911,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Lĩnh Nam (Thành phố Hà Nội)": {
     "ward": "Phường Hoàng Mai",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Lĩnh Nam (phần còn lại sau khi sáp nhập vào phường Lĩnh Nam (Thành phố Hà Nội)": {
-    "ward": "Phường Vĩnh Hưng",
     "province": "Thành phố Hà Nội"
   },
   "Phường Lưu Kiếm (Thành phố Hải Phòng)": {
@@ -5315,10 +5023,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Mai Động (Thành phố Hà Nội)": {
     "ward": "Phường Vĩnh Tuy",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Mai Động (phần còn lại sau khi sáp nhập vào phường Vĩnh Tuy)": {
-    "ward": "Phường Tương Mai",
     "province": "Thành phố Hà Nội"
   },
   "Phường Minh An (Thành phố Đà Nẵng)": {
@@ -5501,14 +5205,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Yên Hòa",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Mễ Trì (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Yên Hòa",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Mễ Trì (phần còn lại sau khi sáp nhập vào phường Yên Hòa (Thành phố Hà Nội)": {
-    "ward": "Phường Đại Mỗ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Mỏ Chè (Thái Nguyên)": {
     "ward": "Phường Bá Xuyên",
     "province": "Thái Nguyên"
@@ -5519,10 +5215,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Mộ Lao (Thành phố Hà Nội)": {
     "ward": "Phường Đại Mỗ",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Mộ Lao (phần còn lại sau khi sáp nhập vào phường Đại Mỗ)": {
-    "ward": "Phường Hà Đông",
     "province": "Thành phố Hà Nội"
   },
   "Phường Mộc Lỵ (Sơn La)": {
@@ -5677,16 +5369,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Cầu Giấy",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Mỹ Đình 1 (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Từ Liêm",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Mỹ Đình 2 (Thành phố Hà Nội)": {
     "ward": "Phường Cầu Giấy",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Mỹ Đình 2 (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Từ Liêm",
     "province": "Thành phố Hà Nội"
   },
   "Phường Mỹ Đông (Khánh Hòa)": {
@@ -5881,10 +5565,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Nam Đồng",
     "province": "Thành phố Hải Phòng"
   },
-  "Phường Nam Đồng (phần còn lại sau khi sáp nhập vào phường Đống Đa (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Nam Đồng (quận Đống Đa)": {
     "ward": "Phường Đống Đa",
     "province": "Thành phố Hà Nội"
@@ -6005,24 +5685,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Nam Gia Nghĩa",
     "province": "Tỉnh Lâm Đồng"
   },
-  "Phường Nghĩa Tân (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Nghĩa Đô",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Nghĩa Đô (Thành phố Hà Nội)": {
     "ward": "Phường Ngọc Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Nghĩa Đô (phần còn lại sau khi sáp nhập vào phường Ba Đình)": {
-    "ward": "Phường Ngọc Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Nghĩa Đô (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Nghĩa Đô",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Nghĩa Đô (phần còn lại sau khi sáp nhập vào phường Ngọc Hà (Thành phố Hà Nội)": {
-    "ward": "Phường Tây Hồ",
     "province": "Thành phố Hà Nội"
   },
   "Phường Nghĩa Đức (Lâm Đồng)": {
@@ -6058,18 +5722,6 @@ export const WARD_MERGER_MAP = {
     "province": "Thành phố Hồ Chí Minh"
   },
   "Phường Nguyễn Du (Thành phố Hà Nội)": {
-    "ward": "Phường Cửa Nam",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Nguyễn Du (phần còn lại sau khi sáp nhập vào phường Cửa Nam (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Nguyễn Du (phần còn lại sau khi sáp nhập vào phường Cửa Nam)": {
-    "ward": "Phường Hai Bà Trưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Nguyễn Du (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
     "ward": "Phường Cửa Nam",
     "province": "Thành phố Hà Nội"
   },
@@ -6181,28 +5833,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hà Giang 2",
     "province": "Tỉnh Tuyên Quang"
   },
-  "Phường Ngọc Hà (phần còn lại sau khi sáp nhập vào phường Ba Đình)": {
-    "ward": "Phường Ngọc Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Ngọc Hà (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Ba Đình",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Ngọc Khánh (Thành phố Hà Nội)": {
     "ward": "Phường Ngọc Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Ngọc Khánh (phần còn lại sau khi sáp nhập vào phường Ba Đình)": {
-    "ward": "Phường Ngọc Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Ngọc Khánh (phần còn lại sau khi sáp nhập vào phường Ngọc Hà (Thành phố Hà Nội)": {
-    "ward": "Phường Láng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Ngọc Khánh (phần còn lại sau khi sáp nhập vào phường Ngọc Hà)": {
-    "ward": "Phường Giảng Võ",
     "province": "Thành phố Hà Nội"
   },
   "Phường Ngọc Lâm (Thành phố Hà Nội)": {
@@ -6227,14 +5859,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Ngọc Thụy (Thành phố Hà Nội)": {
     "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Ngọc Thụy (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Ngọc Thụy (phần còn lại sau khi sáp nhập vào phường Hồng Hà)": {
-    "ward": "Phường Bồ Đề",
     "province": "Thành phố Hà Nội"
   },
   "Phường Ngọc Trạo (Tỉnh Thanh Hóa)": {
@@ -6293,14 +5917,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Thanh Xuân",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Nhân Chính (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Yên Hòa",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Nhân Chính (phần còn lại sau khi sáp nhập vào phường Thanh Xuân (Thành phố Hà Nội)": {
-    "ward": "Phường Đại Mỗ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Nhân Hòa (Bắc Ninh)": {
     "ward": "Phường Nhân Hòa",
     "province": "Bắc Ninh"
@@ -6351,14 +5967,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Nhật Tân (Thành phố Hà Nội)": {
     "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Nhật Tân (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Nhật Tân (phần còn lại sau khi sáp nhập vào phường Hồng Hà)": {
-    "ward": "Phường Tây Hồ",
     "province": "Thành phố Hà Nội"
   },
   "Phường Nhị Châu (Thành phố Hải Phòng)": {
@@ -6557,10 +6165,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Vĩnh Tế",
     "province": "Tỉnh An Giang"
   },
-  "Phường Núi Sam (phần còn lại sau khi sáp nhập vào phường Châu Đốc)": {
-    "ward": "Phường Vĩnh Tế",
-    "province": "An Giang"
-  },
   "Phường Núi Voi (An Giang)": {
     "ward": "Phường Chi Lăng",
     "province": "An Giang"
@@ -6602,10 +6206,6 @@ export const WARD_MERGER_MAP = {
     "province": "Thành phố Hải Phòng"
   },
   "Phường Phan Chu Trinh (Thành phố Hà Nội)": {
-    "ward": "Phường Cửa Nam",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phan Chu Trinh (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
     "ward": "Phường Cửa Nam",
     "province": "Thành phố Hà Nội"
   },
@@ -6837,14 +6437,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Kiến Hưng",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Phú La (phần còn lại sau khi sáp nhập vào phường Dương Nội)": {
-    "ward": "Phường Kiến Hưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phú La (phần còn lại sau khi sáp nhập vào phường Hà Đông)": {
-    "ward": "Phường Dương Nội",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Phú Lâm (Tỉnh Đắk Lắk)": {
     "ward": "Phường Phú Yên",
     "province": "Tỉnh Đắk Lắk"
@@ -6859,10 +6451,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Phú Lương (Thành phố Hà Nội)": {
     "ward": "Phường Kiến Hưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phú Lương (phần còn lại sau khi sáp nhập vào phường Phú Lương (phần còn lại sau khi sáp nhập vào phường Phú Lương)": {
-    "ward": "Xã Bình Minh",
     "province": "Thành phố Hà Nội"
   },
   "Phường Phú Lợi (Thành phố Hồ Chí Minh)": {
@@ -6915,14 +6503,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Phú Thượng (Thành phố Hà Nội)": {
     "ward": "Phường Tây Hồ",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phú Thượng (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phú Thượng (phần còn lại sau khi sáp nhập vào phường Hồng Hà (Thành phố Hà Nội)": {
-    "ward": "Phường Phú Thượng",
     "province": "Thành phố Hà Nội"
   },
   "Phường Phú Thạnh (Thành phố Hồ Chí Minh)": {
@@ -7025,14 +6605,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Từ Liêm",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Phú Đô (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Từ Liêm",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phú Đô (phần còn lại sau khi sáp nhập vào phường Từ Liêm)": {
-    "ward": "Phường Đại Mỗ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Phú Đông (Tỉnh Đắk Lắk)": {
     "ward": "Phường Phú Yên",
     "province": "Tỉnh Đắk Lắk"
@@ -7053,24 +6625,12 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Phú Diễn",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Phúc Diễn (phần còn lại sau khi sáp nhập vào phường Phú Diễn)": {
-    "ward": "Phường Xuân Phương",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Phúc La (Thành phố Hà Nội)": {
     "ward": "Phường Hà Đông",
     "province": "Thành phố Hà Nội"
   },
   "Phường Phúc Lợi (Thành phố Hà Nội)": {
     "ward": "Phường Việt Hưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phúc Lợi (phần còn lại sau khi sáp nhập vào phường Bồ Đề)": {
-    "ward": "Phường Việt Hưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phúc Lợi (phần còn lại sau khi sáp nhập vào phường Việt Hưng)": {
-    "ward": "Phường Phúc Lợi",
     "province": "Thành phố Hà Nội"
   },
   "Phường Phúc Thắng (Tỉnh Phú Thọ)": {
@@ -7085,15 +6645,7 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hồng Hà",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Phúc Tân (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Phúc Xá (Thành phố Hà Nội)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phúc Xá (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
     "ward": "Phường Hồng Hà",
     "province": "Thành phố Hà Nội"
   },
@@ -7101,19 +6653,7 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Bồ Đề",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Phúc Đồng (phần còn lại sau khi sáp nhập vào phường Bồ Đề)": {
-    "ward": "Phường Việt Hưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phúc Đồng (phần còn lại sau khi sáp nhập vào phường Long Biên (phần còn lại sau khi sáp nhập vào phường Việt Hưng)": {
-    "ward": "Phường Phúc Lợi",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Phương Canh (Thành phố Hà Nội)": {
-    "ward": "Phường Xuân Phương",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phương Canh (phần còn lại sau khi sáp nhập vào phường Phú Diễn)": {
     "ward": "Phường Xuân Phương",
     "province": "Thành phố Hà Nội"
   },
@@ -7123,10 +6663,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Phương Liên Trung Tự (Thành phố Hà Nội)": {
     "ward": "Phường Kim Liên",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phương Liên Trung Tự (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
     "province": "Thành phố Hà Nội"
   },
   "Phường Phương Liễu (Bắc Ninh)": {
@@ -7141,10 +6677,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Tương Mai",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Phương Liệt (phần còn lại sau khi sáp nhập vào phường Tương Mai)": {
-    "ward": "Phường Phương Liệt",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Phương Lâm (Phú Thọ)": {
     "ward": "Phường Hòa Bình",
     "province": "Phú Thọ"
@@ -7155,10 +6687,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Phương Mai (Thành phố Hà Nội)": {
     "ward": "Phường Bạch Mai",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phương Mai (phần còn lại sau khi sáp nhập vào phường Bạch Mai)": {
-    "ward": "Phường Kim Liên",
     "province": "Thành phố Hà Nội"
   },
   "Phường Phương Nam (Quảng Ninh)": {
@@ -7333,14 +6861,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Cửa Nam",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Phạm Đình Hổ (phần còn lại sau khi sáp nhập vào phường Cửa Nam)": {
-    "ward": "Phường Hai Bà Trưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phạm Đình Hổ (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Cửa Nam",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Phả Lại (Thành phố Hải Phòng)": {
     "ward": "Phường Chí Linh",
     "province": "Thành phố Hải Phòng"
@@ -7354,10 +6874,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Thái Nguyên"
   },
   "Phường Phố Huế (Thành phố Hà Nội)": {
-    "ward": "Phường Hai Bà Trưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Phố Huế (phần còn lại sau khi sáp nhập vào phường Cửa Nam)": {
     "ward": "Phường Hai Bà Trưng",
     "province": "Thành phố Hà Nội"
   },
@@ -7435,10 +6951,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Quan Hoa (Thành phố Hà Nội)": {
     "ward": "Phường Cầu Giấy",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Quan Hoa (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Nghĩa Đô",
     "province": "Thành phố Hà Nội"
   },
   "Phường Quan Triều (Thái Nguyên)": {
@@ -7621,10 +7133,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Ba Đình",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Quán Thánh (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Ba Đình",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Quán Toan (Thành phố Hải Phòng)": {
     "ward": "Phường Hồng An",
     "province": "Thành phố Hải Phòng"
@@ -7635,14 +7143,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Quảng An (Thành phố Hà Nội)": {
     "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Quảng An (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Quảng An (phần còn lại sau khi sáp nhập vào phường Hồng Hà)": {
-    "ward": "Phường Tây Hồ",
     "province": "Thành phố Hà Nội"
   },
   "Phường Quảng Châu (Tỉnh Thanh Hóa)": {
@@ -8033,10 +7533,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Sơn Tây",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Sơn Lộc (phần còn lại sau khi sáp nhập vào phường Sơn Tây)": {
-    "ward": "Phường Tùng Thiện",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Sơn Phong (Thành phố Đà Nẵng)": {
     "ward": "Phường Hội An",
     "province": "Thành phố Đà Nẵng"
@@ -8173,14 +7669,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Vĩnh Tuy",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Thanh Lương (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Thanh Lương (phần còn lại sau khi sáp nhập vào phường Vĩnh Tuy (Thành phố Hà Nội)": {
-    "ward": "Phường Lĩnh Nam",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Thanh Miếu (Phú Thọ)": {
     "ward": "Phường Thanh Miếu",
     "province": "Phú Thọ"
@@ -8193,14 +7681,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hai Bà Trưng",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Thanh Nhàn (phần còn lại sau khi sáp nhập vào phường Cửa Nam)": {
-    "ward": "Phường Hai Bà Trưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Thanh Nhàn (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Bạch Mai",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Thanh Sơn (Quảng Ninh)": {
     "ward": "Phường Uông Bí",
     "province": "Quảng Ninh"
@@ -8211,10 +7691,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Thanh Trì (Thành phố Hà Nội)": {
     "ward": "Phường Lĩnh Nam",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Thanh Trì (phần còn lại sau khi sáp nhập vào phường Lĩnh Nam)": {
-    "ward": "Phường Vĩnh Hưng",
     "province": "Thành phố Hà Nội"
   },
   "Phường Thanh Trường (Tỉnh Điện Biên)": {
@@ -8245,16 +7721,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Thanh Xuân",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Thanh Xuân Bắc (phần còn lại sau khi sáp nhập vào phường Thanh Xuân)": {
-    "ward": "Phường Thanh Liệt",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Thanh Xuân Trung (Thành phố Hà Nội)": {
     "ward": "Phường Thanh Xuân",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Thanh Xuân Trung (phần còn lại sau khi sáp nhập vào phường Thanh Xuân)": {
-    "ward": "Phường Khương Đình",
     "province": "Thành phố Hà Nội"
   },
   "Phường Thi Sơn (Tỉnh Ninh Bình)": {
@@ -8361,14 +7829,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Buôn Ma Thuột",
     "province": "Tỉnh Đắk Lắk"
   },
-  "Phường Thành Công (phần còn lại sau khi sáp nhập vào phường Giảng Võ)": {
-    "ward": "Phường Ô Chợ Dừa",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Thành Công (phần còn lại sau khi sáp nhập vào phường Ngọc Hà)": {
-    "ward": "Phường Giảng Võ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Thành Công (Đắk Lắk)": {
     "ward": "Phường  Buôn Ma Thuột",
     "province": "Đắk Lắk"
@@ -8449,16 +7909,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Bồ Đề",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Thượng Thanh (phần còn lại sau khi sáp nhập vào phường Bồ Đề)": {
-    "ward": "Phường Việt Hưng",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Thượng Đình (Thành phố Hà Nội)": {
     "ward": "Phường Thanh Xuân",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Thượng Đình (phần còn lại sau khi sáp nhập vào phường Thanh Xuân)": {
-    "ward": "Phường Khương Đình",
     "province": "Thành phố Hà Nội"
   },
   "Phường Thạc Gián (Thành phố Đà Nẵng)": {
@@ -8471,14 +7923,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Thạch Bàn (huyện Gia Lâm)": {
     "ward": "Xã Gia Lâm",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Thạch Bàn (phần còn lại sau khi sáp nhập vào phường Long Biên (Thành phố Hà Nội)": {
-    "ward": "Xã Bát Tràng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Thạch Bàn (phần còn lại sau khi sáp nhập vào phường Việt Hưng)": {
-    "ward": "Phường Phúc Lợi",
     "province": "Thành phố Hà Nội"
   },
   "Phường Thạch Hưng (Hà Tĩnh)": {
@@ -8637,10 +8081,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Định Công",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Thịnh Liệt (phần còn lại sau khi sáp nhập vào phường Hoàng Mai (Thành phố Hà Nội)": {
-    "ward": "Phường Phương Liệt",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Thịnh Quang (Thành phố Hà Nội)": {
     "ward": "Phường Đống Đa",
     "province": "Thành phố Hà Nội"
@@ -8721,15 +8161,7 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Thuận Hưng",
     "province": "Thành phố Cần Thơ"
   },
-  "Phường Thốt Nốt (phần còn lại sau khi sáp nhập vào phường Thuận Hưng)": {
-    "ward": "Phường Thốt Nốt",
-    "province": "Thành phố Cần Thơ"
-  },
   "Phường Thổ Quan (Thành phố Hà Nội)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Thổ Quan (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
     "ward": "Phường Văn Miếu - Quốc Tử Giám",
     "province": "Thành phố Hà Nội"
   },
@@ -8777,20 +8209,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Ba Đình",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Thụy Khuê (phần còn lại sau khi sáp nhập vào phường Ba Đình)": {
-    "ward": "Phường Tây Hồ",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Thụy Khuê (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Ba Đình",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Thụy Phương (Thành phố Hà Nội)": {
     "ward": "Phường Đông Ngạc",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Thụy Phương (phần còn lại sau khi sáp nhập vào phường Đông Ngạc)": {
-    "ward": "Phường Thượng Cát",
     "province": "Thành phố Hà Nội"
   },
   "Phường Thủ Thiêm (Thành phố Hồ Chí Minh)": {
@@ -8941,20 +8361,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Thanh Xuân",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Trung Hòa (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Yên Hòa",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Trung Hòa (phần còn lại sau khi sáp nhập vào phường Thanh Xuân (Thành phố Hà Nội)": {
-    "ward": "Phường Đại Mỗ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Trung Hưng (Thành phố Hà Nội)": {
     "ward": "Phường Sơn Tây",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Trung Hưng (phần còn lại sau khi sáp nhập vào phường Sơn Tây)": {
-    "ward": "Phường Tùng Thiện",
     "province": "Thành phố Hà Nội"
   },
   "Phường Trung Kiên (Thành phố Cần Thơ)": {
@@ -8963,10 +8371,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Trung Liệt (Thành phố Hà Nội)": {
     "ward": "Phường Kim Liên",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Trung Liệt (phần còn lại sau khi sáp nhập vào phường Đống Đa (Thành phố Hà Nội)": {
-    "ward": "Phường Ô Chợ Dừa",
     "province": "Thành phố Hà Nội"
   },
   "Phường Trung Liệt (quận Đống Đa)": {
@@ -9017,10 +8421,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Tùng Thiện",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Trung Sơn Trầm (phần còn lại sau khi sáp nhập vào phường Sơn Tây)": {
-    "ward": "Phường Tùng Thiện",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Trung Thành (Tỉnh Thái Nguyên)": {
     "ward": "Phường Tích Lương",
     "province": "Tỉnh Thái Nguyên"
@@ -9043,10 +8443,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Trung Văn (Thành phố Hà Nội)": {
     "ward": "Phường Thanh Xuân",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Trung Văn (phần còn lại sau khi sáp nhập vào phường Thanh Xuân)": {
-    "ward": "Phường Đại Mỗ",
     "province": "Thành phố Hà Nội"
   },
   "Phường Trung Đô (Nghệ An)": {
@@ -9101,10 +8497,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hoàn Kiếm",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Tràng Tiền (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Cửa Nam",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Trí Quả (Bắc Ninh)": {
     "ward": "Phường Trí Quả",
     "province": "Bắc Ninh"
@@ -9122,10 +8514,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Bắc Ninh"
   },
   "Phường Trúc Bạch (Thành phố Hà Nội)": {
-    "ward": "Phường Ba Đình",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Trúc Bạch (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
     "ward": "Phường Ba Đình",
     "province": "Thành phố Hà Nội"
   },
@@ -9163,10 +8551,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Trương Định (Thành phố Hà Nội)": {
     "ward": "Phường Bạch Mai",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Trương Định (phần còn lại sau khi sáp nhập vào phường Bạch Mai)": {
-    "ward": "Phường Tương Mai",
     "province": "Thành phố Hà Nội"
   },
   "Phường Trường An (Thành phố Huế)": {
@@ -9293,10 +8677,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hồng Gai",
     "province": "Tỉnh Quảng Ninh"
   },
-  "Phường Trần Hưng Đạo (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Cửa Nam",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Trần Hưng Đạo (thành phố Kon Tum)": {
     "ward": "Phường Đăk Cấm",
     "province": "Quảng Ngãi"
@@ -9376,10 +8756,6 @@ export const WARD_MERGER_MAP = {
   "Phường Trần Phú (Tỉnh Tuyên Quang)": {
     "ward": "Phường Hà Giang 2",
     "province": "Tỉnh Tuyên Quang"
-  },
-  "Phường Trần Phú (phần còn lại sau khi sáp nhập vào phường Lĩnh Nam (Thành phố Hà Nội)": {
-    "ward": "Phường Yên Sở",
-    "province": "Thành phố Hà Nội"
   },
   "Phường Trần Thành Ngọ (Thành phố Hải Phòng)": {
     "ward": "Phường Kiến An",
@@ -9734,16 +9110,12 @@ export const WARD_MERGER_MAP = {
     "province": "Thành phố Hà Nội"
   },
   "Phường Tân Mai (Tỉnh Đồng Nai)": {
-    "ward": "Phường Tam Hiệp",
+    "ward": "Phường Tân Mai",
     "province": "Tỉnh Đồng Nai"
   },
-  "Phường Tân Mai (phần còn lại sau khi sáp nhập vào phường Hoàng Mai)": {
-    "ward": "Phường Tương Mai",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Tân Mai (Đồng Nai)": {
-    "ward": "Phường Tam Hiệp",
-    "province": "Đồng Nai"
+    "ward": "Phường Tân Mai",
+    "province": "Tỉnh Đồng Nai"
   },
   "Phường Tân Mỹ (Bắc Ninh)": {
     "ward": "Phường Đa Mai",
@@ -10073,14 +9445,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Xuân Phương",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Tây Mỗ (phần còn lại sau khi sáp nhập vào phường Phú Diễn)": {
-    "ward": "Phường Xuân Phương",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Tây Mỗ (phần còn lại sau khi sáp nhập vào phường Xuân Phương)": {
-    "ward": "Phường Tây Mỗ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Tây Sơn (Ninh Bình)": {
     "ward": "Phường Tam Điệp",
     "province": "Ninh Bình"
@@ -10107,14 +9471,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Tây Tựu (Thành phố Hà Nội)": {
     "ward": "Phường Tây Tựu",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Tây Tựu (phần còn lại sau khi sáp nhập vào phường Tây Tựu (Thành phố Hà Nội)": {
-    "ward": "Xã Ô Diên",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Tây Tựu (phần còn lại sau khi sáp nhập vào phường Tây Tựu)": {
-    "ward": "Xã Hoài Đức",
     "province": "Thành phố Hà Nội"
   },
   "Phường Tích Lương (Tỉnh Thái Nguyên)": {
@@ -10205,10 +9561,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hoàng Mai",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Tương Mai (phần còn lại sau khi sáp nhập vào phường Hoàng Mai)": {
-    "ward": "Phường Tương Mai",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Tượng Lĩnh (Ninh Bình)": {
     "ward": "Phường Nguyễn Uý",
     "province": "Ninh Bình"
@@ -10231,14 +9583,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Tứ Liên (Thành phố Hà Nội)": {
     "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Tứ Liên (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Tứ Liên (phần còn lại sau khi sáp nhập vào phường Hồng Hà)": {
-    "ward": "Phường Tây Hồ",
     "province": "Thành phố Hà Nội"
   },
   "Phường Tứ Minh (Thành phố Hải Phòng)": {
@@ -10341,14 +9685,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Việt Hưng",
     "province": "Tỉnh Quảng Ninh"
   },
-  "Phường Việt Hưng (phần còn lại sau khi sáp nhập vào phường Bồ Đề)": {
-    "ward": "Phường Việt Hưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Việt Hưng (phần còn lại sau khi sáp nhập vào phường Việt Hưng)": {
-    "ward": "Phường Phúc Lợi",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Vàng Danh (Quảng Ninh)": {
     "ward": "Phường Vàng Danh",
     "province": "Quảng Ninh"
@@ -10421,10 +9757,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Văn Miếu - Quốc Tử Giám",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Văn Chương (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Văn Hải (Khánh Hòa)": {
     "ward": "Phường Ninh Chử",
     "province": "Khánh Hòa"
@@ -10437,20 +9769,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Ô Chợ Dừa",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Văn Miếu Quốc Tử Giám (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Văn Miếu Quốc Tử Giám (phần còn lại sau khi sáp nhập vào phường Văn Miếu Quốc Tử Giám)": {
-    "ward": "Phường Ô Chợ Dừa",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Văn Quán (Thành phố Hà Nội)": {
     "ward": "Phường Hà Đông",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Văn Quán (phần còn lại sau khi sáp nhập vào phường Hà Đông)": {
-    "ward": "Phường Thanh Liệt",
     "province": "Thành phố Hà Nội"
   },
   "Phường Văn Yên (Hà Tĩnh)": {
@@ -10491,10 +9811,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Vĩnh Hưng (Thành phố Hà Nội)": {
     "ward": "Phường Hoàng Mai",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Vĩnh Hưng (phần còn lại sau khi sáp nhập vào phường Vĩnh Tuy (Thành phố Hà Nội)": {
-    "ward": "Phường Tương Mai",
     "province": "Thành phố Hà Nội"
   },
   "Phường Vĩnh Hải (Tỉnh Khánh Hòa)": {
@@ -10550,10 +9866,6 @@ export const WARD_MERGER_MAP = {
     "province": "Thành phố Hồ Chí Minh"
   },
   "Phường Vĩnh Phúc (Thành phố Hà Nội)": {
-    "ward": "Phường Ngọc Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Vĩnh Phúc (phần còn lại sau khi sáp nhập vào phường Ba Đình)": {
     "ward": "Phường Ngọc Hà",
     "province": "Thành phố Hà Nội"
   },
@@ -10615,10 +9927,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Vĩnh Tuy (Thành phố Hà Nội)": {
     "ward": "Phường Vĩnh Tuy",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Vĩnh Tuy (phần còn lại sau khi sáp nhập vào phường Vĩnh Tuy)": {
-    "ward": "Phường Vĩnh Hưng",
     "province": "Thành phố Hà Nội"
   },
   "Phường Vĩnh Tân (Thành phố Hồ Chí Minh)": {
@@ -10717,24 +10025,12 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Tùng Thiện",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Xuân Khanh (phần còn lại sau khi sáp nhập vào phường Sơn Tây)": {
-    "ward": "Phường Tùng Thiện",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Xuân Khánh (Thành phố Cần Thơ)": {
     "ward": "Phường Ninh Kiều",
     "province": "Thành phố Cần Thơ"
   },
   "Phường Xuân La (Thành phố Hà Nội)": {
     "ward": "Phường Phú Thượng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Xuân La (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Nghĩa Đô",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Xuân La (phần còn lại sau khi sáp nhập vào phường Nghĩa Đô (Thành phố Hà Nội)": {
-    "ward": "Phường Xuân Đỉnh",
     "province": "Thành phố Hà Nội"
   },
   "Phường Xuân Lâm (Bắc Ninh)": {
@@ -10777,10 +10073,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Xuân Phương",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Xuân Phương (phần còn lại sau khi sáp nhập vào phường Phú Diễn)": {
-    "ward": "Phường Xuân Phương",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Xuân Sơn (Quảng Ninh)": {
     "ward": "Phường Mạo Khê",
     "province": "Quảng Ninh"
@@ -10817,14 +10109,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Phú Thượng",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Xuân Tảo (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Nghĩa Đô",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Xuân Tảo (phần còn lại sau khi sáp nhập vào phường Nghĩa Đô (Thành phố Hà Nội)": {
-    "ward": "Phường Xuân Đỉnh",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Xuân Yên (Tỉnh Đắk Lắk)": {
     "ward": "Phường Sông Cầu",
     "province": "Tỉnh Đắk Lắk"
@@ -10843,10 +10127,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Xuân Đỉnh (Thành phố Hà Nội)": {
     "ward": "Phường Phú Thượng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Xuân Đỉnh (phần còn lại sau khi sáp nhập vào phường Phú Thượng (Thành phố Hà Nội)": {
-    "ward": "Phường Đông Ngạc",
     "province": "Thành phố Hà Nội"
   },
   "Phường Xuất Hóa (Thái Nguyên)": {
@@ -10905,10 +10185,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Cầu Giấy",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Yên Hòa (phần còn lại sau khi sáp nhập vào phường Cầu Giấy)": {
-    "ward": "Phường Yên Hòa",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Yên Hải (Quảng Ninh)": {
     "ward": "Phường Phong Cốc",
     "province": "Quảng Ninh"
@@ -10919,14 +10195,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Yên Nghĩa (Thành phố Hà Nội)": {
     "ward": "Phường Yên Nghĩa",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Yên Nghĩa (phần còn lại sau khi sáp nhập vào phường Dương Nội)": {
-    "ward": "Phường Yên Nghĩa",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Yên Nghĩa (phần còn lại sau khi sáp nhập vào phường Hà Đông)": {
-    "ward": "Phường Dương Nội",
     "province": "Thành phố Hà Nội"
   },
   "Phường Yên Ninh (Lào Cai)": {
@@ -10941,20 +10209,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hồng Hà",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Yên Phụ (phần còn lại sau khi sáp nhập vào phường Hai Bà Trưng)": {
-    "ward": "Phường Hồng Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Yên Phụ (phần còn lại sau khi sáp nhập vào phường Hồng Hà)": {
-    "ward": "Phường Tây Hồ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Yên Sở (Thành phố Hà Nội)": {
     "ward": "Phường Hoàng Mai",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Yên Sở (phần còn lại sau khi sáp nhập vào phường Lĩnh Nam (phần còn lại sau khi sáp nhập vào phường Yên Sở)": {
-    "ward": "Xã Thanh Trì",
     "province": "Thành phố Hà Nội"
   },
   "Phường Yên Thanh (Quảng Ninh)": {
@@ -11021,10 +10277,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Ô Chợ Dừa",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Ô Chợ Dừa (phần còn lại sau khi sáp nhập vào phường Đống Đa)": {
-    "ward": "Phường Ô Chợ Dừa",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Ô Chợ Dừa (quận Đống Đa)": {
     "ward": "Phường Đống Đa",
     "province": "Thành phố Hà Nội"
@@ -11068,18 +10320,6 @@ export const WARD_MERGER_MAP = {
   "Phường Điện Biên (Tỉnh Thanh Hóa)": {
     "ward": "Phường Hạc Thành",
     "province": "Tỉnh Thanh Hóa"
-  },
-  "Phường Điện Biên (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm (Thành phố Hà Nội)": {
-    "ward": "Phường Ô Chợ Dừa",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Điện Biên (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Ba Đình",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Điện Biên (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
-    "province": "Thành phố Hà Nội"
   },
   "Phường Điện Biên (thành phố Thanh Hóa)": {
     "ward": "Phường Hạc Thành",
@@ -11317,10 +10557,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Phú Thượng",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Đông Ngạc (phần còn lại sau khi sáp nhập vào phường Phú Thượng)": {
-    "ward": "Phường Đông Ngạc",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Đông Phong (Lai Châu)": {
     "ward": "Phường Tân Phong",
     "province": "Lai Châu"
@@ -11441,28 +10677,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hoàng Liệt",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Đại Kim (phần còn lại sau khi sáp nhập vào phường Thanh Xuân)": {
-    "ward": "Phường Khương Đình",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Đại Kim (phần còn lại sau khi sáp nhập vào phường Định Công (Thành phố Hà Nội)": {
-    "ward": "Phường Thanh Liệt",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Đại Mỗ (Thành phố Hà Nội)": {
     "ward": "Phường Đại Mỗ",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Đại Mỗ (phần còn lại sau khi sáp nhập vào phường Phú Diễn)": {
-    "ward": "Phường Xuân Phương",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Đại Mỗ (phần còn lại sau khi sáp nhập vào phường Xuân Phương (phần còn lại sau khi sáp nhập vào phường Hà Đông)": {
-    "ward": "Phường Dương Nội",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Đại Mỗ (phần còn lại sau khi sáp nhập vào phường Xuân Phương)": {
-    "ward": "Phường Tây Mỗ",
     "province": "Thành phố Hà Nội"
   },
   "Phường Đại Nài (Hà Tĩnh)": {
@@ -11565,10 +10781,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Định Công",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Định Công (phần còn lại sau khi sáp nhập vào phường Định Công)": {
-    "ward": "Phường Phương Liệt",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Định Hoà (Thành phố Hồ Chí Minh)": {
     "ward": "Phường Chánh Hiệp",
     "province": "Thành phố Hồ Chí Minh"
@@ -11645,14 +10857,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Yên Nghĩa",
     "province": "Thành phố Hà Nội"
   },
-  "Phường Đồng Mai (phần còn lại sau khi sáp nhập vào phường Dương Nội)": {
-    "ward": "Phường Yên Nghĩa",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Đồng Mai (phần còn lại sau khi sáp nhập vào phường Yên Nghĩa)": {
-    "ward": "Phường Chương Mỹ",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Đồng Môn (Hà Tĩnh)": {
     "ward": "Phường Trần Phú",
     "province": "Hà Tĩnh"
@@ -11670,10 +10874,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Bắc Ninh"
   },
   "Phường Đồng Nhân (Thành phố Hà Nội)": {
-    "ward": "Phường Hai Bà Trưng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Đồng Nhân (phần còn lại sau khi sáp nhập vào phường Cửa Nam)": {
     "ward": "Phường Hai Bà Trưng",
     "province": "Thành phố Hà Nội"
   },
@@ -11753,10 +10953,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Vĩnh Yên",
     "province": "Tỉnh Phú Thọ"
   },
-  "Phường Đồng Tâm (phần còn lại sau khi sáp nhập vào phường Bạch Mai)": {
-    "ward": "Phường Tương Mai",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Đồng Văn (Ninh Bình)": {
     "ward": "Phường Đồng Văn",
     "province": "Ninh Bình"
@@ -11777,10 +10973,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Xuân Hòa",
     "province": "Tỉnh Phú Thọ"
   },
-  "Phường Đồng Xuân (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Ba Đình",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Đội Cấn (Thành phố Hà Nội)": {
     "ward": "Phường Ba Đình",
     "province": "Thành phố Hà Nội"
@@ -11793,14 +10985,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Bình Thuận",
     "province": "Tỉnh Tuyên Quang"
   },
-  "Phường Đội Cấn (phần còn lại sau khi sáp nhập vào phường Ba Đình)": {
-    "ward": "Phường Ngọc Hà",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Đội Cấn (phần còn lại sau khi sáp nhập vào phường Hoàn Kiếm)": {
-    "ward": "Phường Ba Đình",
-    "province": "Thành phố Hà Nội"
-  },
   "Phường Đức Chính (Quảng Ninh)": {
     "ward": "Phường An Sinh",
     "province": "Quảng Ninh"
@@ -11811,10 +10995,6 @@ export const WARD_MERGER_MAP = {
   },
   "Phường Đức Giang (Thành phố Hà Nội)": {
     "ward": "Phường Bồ Đề",
-    "province": "Thành phố Hà Nội"
-  },
-  "Phường Đức Giang (phần còn lại sau khi sáp nhập vào phường Bồ Đề)": {
-    "ward": "Phường Việt Hưng",
     "province": "Thành phố Hà Nội"
   },
   "Phường Đức Long (Lâm Đồng)": {
@@ -12357,10 +11537,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Chương Mỹ",
     "province": "Thành phố Hà Nội"
   },
-  "Thị trấn Chúc Sơn (phần còn lại sau khi sáp nhập vào phường Yên Nghĩa)": {
-    "ward": "Phường Chương Mỹ",
-    "province": "Thành phố Hà Nội"
-  },
   "Thị trấn Chư Prông (Gia Lai)": {
     "ward": "Xã Chư Prông",
     "province": "Gia Lai"
@@ -12496,10 +11672,6 @@ export const WARD_MERGER_MAP = {
   "Thị trấn Cái Nước (Tỉnh Cà Mau)": {
     "ward": "Xã Cái Nước",
     "province": "Tỉnh Cà Mau"
-  },
-  "Thị trấn Cái Nước (phần còn lại)": {
-    "ward": "Xã Cái Nước",
-    "province": "Cà Mau"
   },
   "Thị trấn Cái Rồng (Quảng Ninh)": {
     "ward": "Đặc khu Vân Đồn",
@@ -12972,10 +12144,6 @@ export const WARD_MERGER_MAP = {
   "Thị trấn Hai Riêng (Tỉnh Đắk Lắk)": {
     "ward": "Xã Sông Hinh",
     "province": "Tỉnh Đắk Lắk"
-  },
-  "Thị trấn Hai Riêng (phần còn lại sau khi sáp nhập vào xã Đức Bình)": {
-    "ward": "Xã Sông Hinh",
-    "province": "Đắk Lắk"
   },
   "Thị trấn Hiệp Hòa (Tỉnh Tây Ninh)": {
     "ward": "Xã Hiệp Hòa",
@@ -14237,14 +13405,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Kiến Thụy",
     "province": "Thành phố Hải Phòng"
   },
-  "Thị trấn Năm Căn (phần còn lại sau khi sáp nhập vào xã Đất Mũi)": {
-    "ward": "Xã Đất Mới",
-    "province": "Cà Mau"
-  },
-  "Thị trấn Năm Căn (phần còn lại)": {
-    "ward": "Xã Năm Căn",
-    "province": "Cà Mau"
-  },
   "Thị trấn Nưa (Thanh Hóa)": {
     "ward": "Xã Tân Ninh",
     "province": "Thanh Hóa"
@@ -14389,10 +13549,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phú Xuyên",
     "province": "Thành phố Hà Nội"
   },
-  "Thị trấn Phú Minh (phần còn lại sau khi sáp nhập vào xã Chương Dương)": {
-    "ward": "Xã Phú Xuyên",
-    "province": "Thành phố Hà Nội"
-  },
   "Thị trấn Phú Mỹ (Tỉnh An Giang)": {
     "ward": "Xã Phú Tân",
     "province": "Tỉnh An Giang"
@@ -14442,10 +13598,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Gia Lai"
   },
   "Thị trấn Phú Xuyên (Thành phố Hà Nội)": {
-    "ward": "Xã Phú Xuyên",
-    "province": "Thành phố Hà Nội"
-  },
-  "Thị trấn Phú Xuyên (phần còn lại sau khi sáp nhập vào xã Chương Dương)": {
     "ward": "Xã Phú Xuyên",
     "province": "Thành phố Hà Nội"
   },
@@ -14687,10 +13839,6 @@ export const WARD_MERGER_MAP = {
   },
   "Thị trấn Quốc Oai (huyện Thạch Thất)": {
     "ward": "Xã Tây Phương",
-    "province": "Thành phố Hà Nội"
-  },
-  "Thị trấn Quốc Oai (phần còn lại sau khi sáp nhập vào xã Tây Phương)": {
-    "ward": "Xã Quốc Oai",
     "province": "Thành phố Hà Nội"
   },
   "Thị trấn Quỳ Hợp (Nghệ An)": {
@@ -15329,10 +14477,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Gia Lâm",
     "province": "Thành phố Hà Nội"
   },
-  "Thị trấn Trâu Quỳ (phần còn lại sau khi sáp nhập vào xã Gia Lâm)": {
-    "ward": "Xã Bát Tràng",
-    "province": "Thành phố Hà Nội"
-  },
   "Thị trấn Trùng Khánh (Cao Bằng)": {
     "ward": "Xã Trùng Khánh",
     "province": "Cao Bằng"
@@ -15366,10 +14510,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Thái Nguyên"
   },
   "Thị trấn Trạm Trôi (Thành phố Hà Nội)": {
-    "ward": "Xã Hoài Đức",
-    "province": "Thành phố Hà Nội"
-  },
-  "Thị trấn Trạm Trôi (phần còn lại sau khi sáp nhập vào phường Tây Tựu)": {
     "ward": "Xã Hoài Đức",
     "province": "Thành phố Hà Nội"
   },
@@ -15641,10 +14781,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Minh Châu",
     "province": "Thành phố Hà Nội"
   },
-  "Thị trấn Tây Đằng (phần còn lại sau khi sáp nhập vào xã Minh Châu)": {
-    "ward": "Xã Quảng Oai",
-    "province": "Thành phố Hà Nội"
-  },
   "Thị trấn Tô Hạp (Khánh Hòa)": {
     "ward": "Xã Khánh Sơn",
     "province": "Khánh Hòa"
@@ -15716,10 +14852,6 @@ export const WARD_MERGER_MAP = {
   "Thị trấn U Minh (Tỉnh Cà Mau)": {
     "ward": "Xã Nguyễn Phích",
     "province": "Tỉnh Cà Mau"
-  },
-  "Thị trấn U Minh (phần còn lại sau khi sáp nhập vào xã U Minh)": {
-    "ward": "Xã Nguyễn Phích",
-    "province": "Cà Mau"
   },
   "Thị trấn Vinh Quang (Tuyên Quang)": {
     "ward": "Xã Hoàng Su Phì",
@@ -15811,14 +14943,6 @@ export const WARD_MERGER_MAP = {
   },
   "Thị trấn Văn Điển (huyện Thanh Trì)": {
     "ward": "Phường Hoàng Liệt",
-    "province": "Thành phố Hà Nội"
-  },
-  "Thị trấn Văn Điển (phần còn lại sau khi sáp nhập vào phường Hoàng Liệt (Thành phố Hà Nội)": {
-    "ward": "Xã Đại Thanh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Thị trấn Văn Điển (phần còn lại sau khi sáp nhập vào phường Yên Sở)": {
-    "ward": "Xã Thanh Trì",
     "province": "Thành phố Hà Nội"
   },
   "Thị trấn Vĩnh An (Tỉnh Đồng Nai)": {
@@ -16129,10 +15253,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phù Đổng",
     "province": "Thành phố Hà Nội"
   },
-  "Thị trấn Yên Viên (phần còn lại sau khi sáp nhập vào xã Thuận An)": {
-    "ward": "Xã Phù Đổng",
-    "province": "Thành phố Hà Nội"
-  },
   "Thị trấn Yên Định (Ninh Bình)": {
     "ward": "Xã Hải Hậu",
     "province": "Ninh Bình"
@@ -16269,14 +15389,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Thư Lâm",
     "province": "Thành phố Hà Nội"
   },
-  "Thị trấn Đông Anh (phần còn lại sau khi sáp nhập vào xã Thư Lâm (Thành phố Hà Nội)": {
-    "ward": "Xã Phúc Thịnh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Thị trấn Đông Anh (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Đông Anh",
-    "province": "Thành phố Hà Nội"
-  },
   "Thị trấn Đông Hưng (Tỉnh Hưng Yên)": {
     "ward": "Xã Đông Hưng",
     "province": "Tỉnh Hưng Yên"
@@ -16376,10 +15488,6 @@ export const WARD_MERGER_MAP = {
   "Thị trấn Đầm Dơi (Tỉnh Cà Mau)": {
     "ward": "Xã Đầm Dơi",
     "province": "Tỉnh Cà Mau"
-  },
-  "Thị trấn Đầm Dơi (phần còn lại sau khi sáp nhập vào xã Tạ An Khương mới)": {
-    "ward": "Xã Đầm Dơi",
-    "province": "Cà Mau"
   },
   "Thị trấn Đầm Hà (Quảng Ninh)": {
     "ward": "Xã Đầm Hà",
@@ -16993,14 +16101,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Tân Nhuận Đông",
     "province": "Tỉnh Đồng Tháp"
   },
-  "Xã An Khánh (phần còn lại sau khi sáp nhập vào phường Tây Mỗ (Thành phố Hà Nội)": {
-    "ward": "Xã An Khánh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã An Khánh (phần còn lại sau khi sáp nhập vào phường Xuân Phương)": {
-    "ward": "Phường Tây Mỗ",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã An Khánh (Đồng Tháp)": {
     "ward": "Xã Tân Nhuận Đông",
     "province": "Đồng Tháp"
@@ -17160,10 +16260,6 @@ export const WARD_MERGER_MAP = {
   "Xã An Nghĩa (Tỉnh Gia Lai)": {
     "ward": "Xã An Toàn",
     "province": "Tỉnh Gia Lai"
-  },
-  "Xã An Nghĩa (phần còn lại sau khi sáp nhập vào xã An Hòa)": {
-    "ward": "Xã An Toàn",
-    "province": "Gia Lai"
   },
   "Xã An Ngãi Trung (Tỉnh Vĩnh Long)": {
     "ward": "Xã An Ngãi Trung",
@@ -17352,10 +16448,6 @@ export const WARD_MERGER_MAP = {
   "Xã An Phú (Tỉnh Đồng Nai)": {
     "ward": "Xã Minh Đức",
     "province": "Tỉnh Đồng Nai"
-  },
-  "Xã An Phú (phần còn lại sau khi sáp nhập vào phường Tuy Hòa)": {
-    "ward": "Phường Bình Kiến",
-    "province": "Đắk Lắk"
   },
   "Xã An Phú (Đồng Nai)": {
     "ward": "Xã Minh Đức",
@@ -17577,14 +16669,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Tam Tiến",
     "province": "Tỉnh Bắc Ninh"
   },
-  "Xã An Thượng (phần còn lại sau khi sáp nhập vào phường Xuân Phương)": {
-    "ward": "Xã Sơn Đồng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã An Thượng (phần còn lại sau khi sáp nhập vào xã Sơn Đồng)": {
-    "ward": "Xã An Khánh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã An Thạch (Tỉnh Đắk Lắk)": {
     "ward": "Xã Tuy An Đông",
     "province": "Tỉnh Đắk Lắk"
@@ -17724,10 +16808,6 @@ export const WARD_MERGER_MAP = {
   "Xã An Toàn (Tỉnh Gia Lai)": {
     "ward": "Xã An Toàn",
     "province": "Tỉnh Gia Lai"
-  },
-  "Xã An Toàn (phần còn lại sau khi sáp nhập vào xã An Hòa)": {
-    "ward": "Xã An Toàn",
-    "province": "Gia Lai"
   },
   "Xã An Trung (Tỉnh Gia Lai)": {
     "ward": "Xã An Vinh",
@@ -18189,10 +17269,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Ba Vì",
     "province": "Tỉnh Quảng Ngãi"
   },
-  "Xã Ba Vì (phần còn lại sau khi sáp nhập vào xã Bất Bạt)": {
-    "ward": "Xã Ba Vì",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Ba Xa (Tỉnh Quảng Ngãi)": {
     "ward": "Xã Ba Xa",
     "province": "Tỉnh Quảng Ngãi"
@@ -18539,10 +17615,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Bát Tràng (huyện Gia Lâm)": {
     "ward": "Xã Gia Lâm",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Bát Tràng (phần còn lại sau khi sáp nhập vào phường Long Biên (Thành phố Hà Nội)": {
-    "ward": "Xã Bát Tràng",
     "province": "Thành phố Hà Nội"
   },
   "Xã Bát Đại Sơn (Tuyên Quang)": {
@@ -18945,10 +18017,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Bình Kiến",
     "province": "Tỉnh Đắk Lắk"
   },
-  "Xã Bình Kiến (phần còn lại sau khi sáp nhập vào phường Tuy Hòa)": {
-    "ward": "Phường Bình Kiến",
-    "province": "Đắk Lắk"
-  },
   "Xã Bình La (Tỉnh Lạng Sơn)": {
     "ward": "Xã Tân Văn",
     "province": "Tỉnh Lạng Sơn"
@@ -19112,10 +18180,6 @@ export const WARD_MERGER_MAP = {
   "Xã Bình Minh (huyện Trảng Bom)": {
     "ward": "Xã Bình Minh",
     "province": "Đồng Nai"
-  },
-  "Xã Bình Minh (phần còn lại sau khi sáp nhập vào phường Phú Lương)": {
-    "ward": "Xã Bình Minh",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Bình Minh (thành phố Tây Ninh)": {
     "ward": "Phường Bình Minh",
@@ -19861,10 +18925,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Minh Thanh",
     "province": "Tỉnh Tuyên Quang"
   },
-  "Xã Bình Yên (phần còn lại sau khi sáp nhập vào xã Hạ Bằng)": {
-    "ward": "Xã Hòa Lạc",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Bình Ân (Tỉnh Đồng Tháp)": {
     "ward": "Xã Tân Điền",
     "province": "Tỉnh Đồng Tháp"
@@ -19938,10 +18998,6 @@ export const WARD_MERGER_MAP = {
     "province": "Đồng Tháp"
   },
   "Xã Bích Hòa (Thành phố Hà Nội)": {
-    "ward": "Xã Bình Minh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Bích Hòa (phần còn lại sau khi sáp nhập vào phường Phú Lương)": {
     "ward": "Xã Bình Minh",
     "province": "Thành phố Hà Nội"
   },
@@ -21149,10 +20205,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Quảng Oai",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Cam Thượng (phần còn lại sau khi sáp nhập vào xã Minh Châu)": {
-    "ward": "Xã Quảng Oai",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Cam Thịnh Tây (Khánh Hòa)": {
     "ward": "Xã Nam Cam Ranh",
     "province": "Khánh Hòa"
@@ -21205,10 +20257,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Canh Vinh",
     "province": "Tỉnh Gia Lai"
   },
-  "Xã Canh Hiển (phần còn lại sau khi sáp nhập vào xã Vân Canh)": {
-    "ward": "Xã Canh Vinh",
-    "province": "Gia Lai"
-  },
   "Xã Canh Hiệp (Gia Lai)": {
     "ward": "Xã Vân Canh",
     "province": "Gia Lai"
@@ -21216,10 +20264,6 @@ export const WARD_MERGER_MAP = {
   "Xã Canh Hiệp (Tỉnh Gia Lai)": {
     "ward": "Xã Vân Canh",
     "province": "Tỉnh Gia Lai"
-  },
-  "Xã Canh Hiệp (phần còn lại sau khi sáp nhập vào xã Vân Canh)": {
-    "ward": "Xã Canh Vinh",
-    "province": "Gia Lai"
   },
   "Xã Canh Hòa (Gia Lai)": {
     "ward": "Xã Vân Canh",
@@ -21232,14 +20276,6 @@ export const WARD_MERGER_MAP = {
   "Xã Canh Liên (Tỉnh Gia Lai)": {
     "ward": "Xã Canh Liên",
     "province": "Tỉnh Gia Lai"
-  },
-  "Xã Canh Liên (phần còn lại sau khi sáp nhập vào xã Canh Vinh)": {
-    "ward": "Xã Canh Liên",
-    "province": "Gia Lai"
-  },
-  "Xã Canh Liên (phần còn lại sau khi sáp nhập vào xã Vân Canh)": {
-    "ward": "Xã Canh Vinh",
-    "province": "Gia Lai"
   },
   "Xã Canh Nậu (Tỉnh Bắc Ninh)": {
     "ward": "Xã Xuân Lương",
@@ -21276,10 +20312,6 @@ export const WARD_MERGER_MAP = {
   "Xã Canh Vinh (Tỉnh Gia Lai)": {
     "ward": "Xã Canh Vinh",
     "province": "Tỉnh Gia Lai"
-  },
-  "Xã Canh Vinh (phần còn lại sau khi sáp nhập vào xã Vân Canh)": {
-    "ward": "Xã Canh Vinh",
-    "province": "Gia Lai"
   },
   "Xã Cao An (Thành phố Hải Phòng)": {
     "ward": "Phường Việt Hòa",
@@ -21466,10 +20498,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Thái Nguyên"
   },
   "Xã Cao Viên (Thành phố Hà Nội)": {
-    "ward": "Xã Bình Minh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Cao Viên (phần còn lại sau khi sáp nhập vào phường Phú Lương)": {
     "ward": "Xã Bình Minh",
     "province": "Thành phố Hà Nội"
   },
@@ -22097,15 +21125,7 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Minh Châu",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Chu Minh (phần còn lại sau khi sáp nhập vào xã Minh Châu)": {
-    "ward": "Xã Quảng Oai",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Chu Phan (Thành phố Hà Nội)": {
-    "ward": "Xã Yên Lãng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Chu Phan (phần còn lại sau khi sáp nhập vào xã Liên Minh)": {
     "ward": "Xã Yên Lãng",
     "province": "Thành phố Hà Nội"
   },
@@ -23825,10 +22845,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Cẩm Trung",
     "province": "Tỉnh Hà Tĩnh"
   },
-  "Xã Cẩm Lĩnh (phần còn lại sau khi sáp nhập vào xã Bất Bạt)": {
-    "ward": "Xã Suối Hai",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Cẩm Lương (Thanh Hóa)": {
     "ward": "Xã Cẩm Tú",
     "province": "Thanh Hóa"
@@ -24185,14 +23201,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Gia Lâm",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Cổ Bi (phần còn lại sau khi sáp nhập vào phường Phúc Lợi (phần còn lại sau khi sáp nhập vào xã Thuận An)": {
-    "ward": "Xã Phù Đổng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Cổ Bi (phần còn lại sau khi sáp nhập vào phường Việt Hưng)": {
-    "ward": "Phường Phúc Lợi",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Cổ Bì (Thành phố Hải Phòng)": {
     "ward": "Xã Bình Giang",
     "province": "Thành phố Hải Phòng"
@@ -24210,10 +23218,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Thái Nguyên"
   },
   "Xã Cổ Loa (Thành phố Hà Nội)": {
-    "ward": "Xã Đông Anh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Cổ Loa (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
     "ward": "Xã Đông Anh",
     "province": "Thành phố Hà Nội"
   },
@@ -24243,10 +23247,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Cổ Đông (Thành phố Hà Nội)": {
     "ward": "Xã Đoài Phương",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Cổ Đông (phần còn lại sau khi sáp nhập vào xã Đoài Phương)": {
-    "ward": "Xã Hòa Lạc",
     "province": "Thành phố Hà Nội"
   },
   "Xã Cổ Đạm (Hà Tĩnh)": {
@@ -24325,10 +23325,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Phú Lương",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Cự Khê (phần còn lại sau khi sáp nhập vào phường Phú Lương)": {
-    "ward": "Xã Bình Minh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Cự Nẫm (Quảng Trị)": {
     "ward": "Xã Bố Trạch",
     "province": "Quảng Trị"
@@ -24378,10 +23374,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Bắc Ninh"
   },
   "Xã Di Trạch (Thành phố Hà Nội)": {
-    "ward": "Xã Hoài Đức",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Di Trạch (phần còn lại sau khi sáp nhập vào phường Tây Tựu)": {
     "ward": "Xã Hoài Đức",
     "province": "Thành phố Hà Nội"
   },
@@ -24877,14 +23869,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Thanh Trì",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Duyên Hà (phần còn lại sau khi sáp nhập vào phường Yên Sở)": {
-    "ward": "Xã Thanh Trì",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Duyên Hà (phần còn lại sau khi sáp nhập vào xã Thanh Trì)": {
-    "ward": "Xã Nam Phù",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Duyên Hải (Tỉnh Hưng Yên)": {
     "ward": "Xã Diên Hà",
     "province": "Tỉnh Hưng Yên"
@@ -24895,18 +23879,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Duyên Thái (Thành phố Hà Nội)": {
     "ward": "Xã Ngọc Hồi",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Duyên Thái (phần còn lại sau khi sáp nhập vào xã Nam Phù (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
-    "ward": "Xã Hồng Vân",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Duyên Thái (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
-    "ward": "Xã Ngọc Hồi",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Duyên Thái (phần còn lại sau khi sáp nhập vào xã Thanh Trì)": {
-    "ward": "Xã Nam Phù",
     "province": "Thành phố Hà Nội"
   },
   "Xã Dào San (Lai Châu)": {
@@ -25129,10 +24101,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phong Quang",
     "province": "Tỉnh Thái Nguyên"
   },
-  "Xã Dương Quang (phần còn lại sau khi sáp nhập vào xã Gia Lâm)": {
-    "ward": "Xã Thuận An",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Dương Quỳ (Lào Cai)": {
     "ward": "Xã Dương Quỳ",
     "province": "Lào Cai"
@@ -25253,10 +24221,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Thư Lâm",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Dục Tú (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Đông Anh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Dực Yên (Quảng Ninh)": {
     "ward": "Xã Quảng Tân",
     "province": "Quảng Ninh"
@@ -25281,20 +24245,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Ea Ly",
     "province": "Đắk Lắk"
   },
-  "Xã Ea Bar (huyện Sông Hinh) (phần còn lại sau khi sáp nhập vào xã Ea Ly)": {
-    "ward": "Xã Ea Bá",
-    "province": "Đắk Lắk"
-  },
-  "Xã Ea Bhốk (phần còn lại sau khi sáp nhập vào xã Dray Bhăng)": {
-    "ward": "Xã Ea Ktur",
-    "province": "Đắk Lắk"
-  },
   "Xã Ea Bhốk (Đắk Lắk)": {
     "ward": "Xã Dray Bhăng",
-    "province": "Đắk Lắk"
-  },
-  "Xã Ea Bia (phần còn lại sau khi sáp nhập vào xã Đức Bình)": {
-    "ward": "Xã Sông Hinh",
     "province": "Đắk Lắk"
   },
   "Xã Ea Bia (Đắk Lắk)": {
@@ -25312,10 +24264,6 @@ export const WARD_MERGER_MAP = {
   "Xã Ea Bá (Tỉnh Đắk Lắk)": {
     "ward": "Xã Ea Bá",
     "province": "Tỉnh Đắk Lắk"
-  },
-  "Xã Ea Bá (phần còn lại sau khi sáp nhập vào xã Ea Ly)": {
-    "ward": "Xã Ea Bá",
-    "province": "Đắk Lắk"
   },
   "Xã Ea Bông (Tỉnh Đắk Lắk)": {
     "ward": "Xã Ea Na",
@@ -25472,10 +24420,6 @@ export const WARD_MERGER_MAP = {
   "Xã Ea Ktur (Tỉnh Đắk Lắk)": {
     "ward": "Xã Ea Ktur",
     "province": "Tỉnh Đắk Lắk"
-  },
-  "Xã Ea Ktur (phần còn lại sau khi sáp nhập vào xã Dray Bhăng)": {
-    "ward": "Xã Ea Ktur",
-    "province": "Đắk Lắk"
   },
   "Xã Ea Kuêh (Tỉnh Đắk Lắk)": {
     "ward": "Xã Ea Kiết",
@@ -25741,17 +24685,9 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Ea Ktur",
     "province": "Tỉnh Đắk Lắk"
   },
-  "Xã Ea Tiêu (phần còn lại sau khi sáp nhập vào xã Dray Bhăng)": {
-    "ward": "Xã Ea Ktur",
-    "province": "Đắk Lắk"
-  },
   "Xã Ea Trang (Tỉnh Đắk Lắk)": {
     "ward": "Xã Ea Trang",
     "province": "Tỉnh Đắk Lắk"
-  },
-  "Xã Ea Trol (phần còn lại sau khi sáp nhập vào xã Đức Bình)": {
-    "ward": "Xã Sông Hinh",
-    "province": "Đắk Lắk"
   },
   "Xã Ea Trul (Tỉnh Đắk Lắk)": {
     "ward": "Xã Hòa Sơn",
@@ -26629,10 +25565,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phú Cường",
     "province": "Đồng Tháp"
   },
-  "Xã Gáo Giồng (phần còn lại sau khi sáp nhập vào xã Phú Cường)": {
-    "ward": "Xã Phong Mỹ",
-    "province": "Đồng Tháp"
-  },
   "Xã H Bông (Tỉnh Gia Lai)": {
     "ward": "Xã Ia Hrú",
     "province": "Tỉnh Gia Lai"
@@ -27101,10 +26033,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Tân Hưng",
     "province": "Tỉnh Cà Mau"
   },
-  "Xã Hoà Thạch (phần còn lại sau khi sáp nhập vào xã Hạ Bằng)": {
-    "ward": "Xã Phú Cát",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Hoà Tân (Tỉnh Vĩnh Long)": {
     "ward": "Xã An Phú Tân",
     "province": "Tỉnh Vĩnh Long"
@@ -27217,10 +26145,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Gia Phúc",
     "province": "Thành phố Hải Phòng"
   },
-  "Xã Hoàng Diệu (phần còn lại sau khi sáp nhập vào xã Bình Minh)": {
-    "ward": "Xã Quảng Bị",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Hoàng Giang (Tỉnh Thanh Hóa)": {
     "ward": "Xã Trung Chính",
     "province": "Tỉnh Thanh Hóa"
@@ -27266,10 +26190,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Tuyên Quang"
   },
   "Xã Hoàng Kim (Thành phố Hà Nội)": {
-    "ward": "Xã Yên Lãng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Hoàng Kim (phần còn lại sau khi sáp nhập vào xã Liên Minh)": {
     "ward": "Xã Yên Lãng",
     "province": "Thành phố Hà Nội"
   },
@@ -28021,10 +26941,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Hồng Vân",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Hà Hồi (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
-    "ward": "Xã Hồng Vân",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Hà Kỳ (Thành phố Hải Phòng)": {
     "ward": "Xã Nguyên Giáp",
     "province": "Thành phố Hải Phòng"
@@ -28277,14 +27193,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Năm Căn",
     "province": "Tỉnh Cà Mau"
   },
-  "Xã Hàm Rồng (phần còn lại sau khi sáp nhập vào xã Đất Mũi)": {
-    "ward": "Xã Đất Mới",
-    "province": "Cà Mau"
-  },
-  "Xã Hàm Rồng (phần còn lại)": {
-    "ward": "Xã Năm Căn",
-    "province": "Cà Mau"
-  },
   "Xã Hàm Thạnh (Lâm Đồng)": {
     "ward": "Xã Hàm Thạnh",
     "province": "Lâm Đồng"
@@ -28344,10 +27252,6 @@ export const WARD_MERGER_MAP = {
   "Xã Hàng Vịnh (Tỉnh Cà Mau)": {
     "ward": "Xã Năm Căn",
     "province": "Tỉnh Cà Mau"
-  },
-  "Xã Hàng Vịnh (phần còn lại)": {
-    "ward": "Xã Năm Căn",
-    "province": "Cà Mau"
   },
   "Xã Hành Dũng (Quảng Ngãi)": {
     "ward": "Xã Phước Giang",
@@ -28537,10 +27441,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phú Hòa 1",
     "province": "Đắk Lắk"
   },
-  "Xã Hòa An (huyện Phú Hòa) (phần còn lại sau khi sáp nhập vào xã Phú Hòa 1)": {
-    "ward": "Phường Tuy Hòa",
-    "province": "Đắk Lắk"
-  },
   "Xã Hòa An (thành phố Cao Lãnh)": {
     "ward": "Phường Cao Lãnh",
     "province": "Đồng Tháp"
@@ -28643,10 +27543,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Hòa Bình 1 (huyện Tây Hòa)": {
     "ward": "Xã Tây Hòa",
-    "province": "Đắk Lắk"
-  },
-  "Xã Hòa Bình 1 (phần còn lại sau khi sáp nhập vào xã Tây Hòa)": {
-    "ward": "Phường Phú Yên",
     "province": "Đắk Lắk"
   },
   "Xã Hòa Bình Thạnh (An Giang)": {
@@ -28821,16 +27717,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Bình Kiến",
     "province": "Tỉnh Đắk Lắk"
   },
-  "Xã Hòa Kiến (phần còn lại sau khi sáp nhập vào phường Tuy Hòa)": {
-    "ward": "Phường Bình Kiến",
-    "province": "Đắk Lắk"
-  },
   "Xã Hòa Liên (Thành phố Đà Nẵng)": {
     "ward": "Phường Hải Vân",
-    "province": "Thành phố Đà Nẵng"
-  },
-  "Xã Hòa Liên (phần còn lại sau khi sáp nhập vào phường Hải Vân)": {
-    "ward": "Phường Liên Chiểu",
     "province": "Thành phố Đà Nẵng"
   },
   "Xã Hòa Long (Thành phố Hồ Chí Minh)": {
@@ -28936,10 +27824,6 @@ export const WARD_MERGER_MAP = {
   "Xã Hòa Mỹ (Thành phố Cần Thơ)": {
     "ward": "Xã Phụng Hiệp",
     "province": "Thành phố Cần Thơ"
-  },
-  "Xã Hòa Mỹ (phần còn lại sau khi sáp nhập vào xã Phú Mỹ (Cà Mau)": {
-    "ward": "Xã Hưng Mỹ",
-    "province": "Cà Mau"
   },
   "Xã Hòa Mỹ Tây (Tỉnh Đắk Lắk)": {
     "ward": "Xã Hòa Mỹ",
@@ -29181,10 +28065,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Dang Kang",
     "province": "Đắk Lắk"
   },
-  "Xã Hòa Thành (phần còn lại sau khi sáp nhập vào phường Tân Thành)": {
-    "ward": "Phường Hoà Thành",
-    "province": "Cà Mau"
-  },
   "Xã Hòa Thành (thị xã Đông Hòa)": {
     "ward": "Phường Phú Yên",
     "province": "Đắk Lắk"
@@ -29293,10 +28173,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Tuy Hòa",
     "province": "Tỉnh Đắk Lắk"
   },
-  "Xã Hòa Trị (phần còn lại sau khi sáp nhập vào xã Phú Hòa 2)": {
-    "ward": "Phường Tuy Hòa",
-    "province": "Đắk Lắk"
-  },
   "Xã Hòa Trị (Đắk Lắk)": {
     "ward": "Xã Phú Hòa 2",
     "province": "Đắk Lắk"
@@ -29320,10 +28196,6 @@ export const WARD_MERGER_MAP = {
   "Xã Hòa Tân (Vĩnh Long)": {
     "ward": "Xã An Trường",
     "province": "Vĩnh Long"
-  },
-  "Xã Hòa Tân (phần còn lại sau khi sáp nhập vào phường Tân Thành)": {
-    "ward": "Phường Hoà Thành",
-    "province": "Cà Mau"
   },
   "Xã Hòa Tân (Đồng Tháp)": {
     "ward": "Xã Tân Nhuận Đông",
@@ -30457,10 +29329,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Hạ Bằng",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Hạ Bằng (phần còn lại sau khi sáp nhập vào xã Hạ Bằng)": {
-    "ward": "Xã Hòa Lạc",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Hạ Giáp (Phú Thọ)": {
     "ward": "Xã Dân Chủ",
     "province": "Phú Thọ"
@@ -30587,10 +29455,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Hải Bối (Thành phố Hà Nội)": {
     "ward": "Xã Thiên Lộc",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Hải Bối (phần còn lại sau khi sáp nhập vào xã Thiên Lộc)": {
-    "ward": "Xã Vĩnh Thanh",
     "province": "Thành phố Hà Nội"
   },
   "Xã Hải Chánh (Quảng Trị)": {
@@ -31257,10 +30121,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Liên Minh",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Hồng Hà (phần còn lại sau khi sáp nhập vào xã Liên Minh (phần còn lại sau khi sáp nhập vào xã Liên Minh)": {
-    "ward": "Xã Yên Lãng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Hồng Hóa (Tỉnh Quảng Trị)": {
     "ward": "Xã Minh Hóa",
     "province": "Tỉnh Quảng Trị"
@@ -31549,10 +30409,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Kỳ Lừa",
     "province": "Lạng Sơn"
   },
-  "Xã Hồng Thái (phần còn lại sau khi sáp nhập vào xã Chương Dương)": {
-    "ward": "Xã Phú Xuyên",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Hồng Thái Tây (Quảng Ninh)": {
     "ward": "Phường Hoàng Quế",
     "province": "Quảng Ninh"
@@ -31618,10 +30474,6 @@ export const WARD_MERGER_MAP = {
     "province": "Thành phố Huế"
   },
   "Xã Hồng Vân (Thành phố Hà Nội)": {
-    "ward": "Xã Hồng Vân",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Hồng Vân (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
     "ward": "Xã Hồng Vân",
     "province": "Thành phố Hà Nội"
   },
@@ -31865,10 +30717,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Quảng Bị",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Hợp Đồng (phần còn lại sau khi sáp nhập vào xã Bình Minh)": {
-    "ward": "Xã Quảng Bị",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Hợp Đức (Bắc Ninh)": {
     "ward": "Xã Phúc Hòa",
     "province": "Bắc Ninh"
@@ -31899,10 +30747,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Hữu Hòa (Thành phố Hà Nội)": {
     "ward": "Phường Phú Lương",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Hữu Hòa (phần còn lại sau khi sáp nhập vào phường Phú Lương)": {
-    "ward": "Xã Đại Thanh",
     "province": "Thành phố Hà Nội"
   },
   "Xã Hữu Khuông (Tỉnh Nghệ An)": {
@@ -33001,14 +31845,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Ngọc Hồi",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Khánh Hà (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
-    "ward": "Xã Ngọc Hồi",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Khánh Hà (phần còn lại sau khi sáp nhập vào xã Ngọc Hồi)": {
-    "ward": "Xã Thường Tín",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Khánh Hòa (An Giang)": {
     "ward": "Xã Mỹ Đức",
     "province": "An Giang"
@@ -33089,10 +31925,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Khánh Hội",
     "province": "Tỉnh Ninh Bình"
   },
-  "Xã Khánh Hội (phần còn lại sau khi sáp nhập vào xã U Minh)": {
-    "ward": "Xã Khánh Lâm",
-    "province": "Cà Mau"
-  },
   "Xã Khánh Hợp (Nghệ An)": {
     "ward": "Xã Đông Lộc",
     "province": "Nghệ An"
@@ -33124,10 +31956,6 @@ export const WARD_MERGER_MAP = {
   "Xã Khánh Lâm (Tỉnh Cà Mau)": {
     "ward": "Xã U Minh",
     "province": "Tỉnh Cà Mau"
-  },
-  "Xã Khánh Lâm (phần còn lại sau khi sáp nhập vào xã U Minh)": {
-    "ward": "Xã Khánh Lâm",
-    "province": "Cà Mau"
   },
   "Xã Khánh Lộc (Cà Mau)": {
     "ward": "Xã Trần Văn Thời",
@@ -33209,10 +32037,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Nguyễn Phích",
     "province": "Tỉnh Cà Mau"
   },
-  "Xã Khánh Thuận (phần còn lại sau khi sáp nhập vào xã U Minh)": {
-    "ward": "Xã Nguyễn Phích",
-    "province": "Cà Mau"
-  },
   "Xã Khánh Thành (Ninh Bình)": {
     "ward": "Xã Khánh Trung",
     "province": "Ninh Bình"
@@ -33240,10 +32064,6 @@ export const WARD_MERGER_MAP = {
   "Xã Khánh Thượng (huyện Yên Mô)": {
     "ward": "Phường Yên Thắng",
     "province": "Ninh Bình"
-  },
-  "Xã Khánh Thượng (phần còn lại sau khi sáp nhập vào xã Bất Bạt)": {
-    "ward": "Xã Ba Vì",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Khánh Thạnh Tân (Tỉnh Vĩnh Long)": {
     "ward": "Xã Nhuận Phú Tân",
@@ -33465,16 +32285,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Tây Tựu",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Kim Chung (huyện Hoài Đức) (phần còn lại sau khi sáp nhập vào phường Tây Tựu)": {
-    "ward": "Xã Hoài Đức",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Kim Chung (huyện Đông Anh)": {
     "ward": "Xã Thiên Lộc",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Kim Chung (huyện Đông Anh) (phần còn lại sau khi sáp nhập vào xã Thiên Lộc)": {
-    "ward": "Xã Vĩnh Thanh",
     "province": "Thành phố Hà Nội"
   },
   "Xã Kim Chính (Ninh Bình)": {
@@ -33504,14 +32316,6 @@ export const WARD_MERGER_MAP = {
   "Xã Kim Hoa (Tỉnh Hà Tĩnh)": {
     "ward": "Xã Kim Hoa",
     "province": "Tỉnh Hà Tĩnh"
-  },
-  "Xã Kim Hoa (phần còn lại sau khi sáp nhập vào xã Tiến Thắng)": {
-    "ward": "Xã Quang Minh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Kim Hoa (phần còn lại sau khi sáp nhập vào xã Yên Lãng)": {
-    "ward": "Xã Tiến Thắng",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Kim Hóa (Quảng Trị)": {
     "ward": "Xã Đồng Lê",
@@ -33613,10 +32417,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Thiên Lộc",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Kim Nỗ (phần còn lại sau khi sáp nhập vào xã Thiên Lộc)": {
-    "ward": "Xã Vĩnh Thanh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Kim Phú (Tuyên Quang)": {
     "ward": "Phường Minh Xuân",
     "province": "Tuyên Quang"
@@ -33711,10 +32511,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Kim Thư (Thành phố Hà Nội)": {
     "ward": "Xã Thanh Oai",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Kim Thư (phần còn lại sau khi sáp nhập vào xã Thanh Oai)": {
-    "ward": "Xã Hòa Phú",
     "province": "Thành phố Hà Nội"
   },
   "Xã Kim Thượng (Phú Thọ)": {
@@ -34401,14 +33197,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã An Khánh",
     "province": "Thành phố Hà Nội"
   },
-  "Xã La Phù (phần còn lại sau khi sáp nhập vào phường Dương Nội)": {
-    "ward": "Xã An Khánh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã La Phù (phần còn lại sau khi sáp nhập vào phường Hà Đông)": {
-    "ward": "Phường Dương Nội",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã La Pán Tẩn (Lào Cai)": {
     "ward": "Xã Púng Luông",
     "province": "Lào Cai"
@@ -34506,14 +33294,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Thái Nguyên"
   },
   "Xã Lam Điền (Thành phố Hà Nội)": {
-    "ward": "Xã Quảng Bị",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Lam Điền (phần còn lại sau khi sáp nhập vào phường Phú Lương)": {
-    "ward": "Xã Bình Minh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Lam Điền (phần còn lại sau khi sáp nhập vào xã Bình Minh)": {
     "ward": "Xã Quảng Bị",
     "province": "Thành phố Hà Nội"
   },
@@ -34821,16 +33601,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Ô Diên",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Liên Hà (huyện Đan Phượng) (phần còn lại sau khi sáp nhập vào xã Ô Diên)": {
-    "ward": "Xã Mê Linh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Liên Hà (huyện Đông Anh)": {
     "ward": "Xã Thư Lâm",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Liên Hà (huyện Đông Anh) (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Đông Anh",
     "province": "Thành phố Hà Nội"
   },
   "Xã Liên Hòa (Phú Thọ)": {
@@ -34860,10 +33632,6 @@ export const WARD_MERGER_MAP = {
   "Xã Liên Hồng (Thành phố Hải Phòng)": {
     "ward": "Phường Thạch Khôi",
     "province": "Thành phố Hải Phòng"
-  },
-  "Xã Liên Hồng (phần còn lại sau khi sáp nhập vào xã Ô Diên)": {
-    "ward": "Xã Mê Linh",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Liên Hội (Lạng Sơn)": {
     "ward": "Xã Điềm He",
@@ -34937,10 +33705,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Hà Nam",
     "province": "Thành phố Hải Phòng"
   },
-  "Xã Liên Mạc (phần còn lại sau khi sáp nhập vào xã Liên Minh)": {
-    "ward": "Xã Yên Lãng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Liên Nghĩa (Tỉnh Hưng Yên)": {
     "ward": "Xã Văn Giang",
     "province": "Tỉnh Hưng Yên"
@@ -34951,14 +33715,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Liên Ninh (Thành phố Hà Nội)": {
     "ward": "Xã Ngọc Hồi",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Liên Ninh (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
-    "ward": "Xã Ngọc Hồi",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Liên Ninh (phần còn lại sau khi sáp nhập vào xã Thanh Trì)": {
-    "ward": "Xã Nam Phù",
     "province": "Thành phố Hà Nội"
   },
   "Xã Liên Phương (Hưng Yên)": {
@@ -34972,10 +33728,6 @@ export const WARD_MERGER_MAP = {
   "Xã Liên Phương (Tỉnh Hưng Yên)": {
     "ward": "Phường Phố Hiến",
     "province": "Tỉnh Hưng Yên"
-  },
-  "Xã Liên Phương (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
-    "ward": "Xã Hồng Vân",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Liên Sang (Khánh Hòa)": {
     "ward": "Xã Nam Khánh Vĩnh",
@@ -35039,10 +33791,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Liên Trung (Thành phố Hà Nội)": {
     "ward": "Xã Ô Diên",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Liên Trung (phần còn lại sau khi sáp nhập vào xã Ô Diên)": {
-    "ward": "Xã Mê Linh",
     "province": "Thành phố Hà Nội"
   },
   "Xã Liên Trường (Quảng Trị)": {
@@ -36065,10 +34813,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đất Mới",
     "province": "Tỉnh Cà Mau"
   },
-  "Xã Lâm Hải (phần còn lại sau khi sáp nhập vào xã Đất Mũi)": {
-    "ward": "Xã Đất Mới",
-    "province": "Cà Mau"
-  },
   "Xã Lâm Hợp (Hà Tĩnh)": {
     "ward": "Xã Kỳ Lạc",
     "province": "Hà Tĩnh"
@@ -37041,10 +35785,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Sơn Đồng",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Lại Yên (phần còn lại sau khi sáp nhập vào phường Xuân Phương)": {
-    "ward": "Xã Sơn Đồng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Lạng Khê (Nghệ An)": {
     "ward": "Xã Châu Khê",
     "province": "Nghệ An"
@@ -37070,10 +35810,6 @@ export const WARD_MERGER_MAP = {
     "province": "Lai Châu"
   },
   "Xã Lệ Chi (Thành phố Hà Nội)": {
-    "ward": "Xã Thuận An",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Lệ Chi (phần còn lại sau khi sáp nhập vào xã Gia Lâm)": {
     "ward": "Xã Thuận An",
     "province": "Thành phố Hà Nội"
   },
@@ -37489,10 +36225,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Lý Văn Lâm",
     "province": "Tỉnh Cà Mau"
   },
-  "Xã Lợi An (phần còn lại sau khi sáp nhập vào xã Trần Văn Thời (thành phố Cà Mau)": {
-    "ward": "Phường Lý Văn Lâm",
-    "province": "Cà Mau"
-  },
   "Xã Lợi Bác (Lạng Sơn)": {
     "ward": "Xã Lợi Bác",
     "province": "Lạng Sơn"
@@ -37661,10 +36393,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đông Anh",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Mai Lâm (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Đông Anh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Mai Lạp (Thái Nguyên)": {
     "ward": "Xã Thanh Mai",
     "province": "Thái Nguyên"
@@ -37745,10 +36473,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Sóc Sơn",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Mai Đình (phần còn lại sau khi sáp nhập vào xã Sóc Sơn)": {
-    "ward": "Xã Nội Bài",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Mai Động (Hưng Yên)": {
     "ward": "Xã Đức Hợp",
     "province": "Hưng Yên"
@@ -37818,10 +36542,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Phú Thọ"
   },
   "Xã Minh Cường (Thành phố Hà Nội)": {
-    "ward": "Xã Phú Xuyên",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Minh Cường (phần còn lại sau khi sáp nhập vào xã Chương Dương)": {
     "ward": "Xã Phú Xuyên",
     "province": "Thành phố Hà Nội"
   },
@@ -38116,10 +36836,6 @@ export const WARD_MERGER_MAP = {
   "Xã Minh Quang (huyện Vũ Thư)": {
     "ward": "Xã Vũ Thư",
     "province": "Hưng Yên"
-  },
-  "Xã Minh Quang (phần còn lại sau khi sáp nhập vào xã Bất Bạt)": {
-    "ward": "Xã Ba Vì",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Minh Quán (Lào Cai)": {
     "ward": "Xã Trấn Yên",
@@ -38548,10 +37264,6 @@ export const WARD_MERGER_MAP = {
   "Xã Mê Linh (Tỉnh Lâm Đồng)": {
     "ward": "Xã Nam Ban Lâm Hà",
     "province": "Tỉnh Lâm Đồng"
-  },
-  "Xã Mê Linh (phần còn lại sau khi sáp nhập vào xã Mê Linh)": {
-    "ward": "Xã Quang Minh",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Mê Pu (Lâm Đồng)": {
     "ward": "Xã Nam Thành",
@@ -40685,10 +39397,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Tân Phong",
     "province": "Tỉnh Sơn La"
   },
-  "Xã Nam Phong (phần còn lại sau khi sáp nhập vào xã Chương Dương)": {
-    "ward": "Xã Phú Xuyên",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Nam Phú (Hưng Yên)": {
     "ward": "Xã Hưng Phú",
     "province": "Hưng Yên"
@@ -40864,10 +39572,6 @@ export const WARD_MERGER_MAP = {
   "Xã Nam Tiến (Tỉnh Thanh Hóa)": {
     "ward": "Xã Nam Xuân",
     "province": "Tỉnh Thanh Hóa"
-  },
-  "Xã Nam Tiến (phần còn lại sau khi sáp nhập vào xã Chương Dương)": {
-    "ward": "Xã Phú Xuyên",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Nam Trung (Hưng Yên)": {
     "ward": "Xã Hưng Phú",
@@ -42097,10 +40801,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Thư Lâm",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Nguyên Khê (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Phúc Thịnh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Nguyên Lý (Ninh Bình)": {
     "ward": "Xã Nam Xang",
     "province": "Ninh Bình"
@@ -42164,14 +40864,6 @@ export const WARD_MERGER_MAP = {
   "Xã Nguyễn Phích (Tỉnh Cà Mau)": {
     "ward": "Xã Nguyễn Phích",
     "province": "Tỉnh Cà Mau"
-  },
-  "Xã Nguyễn Phích (phần còn lại sau khi sáp nhập vào xã Nguyễn Phích (Cà Mau)": {
-    "ward": "Xã Khánh An",
-    "province": "Cà Mau"
-  },
-  "Xã Nguyễn Phích (phần còn lại sau khi sáp nhập vào xã U Minh)": {
-    "ward": "Xã Nguyễn Phích",
-    "province": "Cà Mau"
   },
   "Xã Nguyễn Trãi (Hưng Yên)": {
     "ward": "Xã Nguyễn Trãi",
@@ -42332,14 +41024,6 @@ export const WARD_MERGER_MAP = {
   "Xã Ngũ Hiệp (Tỉnh Đồng Tháp)": {
     "ward": "Xã Ngũ Hiệp",
     "province": "Tỉnh Đồng Tháp"
-  },
-  "Xã Ngũ Hiệp (phần còn lại sau khi sáp nhập vào phường Yên Sở)": {
-    "ward": "Xã Thanh Trì",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Ngũ Hiệp (phần còn lại sau khi sáp nhập vào xã Thanh Trì)": {
-    "ward": "Xã Nam Phù",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Ngũ Hiệp (Đồng Tháp)": {
     "ward": "Xã Ngũ Hiệp",
@@ -42505,15 +41189,7 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Chương Mỹ",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Ngọc Hòa (phần còn lại sau khi sáp nhập vào phường Yên Nghĩa)": {
-    "ward": "Phường Chương Mỹ",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Ngọc Hồi (Thành phố Hà Nội)": {
-    "ward": "Xã Ngọc Hồi",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Ngọc Hồi (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
     "ward": "Xã Ngọc Hồi",
     "province": "Thành phố Hà Nội"
   },
@@ -42567,10 +41243,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Ngọc Liệp (huyện Thạch Thất)": {
     "ward": "Xã Tây Phương",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Ngọc Liệp (phần còn lại sau khi sáp nhập vào xã Tây Phương)": {
-    "ward": "Xã Kiều Phú",
     "province": "Thành phố Hà Nội"
   },
   "Xã Ngọc Long (Hưng Yên)": {
@@ -42676,14 +41348,6 @@ export const WARD_MERGER_MAP = {
   "Xã Ngọc Mỹ (huyện Tân Lạc)": {
     "ward": "Xã Tân Lạc",
     "province": "Phú Thọ"
-  },
-  "Xã Ngọc Mỹ (phần còn lại sau khi sáp nhập vào xã Quốc Oai)": {
-    "ward": "Xã Kiều Phú",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Ngọc Mỹ (phần còn lại sau khi sáp nhập vào xã Tây Phương)": {
-    "ward": "Xã Quốc Oai",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Ngọc Phái (Thái Nguyên)": {
     "ward": "Xã Chợ Đồn",
@@ -43213,10 +41877,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Nhơn Hội",
     "province": "Tỉnh An Giang"
   },
-  "Xã Nhơn Hội (phần còn lại sau khi sáp nhập vào xã An Phú)": {
-    "ward": "Xã Nhơn Hội",
-    "province": "An Giang"
-  },
   "Xã Nhơn Khánh (Gia Lai)": {
     "ward": "Phường Bình Định",
     "province": "Gia Lai"
@@ -43573,10 +42233,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phù Đổng",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Ninh Hiệp (phần còn lại sau khi sáp nhập vào xã Thuận An)": {
-    "ward": "Xã Phù Đổng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Ninh Hòa (Cà Mau)": {
     "ward": "Xã Hồng Dân",
     "province": "Cà Mau"
@@ -43734,14 +42390,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Khánh Hòa"
   },
   "Xã Ninh Sở (Thành phố Hà Nội)": {
-    "ward": "Xã Nam Phù",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Ninh Sở (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
-    "ward": "Xã Hồng Vân",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Ninh Sở (phần còn lại sau khi sáp nhập vào xã Thanh Trì)": {
     "ward": "Xã Nam Phù",
     "province": "Thành phố Hà Nội"
   },
@@ -45009,10 +43657,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phong Mỹ",
     "province": "Tỉnh Đồng Tháp"
   },
-  "Xã Phong Mỹ (phần còn lại sau khi sáp nhập vào xã Phú Cường)": {
-    "ward": "Xã Phong Mỹ",
-    "province": "Đồng Tháp"
-  },
   "Xã Phong Niên (Lào Cai)": {
     "ward": "Xã Xuân Quang",
     "province": "Lào Cai"
@@ -45213,10 +43857,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Sông Đốc",
     "province": "Cà Mau"
   },
-  "Xã Phong Điền (phần còn lại sau khi sáp nhập vào xã Sông Đốc)": {
-    "ward": "Xã Trần Văn Thời",
-    "province": "Cà Mau"
-  },
   "Xã Phong Đông (An Giang)": {
     "ward": "Xã Vĩnh Phong",
     "province": "An Giang"
@@ -45405,10 +44045,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phù Đổng",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Phù Đổng (phần còn lại sau khi sáp nhập vào xã Thuận An)": {
-    "ward": "Xã Phù Đổng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Phù Ủng (Tỉnh Hưng Yên)": {
     "ward": "Xã Phạm Ngũ Lão",
     "province": "Tỉnh Hưng Yên"
@@ -45547,10 +44183,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Phú Cát (Thành phố Hà Nội)": {
     "ward": "Xã Hạ Bằng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Phú Cát (phần còn lại sau khi sáp nhập vào xã Hạ Bằng)": {
-    "ward": "Xã Phú Cát",
     "province": "Thành phố Hà Nội"
   },
   "Xã Phú Cường (Hưng Yên)": {
@@ -45757,10 +44389,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Nhơn Trạch",
     "province": "Đồng Nai"
   },
-  "Xã Phú Hội (phần còn lại sau khi sáp nhập vào xã An Phú)": {
-    "ward": "Xã Nhơn Hội",
-    "province": "An Giang"
-  },
   "Xã Phú Hữu (Thành phố Cần Thơ)": {
     "ward": "Xã Phú Hữu",
     "province": "Thành phố Cần Thơ"
@@ -45772,10 +44400,6 @@ export const WARD_MERGER_MAP = {
   "Xã Phú Hữu (Tỉnh Đồng Nai)": {
     "ward": "Xã Đại Phước",
     "province": "Tỉnh Đồng Nai"
-  },
-  "Xã Phú Hữu (phần còn lại sau khi sáp nhập vào xã An Phú và Nhơn Hội)": {
-    "ward": "Xã Phú Hữu",
-    "province": "An Giang"
   },
   "Xã Phú Hữu (Đồng Nai)": {
     "ward": "Xã Đại Phước",
@@ -46065,10 +44689,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Tân Thạnh",
     "province": "Tỉnh Đồng Tháp"
   },
-  "Xã Phú Lợi (phần còn lại sau khi sáp nhập vào xã Thanh Bình)": {
-    "ward": "Xã Tân Thạnh",
-    "province": "Đồng Tháp"
-  },
   "Xã Phú Lợi (Đồng Nai)": {
     "ward": "Xã Phú Hòa",
     "province": "Đồng Nai"
@@ -46081,15 +44701,7 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Sóc Sơn",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Phú Minh (phần còn lại sau khi sáp nhập vào xã Sóc Sơn)": {
-    "ward": "Xã Nội Bài",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Phú Mãn (Thành phố Hà Nội)": {
-    "ward": "Xã Phú Cát",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Phú Mãn (phần còn lại sau khi sáp nhập vào xã Hạ Bằng)": {
     "ward": "Xã Phú Cát",
     "province": "Thành phố Hà Nội"
   },
@@ -46373,10 +44985,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Gia Lâm",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Phú Sơn (huyện Gia Lâm) (phần còn lại sau khi sáp nhập vào xã Gia Lâm)": {
-    "ward": "Xã Thuận An",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Phú Sơn (huyện Quan Hóa)": {
     "ward": "Xã Phú Lệ",
     "province": "Thanh Hóa"
@@ -46448,10 +45056,6 @@ export const WARD_MERGER_MAP = {
   "Xã Phú Thuận B (Tỉnh Đồng Tháp)": {
     "ward": "Xã Long Phú Thuận",
     "province": "Tỉnh Đồng Tháp"
-  },
-  "Xã Phú Thuận B (phần còn lại sau khi sáp nhập vào xã Long Phú Thuận)": {
-    "ward": "Xã Tân Long",
-    "province": "Đồng Tháp"
   },
   "Xã Phú Thuận B (Đồng Tháp)": {
     "ward": "Xã Long Phú Thuận",
@@ -47525,14 +46129,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Tập Sơn",
     "province": "Vĩnh Long"
   },
-  "Xã Phước Hưng (phần còn lại sau khi sáp nhập vào xã An Phú và Nhơn Hội)": {
-    "ward": "Xã Phú Hữu",
-    "province": "An Giang"
-  },
-  "Xã Phước Hưng (phần còn lại sau khi sáp nhập vào xã An Phú)": {
-    "ward": "Xã Nhơn Hội",
-    "province": "An Giang"
-  },
   "Xã Phước Hải (Khánh Hòa)": {
     "ward": "Xã Ninh Phước",
     "province": "Khánh Hòa"
@@ -48125,10 +46721,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Tây Phương",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Phượng Sơn (phần còn lại sau khi sáp nhập vào xã Tây Phương)": {
-    "ward": "Xã Quốc Oai",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Phượng Tiến (Thái Nguyên)": {
     "ward": "Xã Phượng Tiến",
     "province": "Thái Nguyên"
@@ -48290,10 +46882,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Thái Nguyên"
   },
   "Xã Phụng Châu (Thành phố Hà Nội)": {
-    "ward": "Phường Chương Mỹ",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Phụng Châu (phần còn lại sau khi sáp nhập vào phường Yên Nghĩa)": {
     "ward": "Phường Chương Mỹ",
     "province": "Thành phố Hà Nội"
   },
@@ -48609,10 +47197,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phú Xuyên",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Quang Hà (phần còn lại sau khi sáp nhập vào xã Chương Dương)": {
-    "ward": "Xã Phú Xuyên",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Quang Hán (Cao Bằng)": {
     "ward": "Xã Quang Hán",
     "province": "Cao Bằng"
@@ -48869,10 +47453,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Sóc Sơn",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Quang Tiến (phần còn lại sau khi sáp nhập vào xã Sóc Sơn)": {
-    "ward": "Xã Nội Bài",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Quang Trung (Bắc Ninh)": {
     "ward": "Xã Quang Trung",
     "province": "Bắc Ninh"
@@ -48952,10 +47532,6 @@ export const WARD_MERGER_MAP = {
   "Xã Quang Trung (huyện Tứ Kỳ)": {
     "ward": "Xã Lạc Phượng",
     "province": "Thành phố Hải Phòng"
-  },
-  "Xã Quang Trung (phần còn lại sau khi sáp nhập vào xã Tây Phương)": {
-    "ward": "Xã Kiều Phú",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Quang Trung (thành phố Thủy Nguyên)": {
     "ward": "Phường Lưu Kiếm",
@@ -49242,10 +47818,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Thái Nguyên"
   },
   "Xã Quảng Bị (Thành phố Hà Nội)": {
-    "ward": "Xã Quảng Bị",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Quảng Bị (phần còn lại sau khi sáp nhập vào xã Bình Minh)": {
     "ward": "Xã Quảng Bị",
     "province": "Thành phố Hà Nội"
   },
@@ -50101,10 +48673,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Nhơn Hội",
     "province": "Tỉnh An Giang"
   },
-  "Xã Quốc Thái (phần còn lại sau khi sáp nhập vào xã An Phú)": {
-    "ward": "Xã Nhơn Hội",
-    "province": "An Giang"
-  },
   "Xã Quốc Toản (Cao Bằng)": {
     "ward": "Xã Trà Lĩnh",
     "province": "Cao Bằng"
@@ -50741,14 +49309,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Sơn Đồng",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Song Phương (phần còn lại sau khi sáp nhập vào phường Xuân Phương)": {
-    "ward": "Xã Sơn Đồng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Song Phương (phần còn lại sau khi sáp nhập vào xã Sơn Đồng)": {
-    "ward": "Xã An Khánh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Song Phượng (Thành phố Hà Nội)": {
     "ward": "Xã Đan Phượng",
     "province": "Thành phố Hà Nội"
@@ -50969,10 +49529,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Quốc Oai",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Sài Sơn (phần còn lại sau khi sáp nhập vào xã Tây Phương)": {
-    "ward": "Xã Quốc Oai",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Sàn Viên (Lạng Sơn)": {
     "ward": "Xã Lợi Bác",
     "province": "Lạng Sơn"
@@ -51092,10 +49648,6 @@ export const WARD_MERGER_MAP = {
   "Xã Sông Hinh (Tỉnh Đắk Lắk)": {
     "ward": "Xã Sông Hinh",
     "province": "Tỉnh Đắk Lắk"
-  },
-  "Xã Sông Hinh (phần còn lại sau khi sáp nhập vào xã Đức Bình)": {
-    "ward": "Xã Sông Hinh",
-    "province": "Đắk Lắk"
   },
   "Xã Sông Khoai (Quảng Ninh)": {
     "ward": "Phường Hiệp Hòa",
@@ -51961,10 +50513,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đoài Phương",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Sơn Đồng (phần còn lại sau khi sáp nhập vào phường Xuân Phương)": {
-    "ward": "Xã Sơn Đồng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Sảng Mộc (Tỉnh Thái Nguyên)": {
     "ward": "Xã Sảng Mộc",
     "province": "Tỉnh Thái Nguyên"
@@ -52203,10 +50751,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Tam Hiệp (huyện Thanh Trì)": {
     "ward": "Phường Hoàng Liệt",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Tam Hiệp (huyện Thanh Trì) (phần còn lại sau khi sáp nhập vào phường Hoàng Liệt)": {
-    "ward": "Xã Đại Thanh",
     "province": "Thành phố Hà Nội"
   },
   "Xã Tam Hiệp (Đồng Tháp)": {
@@ -52509,10 +51053,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Tiến Thắng",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Tam Đồng (phần còn lại sau khi sáp nhập vào xã Yên Lãng)": {
-    "ward": "Xã Tiến Thắng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tham Đôn (Thành phố Cần Thơ)": {
     "ward": "Xã Ngọc Tố",
     "province": "Thành phố Cần Thơ"
@@ -52636,10 +51176,6 @@ export const WARD_MERGER_MAP = {
   "Xã Thanh Cao (Tỉnh Phú Thọ)": {
     "ward": "Xã Cao Dương",
     "province": "Tỉnh Phú Thọ"
-  },
-  "Xã Thanh Cao (phần còn lại sau khi sáp nhập vào phường Phú Lương)": {
-    "ward": "Xã Bình Minh",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Thanh Chăn (Tỉnh Điện Biên)": {
     "ward": "Xã Thanh Nưa",
@@ -52801,10 +51337,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Hoàng Liệt",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Thanh Liệt (phần còn lại sau khi sáp nhập vào phường Định Công (Thành phố Hà Nội)": {
-    "ward": "Phường Thanh Liệt",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Thanh Long (Hưng Yên)": {
     "ward": "Xã Việt Yên",
     "province": "Hưng Yên"
@@ -52880,14 +51412,6 @@ export const WARD_MERGER_MAP = {
   "Xã Thanh Lâm (Tỉnh Thanh Hóa)": {
     "ward": "Xã Thanh Phong",
     "province": "Tỉnh Thanh Hóa"
-  },
-  "Xã Thanh Lâm (phần còn lại sau khi sáp nhập vào xã Tiến Thắng)": {
-    "ward": "Xã Quang Minh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Thanh Lâm (phần còn lại sau khi sáp nhập vào xã Yên Lãng)": {
-    "ward": "Xã Tiến Thắng",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Thanh Lân (Quảng Ninh)": {
     "ward": "Xã Cô Tô",
@@ -52980,10 +51504,6 @@ export const WARD_MERGER_MAP = {
   "Xã Thanh Mỹ (huyện Châu Thành)": {
     "ward": "Xã Châu Thành",
     "province": "Vĩnh Long"
-  },
-  "Xã Thanh Mỹ (phần còn lại sau khi sáp nhập vào phường Sơn Tây)": {
-    "ward": "Phường Tùng Thiện",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Thanh Mỹ (Đồng Tháp)": {
     "ward": "Xã Thanh Mỹ",
@@ -53530,10 +52050,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Thanh Hóa"
   },
   "Xã Thiên Đức (Thành phố Hà Nội)": {
-    "ward": "Xã Phù Đổng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Thiên Đức (phần còn lại sau khi sáp nhập vào xã Thuận An)": {
     "ward": "Xã Phù Đổng",
     "province": "Thành phố Hà Nội"
   },
@@ -54160,10 +52676,6 @@ export const WARD_MERGER_MAP = {
   "Xã Thuận Đức (Tỉnh Quảng Trị)": {
     "ward": "Phường Đồng Sơn",
     "province": "Tỉnh Quảng Trị"
-  },
-  "Xã Thuỵ Hương (phần còn lại sau khi sáp nhập vào phường Yên Nghĩa)": {
-    "ward": "Phường Chương Mỹ",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Thuỵ Lâm (Thành phố Hà Nội)": {
     "ward": "Xã Thư Lâm",
@@ -55309,10 +53821,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Hòa Lạc",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Thạch Hòa (phần còn lại sau khi sáp nhập vào xã Yên Bài (Thành phố Hà Nội)": {
-    "ward": "Xã Yên Xuân",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Thạch Hóa (Tỉnh Quảng Trị)": {
     "ward": "Xã Tuyên Phú",
     "province": "Tỉnh Quảng Trị"
@@ -55497,10 +54005,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Quốc Oai",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Thạch Thán (phần còn lại sau khi sáp nhập vào xã Tây Phương)": {
-    "ward": "Xã Quốc Oai",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Thạch Thắng (Hà Tĩnh)": {
     "ward": "Xã Thạch Lạc",
     "province": "Hà Tĩnh"
@@ -55559,14 +54063,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Thạch Đà (Thành phố Hà Nội)": {
     "ward": "Xã Yên Lãng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Thạch Đà (phần còn lại sau khi sáp nhập vào xã Liên Minh)": {
-    "ward": "Xã Yên Lãng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Thạch Đà (phần còn lại sau khi sáp nhập vào xã Yên Lãng)": {
-    "ward": "Xã Tiến Thắng",
     "province": "Thành phố Hà Nội"
   },
   "Xã Thạch Đài (Hà Tĩnh)": {
@@ -56221,10 +54717,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Liên Minh",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Thọ An (phần còn lại sau khi sáp nhập vào xã Liên Minh)": {
-    "ward": "Xã Yên Lãng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Thọ Bình (Thanh Hóa)": {
     "ward": "Xã Thọ Bình",
     "province": "Thanh Hóa"
@@ -56395,10 +54887,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Thọ Xuân (Thành phố Hà Nội)": {
     "ward": "Xã Liên Minh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Thọ Xuân (phần còn lại sau khi sáp nhập vào xã Liên Minh)": {
-    "ward": "Xã Yên Lãng",
     "province": "Thành phố Hà Nội"
   },
   "Xã Thọ Xương (Thanh Hóa)": {
@@ -56611,14 +55099,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Thụy An (Thành phố Hà Nội)": {
     "ward": "Xã Quảng Oai",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Thụy An (phần còn lại sau khi sáp nhập vào xã Minh Châu)": {
-    "ward": "Xã Quảng Oai",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Thụy An (phần còn lại sau khi sáp nhập vào xã Quảng Oai)": {
-    "ward": "Xã Suối Hai",
     "province": "Thành phố Hà Nội"
   },
   "Xã Thụy Bình (Hưng Yên)": {
@@ -56905,14 +55385,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đông Anh",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Tiên Dương (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Đông Anh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Tiên Dương (phần còn lại sau khi sáp nhập vào xã Đông Anh)": {
-    "ward": "Xã Phúc Thịnh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tiên Dược (Thành phố Hà Nội)": {
     "ward": "Xã Sóc Sơn",
     "province": "Thành phố Hà Nội"
@@ -57069,10 +55541,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Tiên Phước",
     "province": "Thành phố Đà Nẵng"
   },
-  "Xã Tiên Phong (phần còn lại sau khi sáp nhập vào xã Minh Châu)": {
-    "ward": "Xã Quảng Oai",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tiên Phú (Phú Thọ)": {
     "ward": "Xã Trạm Thản",
     "province": "Phú Thọ"
@@ -57082,10 +55550,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Phú Thọ"
   },
   "Xã Tiên Phương (Thành phố Hà Nội)": {
-    "ward": "Phường Chương Mỹ",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Tiên Phương (phần còn lại sau khi sáp nhập vào phường Yên Nghĩa)": {
     "ward": "Phường Chương Mỹ",
     "province": "Thành phố Hà Nội"
   },
@@ -57273,24 +55737,12 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Nam Lý",
     "province": "Ninh Bình"
   },
-  "Xã Tiến Thắng (phần còn lại sau khi sáp nhập vào xã Yên Lãng)": {
-    "ward": "Xã Tiến Thắng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tiến Thịnh (Thành phố Hà Nội)": {
     "ward": "Xã Liên Minh",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Tiến Thịnh (phần còn lại sau khi sáp nhập vào xã Liên Minh)": {
-    "ward": "Xã Yên Lãng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tiến Xuân (Thành phố Hà Nội)": {
     "ward": "Xã Hòa Lạc",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Tiến Xuân (phần còn lại sau khi sáp nhập vào xã Hòa Lạc)": {
-    "ward": "Xã Yên Xuân",
     "province": "Thành phố Hà Nội"
   },
   "Xã Tiến Đức (Tỉnh Hưng Yên)": {
@@ -57349,10 +55801,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Thiên Lộc",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Tiền Phong (huyện Mê Linh) (phần còn lại sau khi sáp nhập vào xã Thiên Lộc (Thành phố Hà Nội)": {
-    "ward": "Xã Quang Minh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tiền Phong (huyện Thường Tín)": {
     "ward": "Xã Thường Tín",
     "province": "Thành phố Hà Nội"
@@ -57362,10 +55810,6 @@ export const WARD_MERGER_MAP = {
     "province": "Thành phố Hải Phòng"
   },
   "Xã Tiền Yên (Thành phố Hà Nội)": {
-    "ward": "Xã Sơn Đồng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Tiền Yên (phần còn lại sau khi sáp nhập vào phường Xuân Phương)": {
     "ward": "Xã Sơn Đồng",
     "province": "Thành phố Hà Nội"
   },
@@ -57687,10 +56131,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Trung Châu (Thành phố Hà Nội)": {
     "ward": "Xã Liên Minh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Trung Châu (phần còn lại sau khi sáp nhập vào xã Liên Minh)": {
-    "ward": "Xã Yên Lãng",
     "province": "Thành phố Hà Nội"
   },
   "Xã Trung Chính (Bắc Ninh)": {
@@ -58949,10 +57389,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đá Bạc",
     "province": "Cà Mau"
   },
-  "Xã Trần Hợi (phần còn lại sau khi sáp nhập vào xã Đá Bạc)": {
-    "ward": "Xã Trần Văn Thời",
-    "province": "Cà Mau"
-  },
   "Xã Trần Phán (Cà Mau)": {
     "ward": "Xã Trần Phán",
     "province": "Cà Mau"
@@ -58984,10 +57420,6 @@ export const WARD_MERGER_MAP = {
   "Xã Trần Thới (Tỉnh Cà Mau)": {
     "ward": "Xã Cái Nước",
     "province": "Tỉnh Cà Mau"
-  },
-  "Xã Trần Thới (phần còn lại)": {
-    "ward": "Xã Cái Nước",
-    "province": "Cà Mau"
   },
   "Xã Trị An (Tỉnh Đồng Nai)": {
     "ward": "Xã Trị An",
@@ -59417,14 +57849,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đông Anh",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Tàm Xá (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Đông Anh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Tàm Xá (phần còn lại sau khi sáp nhập vào xã Đông Anh)": {
-    "ward": "Xã Vĩnh Thanh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tào Sơn (Nghệ An)": {
     "ward": "Xã Anh Sơn Đông",
     "province": "Nghệ An"
@@ -59777,10 +58201,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đầm Dơi",
     "province": "Tỉnh Cà Mau"
   },
-  "Xã Tân Duyệt (phần còn lại sau khi sáp nhập vào xã Tạ An Khương mới)": {
-    "ward": "Xã Đầm Dơi",
-    "province": "Cà Mau"
-  },
   "Xã Tân Dân (Hà Tĩnh)": {
     "ward": "Xã Đức Thọ",
     "province": "Hà Tĩnh"
@@ -59824,10 +58244,6 @@ export const WARD_MERGER_MAP = {
   "Xã Tân Dân (huyện Sóc Sơn)": {
     "ward": "Xã Kim Anh",
     "province": "Thành phố Hà Nội"
-  },
-  "Xã Tân Dân (phần còn lại sau khi sáp nhập vào xã Tạ An Khương mới)": {
-    "ward": "Xã Đầm Dơi",
-    "province": "Cà Mau"
   },
   "Xã Tân Dĩnh (Bắc Ninh)": {
     "ward": "Xã Tân Dĩnh",
@@ -60224,10 +58640,6 @@ export const WARD_MERGER_MAP = {
   "Xã Tân Hưng Đông (Tỉnh Cà Mau)": {
     "ward": "Xã Cái Nước",
     "province": "Tỉnh Cà Mau"
-  },
-  "Xã Tân Hưng Đông (phần còn lại)": {
-    "ward": "Xã Cái Nước",
-    "province": "Cà Mau"
   },
   "Xã Tân Hương (Hà Tĩnh)": {
     "ward": "Xã Đức Đồng",
@@ -60800,14 +59212,6 @@ export const WARD_MERGER_MAP = {
   "Xã Tân Lập (huyện Đồng Phú)": {
     "ward": "Xã Đồng Phú",
     "province": "Đồng Nai"
-  },
-  "Xã Tân Lập (phần còn lại sau khi sáp nhập vào phường Tây Tựu)": {
-    "ward": "Xã Hoài Đức",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Tân Lập (phần còn lại sau khi sáp nhập vào xã Hoài Đức)": {
-    "ward": "Xã Ô Diên",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Tân Lập (Đắk Lắk)": {
     "ward": "Xã Pơng Drang",
@@ -61861,10 +60265,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Thanh Bình",
     "province": "Đồng Tháp"
   },
-  "Xã Tân Thạnh (huyện Thanh Bình) (phần còn lại sau khi sáp nhập vào xã Thanh Bình)": {
-    "ward": "Xã Tân Thạnh",
-    "province": "Đồng Tháp"
-  },
   "Xã Tân Thạnh (huyện Tân Phú Đông)": {
     "ward": "Xã Tân Thới",
     "province": "Đồng Tháp"
@@ -62049,10 +60449,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đồng Phú",
     "province": "Đồng Nai"
   },
-  "Xã Tân Tiến (phần còn lại sau khi sáp nhập vào xã Xuân Mai)": {
-    "ward": "Xã Trần Phú",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tân Tiến (Đắk Lắk)": {
     "ward": "Xã Tân Tiến",
     "province": "Đắk Lắk"
@@ -62067,14 +60463,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Tân Triều (Thành phố Hà Nội)": {
     "ward": "Phường Định Công",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Tân Triều (phần còn lại sau khi sáp nhập vào phường Thanh Xuân)": {
-    "ward": "Phường Khương Đình",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Tân Triều (phần còn lại sau khi sáp nhập vào phường Định Công (Thành phố Hà Nội)": {
-    "ward": "Phường Thanh Liệt",
     "province": "Thành phố Hà Nội"
   },
   "Xã Tân Trung (Bắc Ninh)": {
@@ -62305,10 +60693,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Hạ Bằng",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Tân Xã (phần còn lại sau khi sáp nhập vào xã Hạ Bằng)": {
-    "ward": "Xã Hòa Lạc",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tân Yên (Lạng Sơn)": {
     "ward": "Xã Tân Tiến",
     "province": "Lạng Sơn"
@@ -62336,10 +60720,6 @@ export const WARD_MERGER_MAP = {
   "Xã Tân Ân (Tỉnh Tây Ninh)": {
     "ward": "Xã Cần Đước",
     "province": "Tỉnh Tây Ninh"
-  },
-  "Xã Tân Ân (phần còn lại sau khi sáp nhập vào xã Phan Ngọc Hiển)": {
-    "ward": "Xã Đất Mũi",
-    "province": "Cà Mau"
   },
   "Xã Tân Ân Tây (Cà Mau)": {
     "ward": "Xã Tân Ân",
@@ -62681,10 +61061,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Chương Dương",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Tô Hiệu (phần còn lại sau khi sáp nhập vào xã Chương Dương)": {
-    "ward": "Xã Phú Xuyên",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tô Múa (Sơn La)": {
     "ward": "Xã Tô Múa",
     "province": "Sơn La"
@@ -63021,10 +61397,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đầm Dơi",
     "province": "Tỉnh Cà Mau"
   },
-  "Xã Tạ An Khương (phần còn lại sau khi sáp nhập vào xã Tạ An Khương mới)": {
-    "ward": "Xã Đầm Dơi",
-    "province": "Cà Mau"
-  },
   "Xã Tạ An Khương Nam (Cà Mau)": {
     "ward": "Xã Tạ An Khương",
     "province": "Cà Mau"
@@ -63169,10 +61541,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Thanh Liệt",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Tả Thanh Oai (phần còn lại sau khi sáp nhập vào phường Thanh Liệt)": {
-    "ward": "Xã Đại Thanh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tả Thàng (Lào Cai)": {
     "ward": "Xã Cao Sơn",
     "province": "Lào Cai"
@@ -63248,10 +61616,6 @@ export const WARD_MERGER_MAP = {
   "Xã Tắc Vân (Tỉnh Cà Mau)": {
     "ward": "Phường Tân Thành",
     "province": "Tỉnh Cà Mau"
-  },
-  "Xã Tắc Vân (phần còn lại sau khi sáp nhập vào phường Tân Thành)": {
-    "ward": "Phường Hoà Thành",
-    "province": "Cà Mau"
   },
   "Xã Tắc Vân (thành phố Cà Mau)": {
     "ward": "Phường Hòa Thành",
@@ -63485,10 +61849,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Quảng Bị",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Tốt Động (phần còn lại sau khi sáp nhập vào xã Bình Minh)": {
-    "ward": "Xã Quảng Bị",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tổng Cọt (Cao Bằng)": {
     "ward": "Xã Tổng Cọt",
     "province": "Cao Bằng"
@@ -63544,10 +61904,6 @@ export const WARD_MERGER_MAP = {
   "Xã Tứ Hiệp (Tỉnh Phú Thọ)": {
     "ward": "Xã Đan Thượng",
     "province": "Tỉnh Phú Thọ"
-  },
-  "Xã Tứ Hiệp (phần còn lại sau khi sáp nhập vào phường Yên Sở)": {
-    "ward": "Xã Thanh Trì",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Tứ Quận (Tuyên Quang)": {
     "ward": "Xã Yên Sơn",
@@ -63621,10 +61977,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Tiến Thắng",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Tự Lập (phần còn lại sau khi sáp nhập vào xã Yên Lãng)": {
-    "ward": "Xã Tiến Thắng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Tự Nhiên (Thành phố Hà Nội)": {
     "ward": "Xã Chương Dương",
     "province": "Thành phố Hà Nội"
@@ -63651,10 +62003,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Uy Nỗ (huyện Đông Anh)": {
     "ward": "Xã Thư Lâm",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Uy Nỗ (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Đông Anh",
     "province": "Thành phố Hà Nội"
   },
   "Xã Vang Quới Tây (Tỉnh Vĩnh Long)": {
@@ -63760,14 +62108,6 @@ export const WARD_MERGER_MAP = {
   "Xã Viên An (Tỉnh Cà Mau)": {
     "ward": "Xã Đất Mới",
     "province": "Tỉnh Cà Mau"
-  },
-  "Xã Viên An (phần còn lại sau khi sáp nhập vào xã Phan Ngọc Hiển)": {
-    "ward": "Xã Đất Mũi",
-    "province": "Cà Mau"
-  },
-  "Xã Viên An (phần còn lại sau khi sáp nhập vào xã Đất Mũi)": {
-    "ward": "Xã Đất Mới",
-    "province": "Cà Mau"
   },
   "Xã Viên An Đông (Cà Mau)": {
     "ward": "Xã Phan Ngọc Hiển",
@@ -63875,10 +62215,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Việt Hùng (huyện Đông Anh)": {
     "ward": "Xã Thư Lâm",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Việt Hùng (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Đông Anh",
     "province": "Thành phố Hà Nội"
   },
   "Xã Việt Hưng (Hưng Yên)": {
@@ -64053,24 +62389,8 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Xuân Phương",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Vân Canh (phần còn lại sau khi sáp nhập vào phường Phú Diễn)": {
-    "ward": "Phường Xuân Phương",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Vân Canh (phần còn lại sau khi sáp nhập vào phường Xuân Phương)": {
-    "ward": "Xã Sơn Đồng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Vân Côn (Thành phố Hà Nội)": {
     "ward": "Xã Sơn Đồng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Vân Côn (phần còn lại sau khi sáp nhập vào phường Xuân Phương)": {
-    "ward": "Xã Sơn Đồng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Vân Côn (phần còn lại sau khi sáp nhập vào xã Sơn Đồng)": {
-    "ward": "Xã An Khánh",
     "province": "Thành phố Hà Nội"
   },
   "Xã Vân Du (Hưng Yên)": {
@@ -64218,10 +62538,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Phú Thọ"
   },
   "Xã Vân Tảo (Thành phố Hà Nội)": {
-    "ward": "Xã Hồng Vân",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Vân Tảo (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
     "ward": "Xã Hồng Vân",
     "province": "Thành phố Hà Nội"
   },
@@ -64395,14 +62711,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Văn Khê (Thành phố Hà Nội)": {
     "ward": "Xã Mê Linh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Văn Khê (phần còn lại sau khi sáp nhập vào xã Liên Minh)": {
-    "ward": "Xã Yên Lãng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Văn Khê (phần còn lại sau khi sáp nhập vào xã Ô Diên (phần còn lại sau khi sáp nhập vào xã Yên Lãng)": {
-    "ward": "Xã Tiến Thắng",
     "province": "Thành phố Hà Nội"
   },
   "Xã Văn Lang (Phú Thọ)": {
@@ -64609,10 +62917,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phú Xuyên",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Văn Tự (phần còn lại sau khi sáp nhập vào xã Chương Dương)": {
-    "ward": "Xã Phú Xuyên",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Văn Võ (Thành phố Hà Nội)": {
     "ward": "Xã Hòa Phú",
     "province": "Thành phố Hà Nội"
@@ -64776,10 +63080,6 @@ export const WARD_MERGER_MAP = {
   "Xã Vĩnh Châu (Tỉnh An Giang)": {
     "ward": "Phường Châu Đốc",
     "province": "Tỉnh An Giang"
-  },
-  "Xã Vĩnh Châu (phần còn lại sau khi sáp nhập vào phường Châu Đốc)": {
-    "ward": "Phường Vĩnh Tế",
-    "province": "An Giang"
   },
   "Xã Vĩnh Châu A (Tây Ninh)": {
     "ward": "Xã Vĩnh Châu",
@@ -65217,10 +63517,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Vĩnh Lộc",
     "province": "Tỉnh Cà Mau"
   },
-  "Xã Vĩnh Lộc (phần còn lại sau khi sáp nhập vào xã An Phú và Nhơn Hội)": {
-    "ward": "Xã Phú Hữu",
-    "province": "An Giang"
-  },
   "Xã Vĩnh Lộc A (Cà Mau)": {
     "ward": "Xã Vĩnh Lộc",
     "province": "Cà Mau"
@@ -65288,14 +63584,6 @@ export const WARD_MERGER_MAP = {
   "Xã Vĩnh Ngọc (Tỉnh Khánh Hòa)": {
     "ward": "Phường Tây Nha Trang",
     "province": "Tỉnh Khánh Hòa"
-  },
-  "Xã Vĩnh Ngọc (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Đông Anh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Vĩnh Ngọc (phần còn lại sau khi sáp nhập vào xã Đông Anh (Thành phố Hà Nội)": {
-    "ward": "Xã Vĩnh Thanh",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Vĩnh Nhuận (An Giang)": {
     "ward": "Xã Vĩnh Hanh",
@@ -65451,14 +63739,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Vĩnh Quỳnh (Thành phố Hà Nội)": {
     "ward": "Xã Thanh Trì",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Vĩnh Quỳnh (phần còn lại sau khi sáp nhập vào phường Yên Sở)": {
-    "ward": "Xã Thanh Trì",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Vĩnh Quỳnh (phần còn lại sau khi sáp nhập vào xã Thanh Trì)": {
-    "ward": "Xã Đại Thanh",
     "province": "Thành phố Hà Nội"
   },
   "Xã Vĩnh Sơn (Gia Lai)": {
@@ -65792,10 +64072,6 @@ export const WARD_MERGER_MAP = {
   "Xã Vĩnh Tế (Tỉnh An Giang)": {
     "ward": "Phường Vĩnh Tế",
     "province": "Tỉnh An Giang"
-  },
-  "Xã Vĩnh Tế (phần còn lại sau khi sáp nhập vào phường Châu Đốc)": {
-    "ward": "Phường Vĩnh Tế",
-    "province": "An Giang"
   },
   "Xã Vĩnh Viễn A (Thành phố Cần Thơ)": {
     "ward": "Xã Vĩnh Viễn",
@@ -66197,10 +64473,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Chương Dương",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Vạn Nhất (phần còn lại sau khi sáp nhập vào xã Chương Dương)": {
-    "ward": "Xã Phú Xuyên",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Vạn Ninh (Bắc Ninh)": {
     "ward": "Xã Cao Đức",
     "province": "Bắc Ninh"
@@ -66250,10 +64522,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Thái Nguyên"
   },
   "Xã Vạn Phúc (Thành phố Hà Nội)": {
-    "ward": "Xã Nam Phù",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Vạn Phúc (phần còn lại sau khi sáp nhập vào xã Thanh Trì)": {
     "ward": "Xã Nam Phù",
     "province": "Thành phố Hà Nội"
   },
@@ -66529,14 +64797,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đông Anh",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Xuân Canh (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Đông Anh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Xuân Canh (phần còn lại sau khi sáp nhập vào xã Đông Anh)": {
-    "ward": "Xã Vĩnh Thanh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Xuân Cao (Thanh Hóa)": {
     "ward": "Xã Luận Thành",
     "province": "Thanh Hóa"
@@ -66757,10 +65017,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Xuân Hòa",
     "province": "Thanh Hóa"
   },
-  "Xã Xuân Hòa (phần còn lại sau khi sáp nhập vào xã Xuân Đông)": {
-    "ward": "Xã Xuân Hòa",
-    "province": "Đồng Nai"
-  },
   "Xã Xuân Hòa (Đồng Nai)": {
     "ward": "Phường Long Khánh",
     "province": "Đồng Nai"
@@ -66780,10 +65036,6 @@ export const WARD_MERGER_MAP = {
   "Xã Xuân Hưng (huyện Thọ Xuân)": {
     "ward": "Xã Xuân Hòa",
     "province": "Thanh Hóa"
-  },
-  "Xã Xuân Hưng (phần còn lại sau khi sáp nhập vào xã Xuân Đông)": {
-    "ward": "Xã Xuân Hòa",
-    "province": "Đồng Nai"
   },
   "Xã Xuân Hương (Bắc Ninh)": {
     "ward": "Xã Mỹ Thái",
@@ -67165,10 +65417,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Thư Lâm",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Xuân Nộn (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
-    "ward": "Xã Phúc Thịnh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Xuân Phong (Thanh Hóa)": {
     "ward": "Xã Thọ Long",
     "province": "Thanh Hóa"
@@ -67368,10 +65616,6 @@ export const WARD_MERGER_MAP = {
   "Xã Xuân Sơn (huyện Đô Lương)": {
     "ward": "Xã Thuần Trung",
     "province": "Nghệ An"
-  },
-  "Xã Xuân Sơn (phần còn lại sau khi sáp nhập vào phường Sơn Tây)": {
-    "ward": "Phường Tùng Thiện",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Xuân Sơn Bắc (Tỉnh Đắk Lắk)": {
     "ward": "Xã Đồng Xuân",
@@ -67612,10 +65856,6 @@ export const WARD_MERGER_MAP = {
   "Xã Xuân Tâm (Tỉnh Đồng Nai)": {
     "ward": "Xã Xuân Đông",
     "province": "Tỉnh Đồng Nai"
-  },
-  "Xã Xuân Tâm (phần còn lại sau khi sáp nhập vào xã Xuân Đông)": {
-    "ward": "Xã Xuân Hòa",
-    "province": "Đồng Nai"
   },
   "Xã Xuân Tâm (Đồng Nai)": {
     "ward": "Xã Xuân Đông",
@@ -68461,14 +66701,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Vũ Dương",
     "province": "Ninh Bình"
   },
-  "Xã Yên Mỹ (phần còn lại sau khi sáp nhập vào phường Yên Sở)": {
-    "ward": "Xã Thanh Trì",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Yên Mỹ (phần còn lại sau khi sáp nhập vào xã Thanh Trì)": {
-    "ward": "Xã Nam Phù",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Yên Na (Nghệ An)": {
     "ward": "Xã Yên Na",
     "province": "Nghệ An"
@@ -68793,10 +67025,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phù Đổng",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Yên Thường (phần còn lại sau khi sáp nhập vào xã Thuận An)": {
-    "ward": "Xã Phù Đổng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Yên Thượng (Thái Nguyên)": {
     "ward": "Xã Yên Thịnh",
     "province": "Thái Nguyên"
@@ -68990,10 +67218,6 @@ export const WARD_MERGER_MAP = {
     "province": "Ninh Bình"
   },
   "Xã Yên Viên (Thành phố Hà Nội)": {
-    "ward": "Xã Phù Đổng",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Yên Viên (phần còn lại sau khi sáp nhập vào xã Thuận An)": {
     "ward": "Xã Phù Đổng",
     "province": "Thành phố Hà Nội"
   },
@@ -69403,10 +67627,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Đa Tốn (huyện Gia Lâm)": {
     "ward": "Xã Gia Lâm",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Đa Tốn (phần còn lại sau khi sáp nhập vào xã Gia Lâm)": {
-    "ward": "Xã Bát Tràng",
     "province": "Thành phố Hà Nội"
   },
   "Xã Đak Djrăng (Gia Lai)": {
@@ -70281,10 +68501,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Chấn Hưng",
     "province": "Thành phố Hải Phòng"
   },
-  "Xã Đông Hưng (phần còn lại)": {
-    "ward": "Xã Cái Nước",
-    "province": "Cà Mau"
-  },
   "Xã Đông Hưng A (An Giang)": {
     "ward": "Xã Đông Hưng",
     "province": "An Giang"
@@ -70322,10 +68538,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Vĩnh Long"
   },
   "Xã Đông Hội (Thành phố Hà Nội)": {
-    "ward": "Xã Đông Anh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Đông Hội (phần còn lại sau khi sáp nhập vào xã Thư Lâm)": {
     "ward": "Xã Đông Anh",
     "province": "Thành phố Hà Nội"
   },
@@ -70461,14 +68673,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Trà Lý",
     "province": "Tỉnh Hưng Yên"
   },
-  "Xã Đông Mỹ (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
-    "ward": "Xã Hồng Vân",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Đông Mỹ (phần còn lại sau khi sáp nhập vào xã Thanh Trì)": {
-    "ward": "Xã Nam Phù",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Đông Nam (Thanh Hóa)": {
     "ward": "Phường Đông Quang",
     "province": "Thanh Hóa"
@@ -70592,10 +68796,6 @@ export const WARD_MERGER_MAP = {
   "Xã Đông Quang (Tỉnh Thanh Hóa)": {
     "ward": "Phường Đông Quang",
     "province": "Tỉnh Thanh Hóa"
-  },
-  "Xã Đông Quang (phần còn lại sau khi sáp nhập vào xã Minh Châu)": {
-    "ward": "Xã Quảng Oai",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Đông Sơn (Bắc Ninh)": {
     "ward": "Xã Bố Hạ",
@@ -70765,10 +68965,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Cái Nước",
     "province": "Tỉnh Cà Mau"
   },
-  "Xã Đông Thới (phần còn lại)": {
-    "ward": "Xã Cái Nước",
-    "province": "Cà Mau"
-  },
   "Xã Đông Tiến (Bắc Ninh)": {
     "ward": "Xã Yên Phong",
     "province": "Bắc Ninh"
@@ -70900,10 +69096,6 @@ export const WARD_MERGER_MAP = {
   "Xã Đông Yên (Tỉnh Thanh Hóa)": {
     "ward": "Phường Đông Quang",
     "province": "Tỉnh Thanh Hóa"
-  },
-  "Xã Đông Yên (phần còn lại sau khi sáp nhập vào xã Hạ Bằng)": {
-    "ward": "Xã Phú Cát",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Đông Á (Hưng Yên)": {
     "ward": "Xã Đông Quan",
@@ -71557,10 +69749,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Thiên Lộc",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Đại Mạch (phần còn lại sau khi sáp nhập vào xã Thiên Lộc)": {
-    "ward": "Xã Mê Linh",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Đại Nghĩa (Thành phố Đà Nẵng)": {
     "ward": "Xã Đại Lộc",
     "province": "Thành phố Đà Nẵng"
@@ -71697,14 +69885,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Mê Linh",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Đại Thịnh (phần còn lại sau khi sáp nhập vào xã Mê Linh (Thành phố Hà Nội)": {
-    "ward": "Xã Quang Minh",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Đại Thịnh (phần còn lại sau khi sáp nhập vào xã Yên Lãng)": {
-    "ward": "Xã Tiến Thắng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Đại Tiến (Cao Bằng)": {
     "ward": "Xã Hòa An",
     "province": "Cao Bằng"
@@ -71751,18 +69931,6 @@ export const WARD_MERGER_MAP = {
   },
   "Xã Đại Yên (Thành phố Hà Nội)": {
     "ward": "Phường Chương Mỹ",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Đại Yên (phần còn lại sau khi sáp nhập vào phường Yên Nghĩa)": {
-    "ward": "Phường Chương Mỹ",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Đại Áng (phần còn lại sau khi sáp nhập vào xã Nam Phù)": {
-    "ward": "Xã Ngọc Hồi",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Đại Áng (phần còn lại sau khi sáp nhập vào xã Ngọc Hồi)": {
-    "ward": "Xã Thường Tín",
     "province": "Thành phố Hà Nội"
   },
   "Xã Đại Ân  2 (Thành phố Cần Thơ)": {
@@ -71949,17 +70117,9 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đất Mũi",
     "province": "Tỉnh Cà Mau"
   },
-  "Xã Đất Mũi (phần còn lại sau khi sáp nhập vào xã Phan Ngọc Hiển)": {
-    "ward": "Xã Đất Mũi",
-    "province": "Cà Mau"
-  },
   "Xã Đất Mới (Tỉnh Cà Mau)": {
     "ward": "Xã Đất Mới",
     "province": "Tỉnh Cà Mau"
-  },
-  "Xã Đất Mới (phần còn lại sau khi sáp nhập vào xã Đất Mũi)": {
-    "ward": "Xã Đất Mới",
-    "province": "Cà Mau"
   },
   "Xã Đầm Hà (Quảng Ninh)": {
     "ward": "Xã Đầm Hà",
@@ -72373,14 +70533,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Phù Đổng",
     "province": "Thành phố Hà Nội"
   },
-  "Xã Đặng Xá (phần còn lại sau khi sáp nhập vào xã Gia Lâm)": {
-    "ward": "Xã Thuận An",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Đặng Xá (phần còn lại sau khi sáp nhập vào xã Thuận An)": {
-    "ward": "Xã Phù Đổng",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Đề Thám (Lạng Sơn)": {
     "ward": "Xã Tràng Định",
     "province": "Lạng Sơn"
@@ -72460,10 +70612,6 @@ export const WARD_MERGER_MAP = {
   "Xã Định Bình (Tỉnh Thanh Hóa)": {
     "ward": "Xã Định Hòa",
     "province": "Tỉnh Thanh Hóa"
-  },
-  "Xã Định Bình (phần còn lại sau khi sáp nhập vào phường Tân Thành)": {
-    "ward": "Phường Hoà Thành",
-    "province": "Cà Mau"
   },
   "Xã Định Bình (thành phố Cà Mau)": {
     "ward": "Phường Hòa Thành",
@@ -73237,10 +71385,6 @@ export const WARD_MERGER_MAP = {
     "ward": "Xã Đồng Tâm",
     "province": "Tỉnh Đồng Nai"
   },
-  "Xã Đồng Tâm (phần còn lại sau khi sáp nhập vào xã Phúc Sơn)": {
-    "ward": "Xã Trần Phú",
-    "province": "Thành phố Hà Nội"
-  },
   "Xã Đồng Tâm (Đồng Nai)": {
     "ward": "Xã Đồng Tâm",
     "province": "Đồng Nai"
@@ -73516,10 +71660,6 @@ export const WARD_MERGER_MAP = {
   "Xã Đức Giang (Tỉnh Hà Tĩnh)": {
     "ward": "Xã Mai Hoa",
     "province": "Tỉnh Hà Tĩnh"
-  },
-  "Xã Đức Giang (phần còn lại sau khi sáp nhập vào phường Tây Tựu)": {
-    "ward": "Xã Hoài Đức",
-    "province": "Thành phố Hà Nội"
   },
   "Xã Đức Hiệp (Quảng Ngãi)": {
     "ward": "Xã Long Phụng",
@@ -73858,10 +71998,6 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Cao Bằng"
   },
   "Xã Đức Thượng (Thành phố Hà Nội)": {
-    "ward": "Xã Hoài Đức",
-    "province": "Thành phố Hà Nội"
-  },
-  "Xã Đức Thượng (phần còn lại sau khi sáp nhập vào phường Tây Tựu)": {
     "ward": "Xã Hoài Đức",
     "province": "Thành phố Hà Nội"
   },
@@ -75115,14 +73251,6 @@ export const WARD_MERGER_MAP = {
   },
   "phuong binh chieu (ho chi minh)": {
     "ward": "Phường Tam Bình",
-    "province": "Thành phố Hồ Chí Minh"
-  },
-  "phuong binh chuan": {
-    "ward": "Phường Thuận Giao",
-    "province": "Thành phố Hồ Chí Minh"
-  },
-  "phuong binh chuan (ho chi minh)": {
-    "ward": "Phường An Phú",
     "province": "Thành phố Hồ Chí Minh"
   },
   "phuong binh da": {
@@ -80898,7 +79026,7 @@ export const WARD_MERGER_MAP = {
     "province": "Thành phố Hà Nội"
   },
   "phuong tan mai (dong nai)": {
-    "ward": "Phường Tam Hiệp",
+    "ward": "Phường Tân Mai",
     "province": "Tỉnh Đồng Nai"
   },
   "phuong tan mai (ha noi)": {
@@ -83057,24 +81185,12 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Ô Chợ Dừa",
     "province": "Thành phố Hà Nội"
   },
-  "phường Bồ Đề (phần còn lại sau khi sáp nhập vào phường Việt Hưng)": {
-    "ward": "Phường Phúc Lợi",
-    "province": "Thành phố Hà Nội"
-  },
-  "phường Cửa Nam (phần còn lại sau khi sáp nhập vào phường Kim Liên)": {
-    "ward": "Phường Văn Miếu - Quốc Tử Giám",
-    "province": "Thành phố Hà Nội"
-  },
   "phường Hoàng Liệt (Thành phố Hà Nội)": {
     "ward": "Phường Thanh Liệt",
     "province": "Thành phố Hà Nội"
   },
   "phường Hoàng Mai (Thành phố Hà Nội)": {
     "ward": "Phường Tương Mai",
-    "province": "Thành phố Hà Nội"
-  },
-  "phường Hoàng Mai (phần còn lại sau khi sáp nhập vào phường Yên Sở)": {
-    "ward": "Xã Thanh Trì",
     "province": "Thành phố Hà Nội"
   },
   "phường Khương Đình (Thành phố Hà Nội)": {
@@ -83093,24 +81209,12 @@ export const WARD_MERGER_MAP = {
     "ward": "Phường Xuân Đỉnh",
     "province": "Thành phố Hà Nội"
   },
-  "phường Tây Mỗ (phần còn lại sau khi sáp nhập vào phường Hà Đông)": {
-    "ward": "Phường Dương Nội",
-    "province": "Thành phố Hà Nội"
-  },
   "phường Đông Ngạc (Thành phố Hà Nội)": {
     "ward": "Xã Ô Diên",
     "province": "Thành phố Hà Nội"
   },
-  "phường Đông Ngạc (phần còn lại sau khi sáp nhập vào phường Phú Diễn)": {
-    "ward": "Phường Xuân Phương",
-    "province": "Thành phố Hà Nội"
-  },
   "phường Đại Mỗ (Thành phố Hà Nội)": {
     "ward": "Xã An Khánh",
-    "province": "Thành phố Hà Nội"
-  },
-  "phường Đại Mỗ (phần còn lại sau khi sáp nhập vào phường Hà Đông)": {
-    "ward": "Phường Dương Nội",
     "province": "Thành phố Hà Nội"
   },
   "phường Định Công (Thành phố Hà Nội)": {
@@ -124470,6 +122574,8 @@ export const WARD_MERGER_MAP = {
     "province": "Tỉnh Bình Định"
   }
 };
+
+export default WARD_MERGER_MAP;
 
 if (typeof globalThis !== 'undefined') {
   globalThis.WARD_MERGER_MAP = WARD_MERGER_MAP;

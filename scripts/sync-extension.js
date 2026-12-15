@@ -81,8 +81,11 @@ if (fs.existsSync(distBase)) {
   });
 
   const distInterceptor = path.join(distBase, 'interceptor.js');
+  const publicInterceptor = path.resolve(__dirname, '..', 'public', 'interceptor.js');
   if (fs.existsSync(distInterceptor)) {
     copyRecursive(distInterceptor, path.join(targetBase, 'interceptor.js'));
+  } else if (fs.existsSync(publicInterceptor)) {
+    copyRecursive(publicInterceptor, path.join(targetBase, 'interceptor.js'));
   }
 
   ['privacy.html', 'terms.html'].forEach(item => {
@@ -98,6 +101,10 @@ if (fs.existsSync(distBase)) {
     copyRecursive(srcPath, destPath);
   });
 } else {
+  const publicInterceptor = path.resolve(__dirname, '..', 'public', 'interceptor.js');
+  if (fs.existsSync(publicInterceptor)) {
+    copyRecursive(publicInterceptor, path.join(targetBase, 'interceptor.js'));
+  }
   ['admin.html', 'options.html', 'index.html', 'privacy.html', 'terms.html'].forEach(item => {
     const srcPath = path.resolve(__dirname, '..', item);
     const destPath = path.join(targetBase, item);

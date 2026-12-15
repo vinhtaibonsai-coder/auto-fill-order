@@ -164,10 +164,6 @@
 
   async function autoCOD(codValue) {
     try {
-      if (!codValue || Number(codValue) <= 0) return false;
-      const targetStr = String(codValue).replace(/\D/g, '');
-      if (!targetStr) return false;
-
       function findElements() {
         let codRow = null;
         const rows = [...document.querySelectorAll("tr.g-tr, tr, [role='row'], .ant-table-row")];
@@ -205,6 +201,29 @@
         }
         return { codRow, checkbox, input };
       }
+
+      if (!codValue || Number(codValue) <= 0) {
+        // Đơn 0đ / Không thu tiền: Bỏ chọn checkbox COD nếu đang được bật để không bị giữ số tiền đơn cũ
+        const { checkbox, input } = findElements();
+        if (checkbox && checkbox.checked) {
+          const checkTarget = checkbox.closest('.ant-checkbox, label') || checkbox;
+          simulateFullClick(checkTarget);
+          if (checkbox.checked) {
+            checkbox.checked = false;
+            checkbox.dispatchEvent(new Event('input', { bubbles: true }));
+            checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+        if (input) {
+          try {
+            setInputValue(input, '0');
+          } catch (_) {}
+        }
+        return true;
+      }
+
+      const targetStr = String(codValue).replace(/\D/g, '');
+      if (!targetStr) return false;
 
       let { codRow, checkbox, input } = await waitFor(() => {
         const found = findElements();
@@ -381,6 +400,12 @@
     return 'Hàng hóa';
   }
 
+  let _vnpostAutofillTimers = [];
+  function clearVnpostAutofillTimers() {
+    _vnpostAutofillTimers.forEach(t => clearTimeout(t));
+    _vnpostAutofillTimers = [];
+  }
+
   const VNPostAdapter = {
     async prepare() {
       if (!isSampleOrderSelected()) {
@@ -393,6 +418,7 @@
     },
 
     async fill(name, phone, address, orderCode, codAmount, collectFee) {
+      clearVnpostAutofillTimers();
       const store = globalThis.parsedDataStore || {};
       // 1. Chọn chế độ "Địa chỉ mới" và đợi DOM render
       try {
@@ -546,7 +572,10 @@
 
       // Điền mã đơn hàng của shop vào form VNPost (chỉ điền vào trường form đơn hàng, tuyệt đối không nhập vào ô tìm kiếm)
       let orderCodeEl = findVNPostOrderCodeEl();
-      const cleanVNPostCode = formatVNPostOrderCode(orderCode);
+      const rawCode = (orderCode && String(orderCode).trim() && String(orderCode).trim() !== '—' && String(orderCode).trim() !== '-')
+        ? String(orderCode).trim()
+        : 'LuaThuySinh';
+      const cleanVNPostCode = formatVNPostOrderCode(rawCode);
       if (cleanVNPostCode && orderCodeEl) {
         setInputValue(orderCodeEl, cleanVNPostCode);
       }
@@ -694,21 +723,30 @@
         fillVNPostWeight(defaultWeightVnpost);
       }, 2000);
 
+      // Đồng bộ COD:
+      // - Nếu > 0: Bật checkbox và nhập tiền.
+      // - Nếu = 0 và đã xác nhận 0đ (codExplicitZero/codZeroConfirmed/codFound): Bỏ checkbox và xóa số tiền cũ.
+      // - Nếu chưa tìm thấy COD (!codFound): Không tự tiện uncheck/ghi '0'
+      const isExplicitZero = Boolean(store.codExplicitZero === true || store.codZeroConfirmed === true || (store.codFound && Number(codAmount) === 0));
       if (codAmount && Number(codAmount) > 0) {
         await autoCOD(codAmount);
         // Bảo vệ COD chống lại VNPost template / tính cước async ghi đè về 0
-        setTimeout(() => autoCOD(codAmount), 600);
-        setTimeout(() => autoCOD(codAmount), 1400);
-        setTimeout(() => autoCOD(codAmount), 2200);
+        _vnpostAutofillTimers.push(setTimeout(() => autoCOD(codAmount), 600));
+        _vnpostAutofillTimers.push(setTimeout(() => autoCOD(codAmount), 1400));
+        _vnpostAutofillTimers.push(setTimeout(() => autoCOD(codAmount), 2200));
+      } else if (isExplicitZero) {
+        await autoCOD(0);
+        _vnpostAutofillTimers.push(setTimeout(() => autoCOD(0), 600));
+        _vnpostAutofillTimers.push(setTimeout(() => autoCOD(0), 1400));
       }
 
       // Đồng bộ Người trả cước: thực hiện SAU khi form đã load dịch vụ
-      setTimeout(() => {
+      _vnpostAutofillTimers.push(setTimeout(() => {
         const ok = setVNPostShipFee(Boolean(collectFee));
         if (!ok) {
-          setTimeout(() => setVNPostShipFee(Boolean(collectFee)), 1000);
+          _vnpostAutofillTimers.push(setTimeout(() => setVNPostShipFee(Boolean(collectFee)), 1000));
         }
-      }, 500);
+      }, 500));
     },
 
     setShipFee: setVNPostShipFee

@@ -3,153 +3,280 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chính Sách Bảo Mật - Auto Fill Order Extension</title>
+  <title>Chính Sách Bảo Mật & Bảo Vệ Dữ Liệu Cá Nhân - Auto Fill Order</title>
   <style>
     :root {
       --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
       --text: #1e293b;
+      --text-muted: #64748b;
       --bg: #f8fafc;
       --card: #ffffff;
       --border: #e2e8f0;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --success-text: #166534;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --warning-text: #92400e;
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.6;
+      line-height: 1.65;
       color: var(--text);
       background: var(--bg);
       margin: 0;
-      padding: 24px;
+      padding: 24px 16px;
     }
     .container {
-      max-width: 860px;
+      max-width: 880px;
       margin: 0 auto;
       background: var(--card);
-      padding: 36px 48px;
-      border-radius: 12px;
+      padding: 40px 48px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     }
-    h1 { color: #0f172a; border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-top: 0; }
-    h2 { color: #0369a1; margin-top: 28px; }
-    h3 { color: #334155; }
-    p, li { font-size: 15px; }
+    @media (max-width: 640px) {
+      .container { padding: 24px 20px; }
+    }
     .badge {
       display: inline-block;
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 4px 10px;
-      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 4px 12px;
+      border-radius: 20px;
       font-size: 12px;
       font-weight: 700;
       margin-bottom: 16px;
     }
+    h1 {
+      color: #0f172a;
+      font-size: 26px;
+      margin-top: 0;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+    }
+    h2 {
+      color: var(--primary-dark);
+      font-size: 19px;
+      margin-top: 32px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3 {
+      color: #334155;
+      font-size: 16px;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+    p, li {
+      font-size: 14.5px;
+      color: #334155;
+    }
+    ul, ol {
+      padding-left: 22px;
+      margin: 10px 0;
+    }
+    li { margin-bottom: 6px; }
     .highlight-box {
-      background: #f0fdf4;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
       border-left: 4px solid #16a34a;
-      padding: 16px;
-      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
       margin: 20px 0;
+    }
+    .highlight-box ul { margin: 8px 0 0 0; }
+    .warning-box {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      border-left: 4px solid #d97706;
+      padding: 14px 18px;
+      border-radius: 0 10px 10px 0;
+      margin: 18px 0;
+      font-size: 13.5px;
+      color: var(--warning-text);
     }
     table {
       width: 100%;
       border-collapse: collapse;
       margin: 16px 0;
+      font-size: 13.5px;
     }
     th, td {
       border: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 10px 12px;
       text-align: left;
-      font-size: 14px;
     }
     th {
       background: #f1f5f9;
+      color: #0f172a;
       font-weight: 700;
     }
+    tr:nth-child(even) {
+      background: #f8fafc;
+    }
     .footer {
-      margin-top: 36px;
-      padding-top: 16px;
+      margin-top: 40px;
+      padding-top: 20px;
       border-top: 1px solid var(--border);
       font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .legal-cite {
+      font-size: 12.5px;
       color: #64748b;
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <span class="badge">Hiệu lực: 18/09/2026</span>
-    <h1>CHÍNH SÁCH BẢO MẬT (PRIVACY POLICY)</h1>
-    <p>Chào mừng bạn đến với <strong>Auto Fill Order</strong> (tiện ích trình duyệt tự động hóa bóc tách đơn hàng và hỗ trợ điền biểu mẫu giao nhận). Chúng tôi cam kết bảo vệ quyền riêng tư và an toàn dữ liệu của bạn theo quy định tại <strong>Nghị định 13/2023/NĐ-CP</strong> về bảo vệ dữ liệu cá nhân của Việt Nam và <strong>Chính sách dữ liệu người dùng của Chrome Web Store</strong>.</p>
+    <span class="badge">Phiên bản 1.0.4 · Cập nhật ngày: 10/11/2026</span>
+    <h1>CHÍNH SÁCH BẢO VỆ DỮ LIỆU CÁ NHÂN</h1>
+    
+    <p>Chào mừng bạn đến với <strong>Auto Fill Order</strong> (Tiện ích hỗ trợ bóc tách đơn hàng và tự động điền form giao nhận trên các cổng vận chuyển). Chúng tôi cam kết bảo vệ quyền riêng tư và an toàn dữ liệu cá nhân theo quy định của <strong>Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15</strong>, <strong>Nghị định số 356/2025/NĐ-CP</strong> (thay thế Nghị định số 13/2023/NĐ-CP) về bảo vệ dữ liệu cá nhân (Personal Data Protection) và <strong>Chính sách dữ liệu người dùng của Chrome Web Store</strong>.</p>
 
     <div class="highlight-box">
-      <strong>Cam kết cốt lõi:</strong>
+      <strong style="color: var(--success-text);">🛡️ Ba Cam Kết Cốt Lõi Về Quyền Riêng Tư:</strong>
       <ul>
-        <li>Tiện ích ưu tiên xử lý bóc tách thông tin hoàn toàn cục bộ trên máy tính (Local-First Offline Processing).</li>
-        <li>Tuyệt đối <strong>KHÔNG BÁN</strong>, không cho thuê và không chia sẻ dữ liệu cá nhân của khách hàng cho bất kỳ bên quảng cáo nào.</li>
-        <li>Dữ liệu đơn hàng <strong>KHÔNG ĐƯỢC SỬ DỤNG</strong> để huấn luyện các mô hình AI công cộng.</li>
+        <li><strong>Ưu tiên xử lý ngoại tuyến (Local-First):</strong> Thuật toán bóc tách dữ liệu thông thường chạy hoàn toàn trong trình duyệt người dùng, không truyền gửi văn bản ra ngoài.</li>
+        <li><strong>Tuyệt đối KHÔNG BÁN dữ liệu:</strong> Không bán, không cho thuê, không chia sẻ dữ liệu khách hàng cho bất kỳ tổ chức quảng cáo hay bên môi giới thông tin nào.</li>
+        <li><strong>Không sử dụng dữ liệu khách hàng để huấn luyện AI công cộng:</strong> Toàn bộ dữ liệu bóc tách được xử lý biệt lập và bảo mật cao.</li>
       </ul>
     </div>
 
-    <h2>1. Dữ Liệu Chúng Tôi Thu Thập & Xử Lý</h2>
-    <p>Để thực hiện tính năng tự động điền form trên các cổng giao nhận (VNPost, J&T, Viettel Post, GHTK), tiện ích xử lý các trường dữ liệu sau khi người dùng chủ động dán văn bản hoặc tải ảnh:</p>
+    <h2>1. Chúng Tôi Là Ai (Bên Kiểm Soát Dữ Liệu)</h2>
+    <p>Đơn vị phát triển và vận hành tiện ích Auto Fill Order là bên kiểm soát dữ liệu cá nhân đối với các thông tin được xử lý thông qua tiện ích:</p>
     <ul>
-      <li><strong>Họ tên người nhận:</strong> Dùng để điền vào ô Người nhận hàng.</li>
-      <li><strong>Số điện thoại:</strong> Dùng để đối soát và liên hệ giao hàng.</li>
-      <li><strong>Địa chỉ giao hàng:</strong> Phân tích tỉnh/thành, quận/huyện, phường/xã để lựa chọn đúng danh mục hành chính trên website hãng vận chuyển.</li>
-      <li><strong>Số tiền thu hộ (COD) & Mã đơn:</strong> Dùng để điền giá trị tiền thu và ghi chú kiện hàng.</li>
+      <li><strong>Chủ sở hữu / Đơn vị phát triển:</strong> Stomsa Software</li>
+      <li><strong>Hotline kỹ thuật:</strong> 0935 011 695</li>
+      <li><strong>Email tiếp nhận yêu cầu về dữ liệu cá nhân:</strong> support@autofillorder.vn</li>
+      <li><strong>Địa chỉ liên hệ:</strong> Việt Nam (Hỗ trợ trực tuyến & hotline kỹ thuật 24/7)</li>
     </ul>
 
-    <h2>2. Mục Đích & Cơ Chế Xử Lý Dữ Liệu</h2>
+    <h2>2. Dữ Liệu Thu Thập & Mục Đích Xử Lý Thực Tế</h2>
+    <p>Dựa trên mã nguồn và tính năng thực tế của tiện ích, chúng tôi chỉ xử lý các trường dữ liệu cần thiết cho việc tạo vận đơn bưu chính:</p>
     <table>
       <thead>
         <tr>
-          <th>Loại tác vụ</th>
-          <th>Cơ chế xử lý</th>
-          <th>Nơi lưu trữ / Xử lý</th>
+          <th>Loại dữ liệu</th>
+          <th>Cơ chế thu thập</th>
+          <th>Mục đích sử dụng</th>
+          <th>Nơi xử lý / Lưu trữ</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>Bóc tách đơn hàng thông thường</strong></td>
-          <td>Thuật toán RegEx & Bảng tra cứu địa giới hành chính Việt Nam chạy cục bộ.</td>
-          <td>100% trên trình duyệt người dùng (Local Device). Không gửi ra ngoài.</td>
+          <td><strong>Họ tên người nhận</strong></td>
+          <td>Người dùng dán văn bản hoặc ảnh đơn hàng</td>
+          <td>Tự động điền trường Người nhận trên web hãng bưu chính</td>
+          <td>Cục bộ trên máy (`chrome.storage.local`) & Cloud DB của Shop</td>
         </tr>
         <tr>
-          <td><strong>Thẩm định AI & Chuẩn hóa địa chỉ khó</strong></td>
-          <td>Chỉ gửi văn bản khi bóc tách cục bộ không xác định được phường/xã hoặc khi người dùng chủ động nhấn nút "Thẩm định AI".</td>
-          <td>Chuyển tiếp mã hóa qua HTTPS tới AI Gateway của hệ thống.</td>
+          <td><strong>Số điện thoại</strong></td>
+          <td>Bóc tách từ văn bản / ảnh đơn</td>
+          <td>Điền số liên lạc giao hàng; đối soát khách hàng cũ để cảnh báo bom hàng</td>
+          <td>Cục bộ máy người dùng & Cloud DB của Shop</td>
         </tr>
         <tr>
-          <td><strong>Quét hóa đơn bằng hình ảnh (OCR)</strong></td>
-          <td>Chuyển đổi ảnh sang dữ liệu bóc tách văn bản.</td>
-          <td>Chuyển tiếp qua kết nối an toàn có kiểm soát quyền truy cập.</td>
+          <td><strong>Địa chỉ chi tiết (Tỉnh/Huyện/Xã/Số nhà)</strong></td>
+          <td>Văn bản dán hoặc đối chiếu từ điển địa giới 63 tỉnh thành</td>
+          <td>Chuẩn hóa địa chỉ 2 cấp mới (2025) và 3 cấp cũ, tự động chọn dropdown trên website bưu điện</td>
+          <td>Cục bộ trình duyệt (Chỉ gửi AI Gateway khi người dùng bấm Thẩm định AI)</td>
+        </tr>
+        <tr>
+          <td><strong>Tiền thu hộ (COD) & Mã đơn hàng</strong></td>
+          <td>Trích xuất từ nội dung đơn hàng thô</td>
+          <td>Điền số tiền thu hộ, đối soát hạn chế sai lệch tiền thu trước khi phát hành vận đơn</td>
+          <td>Cục bộ & bảng dữ liệu đơn hàng đã tạo</td>
+        </tr>
+        <tr>
+          <td><strong>Hình ảnh đơn hàng</strong></td>
+          <td>Người dùng chủ động tải ảnh hoặc dán từ clipboard</td>
+          <td>Đọc chữ và nhận diện đơn hàng qua Gemini Vision OCR</td>
+          <td>Mã hóa Base64 tạm thời gửi qua HTTPS đến dịch vụ AI</td>
+        </tr>
+        <tr>
+          <td><strong>Thông tin tài khoản & Thiết bị</strong></td>
+          <td>`device_id`, `staff_name`, mã PIN, phiên đăng nhập</td>
+          <td>Xác thực quyền sử dụng, quản lý phân quyền nhân viên theo cửa hàng</td>
+          <td>Cơ sở dữ liệu Supabase Cloud của Shop</td>
         </tr>
       </tbody>
     </table>
 
-    <h2>3. Danh Sách Đơn Vị Xử Lý Phụ (Sub-processors)</h2>
-    <p>Khi sử dụng tính năng mở rộng AI trên máy chủ, chúng tôi chỉ hợp tác với các nhà cung cấp hạ tầng đạt tiêu chuẩn an toàn bảo mật cao:</p>
+    <h2>3. Dữ Liệu Cá Nhân Nhạy Cảm</h2>
+    <p>Theo khoản 1 Điều 4 Nghị định 356/2025/NĐ-CP, tiện ích có xử lý dữ liệu tài chính (số tiền thu hộ COD) và dữ liệu vị trí/địa chỉ giao nhận chi tiết. Chúng tôi áp dụng quy trình kiểm soát kép: Bảng Xét Duyệt Đơn (Order Approval Modal) sẽ luôn hiển thị để bạn chủ động xác nhận lại tiền COD và địa chỉ trước khi dữ liệu được gửi chính thức lên hãng chuyển phát.</p>
+
+    <h2>4. Các Bên Thứ Ba Nhận Dữ Liệu (Sub-processors)</h2>
+    <p>Để hoàn tất quy trình giao nhận và hỗ trợ công nghệ, tiện ích tương tác với các đơn vị sau:</p>
     <ul>
-      <li><strong>Supabase Inc.</strong> (Hạ tầng xác thực & cơ sở dữ liệu phân quyền RLS).</li>
-      <li><strong>Google LLC (Google Cloud / Gemini API):</strong> Xử lý nhận dạng hình ảnh OCR và đối soát đơn hàng.</li>
-      <li><strong>Groq Inc.:</strong> Xử lý tăng tốc suy luận ngôn ngữ cho chuẩn hóa địa chỉ.</li>
+      <li><strong>Cổng giao nhận bưu chính (VNPost, J&T Express, ViettelPost, GHTK):</strong> Nhận thông tin người nhận, tiền COD và địa chỉ để phát hành mã vận đơn. Dữ liệu được truyền trực tiếp từ trình duyệt của người dùng qua giao thức bảo mật HTTPS của chính website bưu điện.</li>
+      <li><strong>Supabase Inc. (Hạ tầng Cơ sở dữ liệu Cloud):</strong> Lưu trữ đơn hàng đồng bộ cho Shop, sử dụng cơ chế bảo mật hàng rào dữ liệu độc lập (Row Level Security - RLS).</li>
+      <li><strong>Google LLC (Google Cloud / Gemini Vision API):</strong> Nhận diện hình ảnh OCR và đối soát đơn hàng khi người dùng kích hoạt tính năng AI.</li>
+      <li><strong>Groq Inc. (Hạ tầng LPU AI):</strong> Tăng tốc suy luận xử lý ngôn ngữ chuẩn hóa địa chỉ khó khi người dùng kích hoạt Thẩm định AI.</li>
     </ul>
 
-    <h2>4. Quyền Của Người Dùng & Xóa Dữ Liệu (Right to be Forgotten)</h2>
-    <p>Bạn có toàn quyền đối với dữ liệu của mình:</p>
+    <h2>5. Lưu Trữ & Chuyển Dữ Liệu Xuyên Biên Giới</h2>
     <ul>
-      <li><strong>Tùy chọn Offline 100%:</strong> Bạn có thể tắt tính năng Thẩm định AI trong trang Cài Đặt để mọi tác vụ diễn ra 100% trên máy tính.</li>
-      <li><strong>Quyền xóa toàn bộ dữ liệu:</strong> Bạn có thể xóa lịch sử đơn hàng cục bộ bất kỳ lúc nào qua nút "Dọn dẹp bộ nhớ" trong tiện ích hoặc yêu cầu xóa dữ liệu đám mây của Shop.</li>
+      <li><strong>Lưu trữ trên máy tính:</strong> Dữ liệu lịch sử đơn hàng lưu trong bộ nhớ mở rộng `chrome.storage.local`. Bạn có thể xóa sạch bất kỳ lúc nào bằng nút "Dọn dẹp bộ nhớ" hoặc gỡ tiện ích.</li>
+      <li><strong>Chuyển dữ liệu xuyên biên giới:</strong> Khi sử dụng dịch vụ đám mây (Supabase Cloud) hoặc API AI (Google Gemini, Groq), dữ liệu được xử lý tạm thời trên máy chủ đặt tại nước ngoài (Singapore, Hoa Kỳ) theo quy định tại Điều 20 Luật 91/2025/QH15.</li>
+      <li><strong>Thời hạn lưu trữ:</strong> Dữ liệu bóc tách thô trên RAM tự hủy sau khi tải lại trang hoặc tạo đơn xong; dữ liệu đơn hàng đã lưu được lưu giữ theo thời gian quản trị của chủ Shop để phục vụ đối soát giao nhận.</li>
     </ul>
 
-    <h2>5. Thông Tin Liên Hệ</h2>
-    <p>Nếu có bất kỳ thắc mắc hoặc yêu cầu nào về quyền riêng tư dữ liệu, vui lòng liên hệ:</p>
+    <h2>6. Không Sử Dụng Cookie Theo Dõi</h2>
+    <p>Tiện ích hoàn toàn <strong>KHÔNG</strong> cài đặt cookie quảng cáo, không sử dụng Google Analytics, Facebook Pixel hay bất kỳ mã theo dõi hành vi người dùng nào. Mọi thiết lập người dùng chỉ được lưu trong bộ nhớ kỹ thuật cục bộ của tiện ích.</p>
+
+    <h2>7. Quyền Của Bạn & Thời Hạn Xử Lý Yêu Cầu</h2>
+    <p>Căn cứ Điều 4 Luật 91/2025/QH15 và Điều 5 Nghị định 356/2025/NĐ-CP, bạn và khách hàng của bạn có quyền:</p>
+    <ul>
+      <li>Xem, yêu cầu cung cấp bản sao, chỉnh sửa hoặc xóa bỏ thông tin cá nhân.</li>
+      <li>Rút lại sự đồng ý hoặc phản đối xử lý dữ liệu (ví dụ: tắt hoàn toàn tính năng AI để chạy 100% Offline).</li>
+      <li>Yêu cầu bồi thường, khiếu nại, khởi kiện theo quy định của pháp luật.</li>
+    </ul>
+    
+    <div class="warning-box">
+      <strong>⏱️ Thời Hạn Xử Lý Yêu Cầu Căn Cứ Điều 5 Nghị định 356/2025/NĐ-CP:</strong>
+      <ul>
+        <li><strong>02 ngày làm việc:</strong> Tiếp nhận và thông báo xác nhận văn bản/email cho người yêu cầu.</li>
+        <li><strong>10 ngày:</strong> Đáp ứng yêu cầu xem, chỉnh sửa hoặc cung cấp dữ liệu cá nhân (tối đa 15 ngày nếu cần phối hợp bên thứ ba).</li>
+        <li><strong>15 ngày:</strong> Thực hiện yêu cầu rút lại sự đồng ý hoặc hạn chế xử lý dữ liệu (tối đa 20 ngày nếu cần phối hợp bên thứ ba).</li>
+        <li><strong>20 ngày:</strong> Tiến hành xóa vĩnh viễn dữ liệu theo yêu cầu hợp lệ (tối đa 30 ngày nếu cần phối hợp bên thứ ba).</li>
+      </ul>
+    </div>
+
+    <h2>8. Biện Pháp Bảo Đảm An Toàn Dữ Liệu & Ứng Phó Sự Cố</h2>
+    <ul>
+      <li><strong>Bảo mật kỹ thuật:</strong> Toàn bộ kết nối ra ngoài đều áp dụng mã hóa HTTPS/TLS. Quyền hạn thao tác được kiểm soát theo mã PIN thiết bị và cơ chế bảo mật cô lập tài khoản theo từng Shop (Multi-Tenant Isolation).</li>
+      <li><strong>Không lưu trữ thông tin nhạy cảm (PII) trong log:</strong> Hệ thống đo lường hiệu năng kỹ thuật bị khóa cứng, không thu thập bất kỳ nội dung đơn hàng hay thông tin cá nhân nào.</li>
+      <li><strong>Ứng phó sự cố:</strong> Trường hợp phát hiện sự cố an ninh đe dọa rò rỉ dữ liệu, chúng tôi sẽ thông báo cho Cơ quan chuyên trách bảo vệ dữ liệu cá nhân (Bộ Công an) trong thời hạn <strong>không quá 72 giờ</strong> kể từ thời điểm phát hiện theo Điều 23 Luật 91/2025/QH15.</li>
+    </ul>
+
+    <h2>9. Thông Tin Liên Hệ & Tiếp Nhận Khiếu Nại</h2>
+    <p>Mọi yêu cầu thực hiện quyền bảo vệ dữ liệu cá nhân, giải đáp thắc mắc hoặc báo cáo vấn đề bảo mật, vui lòng liên hệ:</p>
     <p>
-      <strong>Đội ngũ Phát triển Auto Fill Order</strong><br>
-      Email: <em>support@autofillorder.vn</em> | Hotline: <em>0935 011 695</em>
+      <strong>Đội ngũ Phát triển Auto Fill Order (Stomsa)</strong><br>
+      Hotline: <strong>0935 011 695</strong><br>
+      Email hỗ trợ: <strong>support@autofillorder.vn</strong><br>
+      Hỗ trợ trực tiếp: Trực tiếp qua mục <em>Trợ Giúp</em> trong trang Tùy Chọn của tiện ích.
     </p>
 
     <div class="footer">
-      Bản quyền © 2026 Auto Fill Order. Bảo lưu mọi quyền.
+      <div>© 2026 Auto Fill Order. Bảo lưu mọi quyền.</div>
+      <div>Tuân thủ Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 & NĐ 356/2025/NĐ-CP</div>
     </div>
   </div>
 </body>

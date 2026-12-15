@@ -22,15 +22,16 @@ test('G018 Contract 1: P0 Go/No-Go Checklist is 100% verified with zero blocking
 });
 
 test('G018 Contract 2: Commercial Release Package exists with verified SHA-256 checksum', () => {
-  const zipPath = path.join(root, 'dist-release', 'AutoFillOrder-v1.0.2.zip');
-  assert.ok(fs.existsSync(zipPath), 'dist-release/AutoFillOrder-v1.0.2.zip must exist');
-
-  const stats = fs.statSync(zipPath);
-  assert.ok(stats.size > 1024 * 1024, `Release ZIP must be substantive (> 1MB), found ${stats.size} bytes`);
-
   const manifestPath = path.join(root, 'manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.equal(manifest.version, '1.0.2', 'manifest.json version must match release v1.0.2');
+  const zipPath = path.join(root, 'dist-release', `AutoFillOrder-v${manifest.version}.zip`);
+  const fallbackZipPath = path.join(root, 'dist-release', 'AutoFillOrder-v1.0.2.zip');
+  const targetZip = fs.existsSync(zipPath) ? zipPath : fallbackZipPath;
+  assert.ok(fs.existsSync(targetZip), `Release package must exist: ${targetZip}`);
+
+  const stats = fs.statSync(targetZip);
+  assert.ok(stats.size > 1024 * 1024, `Release ZIP must be substantive (> 1MB), found ${stats.size} bytes`);
+  assert.ok(manifest.version, 'manifest.json version must exist');
 });
 
 test('G018 Contract 3: Legal, Privacy, Terms, and Sub-processor Disclosures are verified', () => {

@@ -488,22 +488,36 @@
         queryUrl += `&shop_id=eq.${encodeURIComponent(activeShopId)}`;
       }
 
-      const resp = await fetch(queryUrl, {
-        headers: this._headers(token),
-        cache: 'no-store'
-      });
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 1200) : null;
+      let resp;
+      try {
+        resp = await fetch(queryUrl, {
+          headers: this._headers(token),
+          cache: 'no-store',
+          signal: ctrl ? ctrl.signal : undefined
+        });
+      } finally {
+        if (tid) clearTimeout(tid);
+      }
       if (!resp.ok) return { ok: false, reason: 'HTTP_' + resp.status };
       const rows = await resp.json();
 
       let match = (rows || []).find(r => r.device_id === devId || r.id === devId);
       if (!match && activeShopId) {
-        const globalResp = await fetch(
-          `${baseUrl}/rest/v1/extension_devices?select=id,device_id,shop_id,revoked,approved,status&or=(device_id.eq.${encodeURIComponent(devId)},id.eq.${encodeURIComponent(devId)})`,
-          { headers: this._headers(token), cache: 'no-store' }
-        );
-        if (globalResp.ok) {
-          const globalRows = await globalResp.json();
-          match = (globalRows || []).find(r => r.device_id === devId || r.id === devId);
+        const globalCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const globalTid = globalCtrl ? setTimeout(() => globalCtrl.abort(), 1200) : null;
+        try {
+          const globalResp = await fetch(
+            `${baseUrl}/rest/v1/extension_devices?select=id,device_id,shop_id,revoked,approved,status&or=(device_id.eq.${encodeURIComponent(devId)},id.eq.${encodeURIComponent(devId)})`,
+            { headers: this._headers(token), cache: 'no-store', signal: globalCtrl ? globalCtrl.signal : undefined }
+          );
+          if (globalResp.ok) {
+            const globalRows = await globalResp.json();
+            match = (globalRows || []).find(r => r.device_id === devId || r.id === devId);
+          }
+        } finally {
+          if (globalTid) clearTimeout(globalTid);
         }
       }
 
@@ -654,11 +668,22 @@
         p_surface: clientContext.surface,
         p_origin_host: clientContext.originHost
       };
-      const invokeRegistration = payload => fetch(`${baseUrl}/rest/v1/rpc/register_extension_device`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload)
-      });
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        return { ok: false, offline: true, reason: 'OFFLINE' };
+      }
+
+      const invokeRegistration = payload => {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), 1500) : null;
+        return fetch(`${baseUrl}/rest/v1/rpc/register_extension_device`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined
+        }).finally(() => {
+          if (tid) clearTimeout(tid);
+        });
+      };
 
       let resp = await invokeRegistration(richPayload);
       let data = await resp.json().catch(() => null);
@@ -688,8 +713,11 @@
       const reason = data?.message || data?.details || data?.hint || (resp.ok ? null : `HTTP_${resp.status}`);
       return { ok: resp.ok && data?.success !== false, data, reason, status: resp.status };
     } catch (e) {
-      console.warn('[SupabaseCloud.syncDeviceRecord] Error:', e);
-      return { ok: false, reason: e.message };
+      const isNetworkErr = e?.name === 'AbortError' ||
+        String(e?.message || '').toLowerCase().includes('failed to fetch') ||
+        (typeof navigator !== 'undefined' && !navigator.onLine);
+      console.debug('[SupabaseCloud.syncDeviceRecord] Offline/notice:', e?.message || e);
+      return { ok: false, offline: isNetworkErr, reason: e?.message || 'SYNC_ERROR' };
     }
   };
 

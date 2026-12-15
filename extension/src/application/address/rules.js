@@ -210,7 +210,10 @@
                   moduleUrl = chrome.runtime.getURL('src/application/address/database/ward_merger.js');
                 } catch (_) {}
               }
-              const mergerModule = await import(/* @vite-ignore */ moduleUrl);
+              const mergerModule = await Promise.race([
+                import(/* @vite-ignore */ moduleUrl),
+                new Promise(r => setTimeout(() => r(null), 300))
+              ]).catch(() => null);
               WARD_MERGER_MAP = mergerModule?.WARD_MERGER_MAP || mergerModule?.default || null;
               if (WARD_MERGER_MAP && typeof globalThis !== 'undefined') {
                 globalThis.WARD_MERGER_MAP = WARD_MERGER_MAP;
@@ -449,15 +452,24 @@
      */
     async resolveTwoLevel(ward = '', district = '', province = '') {
       let prov = province || '';
+      let dist = district || '';
       let w = ward || '';
+
+      if (ward && typeof ward === 'object') {
+        prov = ward.province || province || '';
+        dist = ward.district || district || '';
+        w = ward.ward || '';
+      }
       if (!w && !prov) return { ward: w, district: '', province: prov };
 
       const _nn = (s) => String(s || '').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
       const _pw = (s) => _nn(s).replace(/^(phuong|xa|thi tran|thi xa|p\.|x\.)\s+/, '').trim();
+      const _pd = (s) => _nn(s).replace(/^(quan|huyen|thi xa|thanh pho|tp\.?|q\.|h\.)\s+/, '').trim();
       const _pp = (s) => _nn(s).replace(/^(tinh|thanh pho|tp\.?|t\.?)\s+/, '').trim();
 
       const wardNorm = _pw(w);
       const provNorm = _pp(prov);
+      const distNorm = _pd(district || '');
 
       try {
         let newAdmDb = (typeof globalThis !== 'undefined' && globalThis.NEW_ADM_DB) ? globalThis.NEW_ADM_DB : null;
@@ -465,9 +477,57 @@
           newAdmDb = await globalThis.loadNewAdmDb().catch(() => null);
         }
 
-        if (newAdmDb) {
-          const matchProv = newAdmDb.provinces.find(p => _pp(p.name) === provNorm) ||
-                            (provNorm ? newAdmDb.provinces.find(p => _pp(p.name).includes(provNorm) || provNorm.includes(_pp(p.name))) : null);
+        const mergerMap = (typeof globalThis !== 'undefined' && globalThis.PROVINCE_MERGER_MAP)
+          ? globalThis.PROVINCE_MERGER_MAP
+          : {
+              'binh duong': 'Thành phố Hồ Chí Minh',
+              'ba ria - vung tau': 'Thành phố Hồ Chí Minh',
+              'ba ria vung tau': 'Thành phố Hồ Chí Minh',
+              'vung tau': 'Thành phố Hồ Chí Minh',
+              'kien giang': 'Tỉnh An Giang',
+              'bac giang': 'Tỉnh Bắc Ninh',
+              'bac lieu': 'Tỉnh Cà Mau',
+              'thai binh': 'Tỉnh Hưng Yên',
+              'ninh thuan': 'Tỉnh Khánh Hòa',
+              'yen bai': 'Tỉnh Lào Cai',
+              'dak nong': 'Tỉnh Lâm Đồng',
+              'dac nong': 'Tỉnh Lâm Đồng',
+              'binh thuan': 'Tỉnh Lâm Đồng',
+              'ha nam': 'Tỉnh Ninh Bình',
+              'nam dinh': 'Tỉnh Ninh Bình',
+              'vinh phuc': 'Tỉnh Phú Thọ',
+              'hoa binh': 'Tỉnh Phú Thọ',
+              'kon tum': 'Tỉnh Quảng Ngãi',
+              'quang binh': 'Tỉnh Quảng Trị',
+              'soc trang': 'Thành phố Cần Thơ',
+              'hau giang': 'Thành phố Cần Thơ',
+              'hai duong': 'Thành phố Hải Phòng',
+              'quang nam': 'Thành phố Đà Nẵng',
+              'bac kan': 'Tỉnh Thái Nguyên',
+              'ha giang': 'Tỉnh Tuyên Quang',
+              'long an': 'Tỉnh Tây Ninh',
+              'ben tre': 'Tỉnh Vĩnh Long',
+              'tra vinh': 'Tỉnh Vĩnh Long',
+              'phu yen': 'Tỉnh Đắk Lắk',
+              'binh phuoc': 'Tỉnh Đồng Nai',
+              'tien giang': 'Tỉnh Đồng Tháp'
+            };
+
+        if (mergerMap[provNorm]) {
+          prov = mergerMap[provNorm];
+        }
+
+        const isNumberedWard = /^(phuong|xa|p\.|x\.)\s*\d+\b/i.test(w) || /^\d+$/.test(wardNorm);
+
+        if (newAdmDb && provNorm && provNorm.length >= 2) {
+          const matchProv = newAdmDb.provinces.find(p => 
+            _pp(p.name) === provNorm ||
+            _pp(p.short_name) === provNorm ||
+            (p.merged_with || []).some(m => {
+              const mNorm = _pp(m);
+              return mNorm === provNorm || (provNorm.length >= 4 && mNorm.includes(provNorm)) || (mNorm.length >= 4 && provNorm.includes(mNorm));
+            })
+          );
           if (matchProv) {
             prov = matchProv.name;
             const newWards = newAdmDb.wards[matchProv.name] || [];
@@ -476,15 +536,61 @@
             if (exactWard) {
               return { ward: exactWard.name, district: '', province: prov };
             }
-            // Kiểm tra trong old_units (đã sáp nhập)
-            const mergedWard = newWards.find(nw => (nw.old_units || []).some(o => _pw(o) === wardNorm));
-            if (mergedWard) {
-              return { ward: mergedWard.name, district: '', province: prov, wasMerged: true, oldWard: w };
+            // Kiểm tra trong old_units
+            // Chống sáp nhập mù: Phường số bị chia tách (ví dụ Phường 6, Phường 14) nếu không phải ánh xạ 1-1 duy nhất thì không đổi tên bừa
+            const matchedMergedWards = newWards.filter(nw => (nw.old_units || []).some(o => _pw(o) === wardNorm));
+            if (matchedMergedWards.length === 1) {
+              return { ward: matchedMergedWards[0].name, district: '', province: prov, wasMerged: true, oldWard: w };
             }
           }
         }
 
-        // Fallback: Tra cứu trong WARD_MERGER_MAP nếu có
+        // BẢO VỆ ĐƠN VỊ HÀNH CHÍNH HIỆN HỮU:
+        // Nếu xã/phường hiện tại là đơn vị 3 cấp đang hoạt động chuẩn trong ADM_DB,
+        // và không nằm trong diện bị sáp nhập (old_units) của Nghị quyết 2025,
+        // thì TUYỆT ĐỐI giữ nguyên tên đơn vị, chỉ cập nhật tỉnh mới (nếu sáp nhập tỉnh),
+        // không tra cứu sáp nhập mù trong WARD_MERGER_MAP!
+        let isCurrentActiveWard = false;
+        if (typeof ADM_DB !== 'undefined' && ADM_DB.wards) {
+          const origProv = province || '';
+          const standardProv = (typeof AddressAliases !== 'undefined') ? AddressAliases.getStandardProvince(origProv) : origProv;
+          const searchProvs = [...new Set([origProv, standardProv])].filter(Boolean);
+          for (const sp of searchProvs) {
+            if (distNorm && ADM_DB.districts && ADM_DB.districts[sp]) {
+              const matchedDistrict = ADM_DB.districts[sp].find(d => _pd(d.name) === distNorm);
+              if (matchedDistrict) {
+                const wards = ADM_DB.wards[`${sp}|${matchedDistrict.name}`] || [];
+                if (wards.some(wItem => _pw(wItem) === wardNorm)) {
+                  isCurrentActiveWard = true;
+                  break;
+                }
+              }
+            } else {
+              const provKeys = Object.keys(ADM_DB.wards).filter(k => k.startsWith(`${sp}|`));
+              for (const pk of provKeys) {
+                if ((ADM_DB.wards[pk] || []).some(wItem => _pw(wItem) === wardNorm)) {
+                  isCurrentActiveWard = true;
+                  break;
+                }
+              }
+              if (isCurrentActiveWard) break;
+            }
+          }
+        }
+
+        if (isCurrentActiveWard) {
+          let finalWard = w;
+          if (!/^(phường|xã|thị trấn|đặc khu|p\.|x\.)\s/i.test(finalWard)) {
+            if (prov && /thành phố|tp\b/i.test(prov)) {
+              finalWard = 'Phường ' + finalWard;
+            } else {
+              finalWard = 'Xã ' + finalWard;
+            }
+          }
+          return { ward: finalWard, district: '', province: prov };
+        }
+
+        // Fallback: Tra cứu trong WARD_MERGER_MAP nếu có bằng Partitioned Bucket Index
         let WARD_MERGER_MAP = typeof globalThis !== 'undefined' && globalThis.WARD_MERGER_MAP ? globalThis.WARD_MERGER_MAP : null;
         if (!WARD_MERGER_MAP) {
           try {
@@ -492,16 +598,74 @@
             if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getURL === 'function') {
               try { moduleUrl = chrome.runtime.getURL('src/application/address/database/ward_merger.js'); } catch (_) {}
             }
-            const mergerModule = await import(/* @vite-ignore */ moduleUrl);
+            const mergerModule = await Promise.race([
+              import(/* @vite-ignore */ moduleUrl),
+              new Promise(r => setTimeout(() => r(null), 300))
+            ]).catch(() => null);
             WARD_MERGER_MAP = mergerModule?.WARD_MERGER_MAP || mergerModule?.default || null;
             if (WARD_MERGER_MAP && typeof globalThis !== 'undefined') globalThis.WARD_MERGER_MAP = WARD_MERGER_MAP;
           } catch (_) {}
         }
         if (WARD_MERGER_MAP) {
-          for (const [oldKey, newVal] of Object.entries(WARD_MERGER_MAP)) {
-            const keyNorm = _nn(oldKey);
-            if (keyNorm.includes(wardNorm) && (!provNorm || keyNorm.includes(provNorm) || _pp(newVal.province) === provNorm)) {
-              return { ward: newVal.ward, district: '', province: newVal.province || prov, wasMerged: true, oldWard: w };
+          let provIndex = typeof globalThis !== 'undefined' ? globalThis._WARD_MERGER_PROV_INDEX : null;
+          if (!provIndex) {
+            provIndex = new Map();
+            for (const [oldKey, newVal] of Object.entries(WARD_MERGER_MAP)) {
+              const norm = _nn(oldKey);
+              const pMatch = norm.match(/\(([^)]+)\)$/);
+              const pTag = pMatch ? _pp(pMatch[1]) : '__general__';
+              const newValProv = newVal && newVal.province ? _pp(newVal.province) : '';
+              const primaryTag = newValProv || pTag;
+              if (!provIndex.has(primaryTag)) provIndex.set(primaryTag, []);
+              provIndex.get(primaryTag).push([oldKey, newVal, norm]);
+              if (pTag && pTag !== primaryTag) {
+                if (!provIndex.has(pTag)) provIndex.set(pTag, []);
+                provIndex.get(pTag).push([oldKey, newVal, norm]);
+              }
+            }
+            if (typeof globalThis !== 'undefined') globalThis._WARD_MERGER_PROV_INDEX = provIndex;
+          }
+
+          const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const hasWordMatch = (target, pattern) => {
+            if (!target || !pattern) return false;
+            const regex = new RegExp('(?:^|[^a-z0-9])' + escapeRegExp(pattern) + '(?:[^a-z0-9]|$)', 'i');
+            return regex.test(target);
+          };
+
+          const pTargetNorm = _pp(prov);
+          const provBucket = (provNorm && provIndex.get(provNorm)) || [];
+          const targetBucket = (pTargetNorm && provIndex.get(pTargetNorm)) || [];
+          // Chống đổi nhầm tỉnh: Nếu đầu vào đã có tỉnh thì chỉ tìm trong các bucket của tỉnh đó
+          const candidates = (provNorm || pTargetNorm)
+            ? [...provBucket, ...targetBucket]
+            : (provIndex.get('__general__') || []);
+
+          // 1. Exact match with district
+          if (distNorm) {
+            for (let i = 0; i < candidates.length; i++) {
+              const [oldKey, newVal, keyNorm] = candidates[i];
+              if (hasWordMatch(keyNorm, wardNorm) && hasWordMatch(keyNorm, distNorm)) {
+                const targetProv = mergerMap[_pp(newVal.province || '')] || newVal.province || prov;
+                if (pTargetNorm && _pp(targetProv) !== pTargetNorm && _pp(newVal.province || '') !== provNorm) {
+                  continue;
+                }
+                return { ward: newVal.ward, district: '', province: targetProv, wasMerged: true, oldWard: w };
+              }
+            }
+          }
+
+          // 2. Exact match with ward (chỉ áp dụng nếu không phải phường số chia tách)
+          if (!isNumberedWard) {
+            for (let i = 0; i < candidates.length; i++) {
+              const [oldKey, newVal, keyNorm] = candidates[i];
+              if (hasWordMatch(keyNorm, wardNorm)) {
+                const targetProv = mergerMap[_pp(newVal.province || '')] || newVal.province || prov;
+                if (pTargetNorm && _pp(targetProv) !== pTargetNorm && _pp(newVal.province || '') !== provNorm) {
+                  continue;
+                }
+                return { ward: newVal.ward, district: '', province: targetProv, wasMerged: true, oldWard: w };
+              }
             }
           }
         }
@@ -509,9 +673,46 @@
         console.warn('[AddressRules.resolveTwoLevel] Error:', err);
       }
 
-      return { ward: w, district: '', province: prov };
+      // Đảm bảo có tiền tố Phường / Xã nếu chuỗi trần
+      let finalWard = w;
+      if (finalWard && !/^(phường|xã|thị trấn|đặc khu|p\.|x\.)\s/i.test(finalWard)) {
+        if (prov && /thành phố|tp\b/i.test(prov)) {
+          finalWard = 'Phường ' + finalWard;
+        } else {
+          finalWard = 'Xã ' + finalWard;
+        }
+      }
+
+      return { ward: finalWard, district: '', province: prov };
+    },
+
+    async preloadMergerMap() {
+      if (typeof globalThis !== 'undefined' && globalThis.WARD_MERGER_MAP) return globalThis.WARD_MERGER_MAP;
+      try {
+        let moduleUrl = './database/ward_merger.js';
+        if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getURL === 'function') {
+          try {
+            moduleUrl = chrome.runtime.getURL('src/application/address/database/ward_merger.js');
+          } catch (_) {}
+        }
+        const mergerModule = await import(/* @vite-ignore */ moduleUrl).catch(() => null);
+        const map = mergerModule?.WARD_MERGER_MAP || mergerModule?.default || null;
+        if (map && typeof globalThis !== 'undefined') {
+          globalThis.WARD_MERGER_MAP = map;
+        }
+        return map;
+      } catch (_) {
+        return null;
+      }
     }
   };
 
   globalThis.AddressRules = AddressRules;
+
+  // Background idle preload for fast subsequent queries
+  if (typeof setTimeout === 'function') {
+    setTimeout(() => {
+      AddressRules.preloadMergerMap().catch(() => {});
+    }, 1500);
+  }
 })();

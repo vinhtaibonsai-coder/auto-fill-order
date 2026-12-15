@@ -71,14 +71,22 @@ const AuthSession = {
           return session;
         }
 
-        const resp = await fetch(`${config.url}/auth/v1/token?grant_type=refresh_token`, {
-          method: 'POST',
-          headers: {
-            'apikey': config.anonKey,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ refresh_token: session.refresh_token })
-        });
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(), 1500) : null;
+        let resp;
+        try {
+          resp = await fetch(`${config.url}/auth/v1/token?grant_type=refresh_token`, {
+            method: 'POST',
+            headers: {
+              'apikey': config.anonKey,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ refresh_token: session.refresh_token }),
+            signal: controller ? controller.signal : undefined
+          });
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+        }
 
         if (resp.ok) {
           const data = await resp.json();
@@ -108,7 +116,8 @@ const AuthSession = {
           console.warn('[AuthSession] Token refresh failed, status:', resp.status);
         }
       } catch (err) {
-        console.warn('[AuthSession] Error refreshing token:', err);
+        console.warn('[AuthSession] Error refreshing token (offline fallback):', err?.name === 'AbortError' ? 'Timeout 1.5s' : (err?.message || err));
+        this._refreshCooldownUntil = Date.now() + 20000;
       } finally {
         this._updateCachedToken(session);
       }

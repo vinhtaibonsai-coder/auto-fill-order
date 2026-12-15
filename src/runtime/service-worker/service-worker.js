@@ -172,8 +172,8 @@ async function _autoSyncConfig() {
     // Cập nhật device heartbeat (last_seen)
     if (typeof SupabaseCloud.syncDeviceRecord === 'function') {
       const registration = await SupabaseCloud.syncDeviceRecord().catch(error => ({ ok: false, reason: error.message }));
-      if (!registration?.ok && registration?.reason !== 'NO_TOKEN') {
-        console.warn('[DEVICE_REGISTRATION_FAILED]', registration?.reason || 'UNKNOWN_ERROR');
+      if (!registration?.ok && registration?.reason !== 'NO_TOKEN' && !registration?.offline) {
+        console.debug('[DEVICE_REGISTRATION_FAILED]', registration?.reason || 'UNKNOWN_ERROR');
       }
     }
 
@@ -338,7 +338,7 @@ async function _callAiGateway(task, text, clientToken, clientShopId, clientShopK
     const gatewayUrl = `${supabaseUrl}/functions/v1/ai-gateway`;
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 40000);
+    const timer = setTimeout(() => controller.abort(), 22000);
 
     const headers = {
       'Content-Type': 'application/json'
@@ -562,6 +562,7 @@ async function _focusOrCreateAdminTab(sendResponse) {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (!message) return false;
+  if (sender && sender.id && sender.id !== chrome.runtime.id) return false;
 
   // ─── 0. XỬ LÝ MỞ DASHBOARD ───
   if (message.action === 'openDashboard') {
@@ -1209,8 +1210,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         // Báo danh thiết bị hoạt động ngay khi tách đơn AI thành công
         if (typeof SupabaseCloud !== 'undefined' && typeof SupabaseCloud.syncDeviceRecord === 'function') {
-          SupabaseCloud.syncDeviceRecord().catch(err => {
-            console.warn('[DEVICE_REGISTRATION_FAILED]', err?.message || 'SYNC_FAILED');
+          SupabaseCloud.syncDeviceRecord().catch(error => {
+            console.debug('[DEVICE_REGISTRATION_FAILED]', error?.message || 'UNKNOWN_ERROR');
           });
         }
 
@@ -1365,6 +1366,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const customApiKey = message.customApiKey;
     const startMs = Date.now();
 
+    let hasResponded = false;
+    const safeSendResponse = (data) => {
+      if (!hasResponded) {
+        hasResponded = true;
+        try { sendResponse(data); } catch (_) {}
+      }
+    };
+
+    // Watchdog: Đảm bảo phản hồi luôn được gửi trước khi Chrome đóng message port (24s)
+    const watchdogTimer = setTimeout(() => {
+      const safeErr = toUserSafeError({ code: ERROR_CODES.AI_TIMEOUT });
+      safeSendResponse({ ok: false, code: safeErr.code, error: safeErr.message });
+    }, 24000);
+
     visionAiQueue.add(async () => {
       const gwStart = Date.now();
       const result = await _callAiGateway('vision_ocr', '', clientToken, clientShopId, clientShopKey, clientStaffName, {
@@ -1381,11 +1396,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
       };
     })
-    .then(result => sendResponse(result))
+    .then(result => {
+      clearTimeout(watchdogTimer);
+      safeSendResponse(result);
+    })
     .catch(err => {
+      clearTimeout(watchdogTimer);
       console.warn('[AI Gateway SW] Vision OCR error:', err.message);
       const safeErr = toUserSafeError(err);
-      sendResponse({ ok: false, code: safeErr.code, error: safeErr.message });
+      safeSendResponse({ ok: false, code: safeErr.code, error: safeErr.message });
     });
 
     return true;
@@ -1401,6 +1420,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const clientStaffName = message.staffName;
     const customApiKey = message.customApiKey;
     const startMs = Date.now();
+
+    let hasResponded = false;
+    const safeSendResponse = (data) => {
+      if (!hasResponded) {
+        hasResponded = true;
+        try { sendResponse(data); } catch (_) {}
+      }
+    };
+
+    // Watchdog: Đảm bảo phản hồi luôn được gửi trước khi Chrome đóng message port (24s)
+    const watchdogTimer = setTimeout(() => {
+      const safeErr = toUserSafeError({ code: ERROR_CODES.AI_TIMEOUT });
+      safeSendResponse({ ok: false, code: safeErr.code, error: safeErr.message });
+    }, 24000);
 
     visionAiQueue.add(async () => {
       const gwStart = Date.now();
@@ -1419,11 +1452,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
       };
     })
-    .then(result => sendResponse(result))
+    .then(result => {
+      clearTimeout(watchdogTimer);
+      safeSendResponse(result);
+    })
     .catch(err => {
+      clearTimeout(watchdogTimer);
       console.warn('[AI Gateway SW] Gemini Vision error:', err.message);
       const safeErr = toUserSafeError(err);
-      sendResponse({ ok: false, code: safeErr.code, error: safeErr.message });
+      safeSendResponse({ ok: false, code: safeErr.code, error: safeErr.message });
     });
 
     return true;
@@ -1553,14 +1590,25 @@ async function autoFetchVnpostWaybillInBackground(order) {
   }
 }
 
-// DO NOT SYNC API KEY TO CLIENT (Phase 1.4) - WIPE OLD KEY
+// DO NOT SYNC API KEY TO CLIENT (Phase 1.4) - WIPE OLD KEY & LEGACY KEYS
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.local.remove(['apiKey'], () => {
-    console.log('[Security] Wiped old provider API key from local storage.');
-  });
+  if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+    chrome.storage.local.get(null, all => {
+      if (all) {
+        const legacyKeys = Object.keys(all).filter(k => /^(groqApiKey|custom_gemini_api_key|custom_vision_api_key|apiKey)$/i.test(k));
+        if (legacyKeys.length > 0) {
+          chrome.storage.local.remove(legacyKeys, () => {
+            console.log('[Security] Wiped legacy keys from local storage:', legacyKeys);
+          });
+        }
+      }
+    });
+  }
 });
 chrome.runtime.onStartup.addListener(() => {
-  chrome.storage.local.remove(['apiKey']);
+  if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+    chrome.storage.local.remove(['apiKey', 'groqApiKey', 'custom_gemini_api_key', 'custom_vision_api_key']);
+  }
   flushPendingOrdersQueue();
 });
 

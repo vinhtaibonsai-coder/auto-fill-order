@@ -96,6 +96,7 @@
     border: 1px solid var(--border-panel);
     transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), height 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.35s cubic-bezier(0.16, 1, 0.3, 1), background var(--transition-normal), transform var(--transition-fast);
     color: var(--text-primary);
+    pointer-events: auto !important;
 }
 
 #vnpost-autofill-panel.panel-docked {
@@ -177,6 +178,7 @@
     user-select: none;
     writing-mode: vertical-rl;
     z-index: 2147483646 !important;
+    pointer-events: auto !important;
 }
 
 #vnpost-dock-toggle-tab.is-visible {
@@ -541,6 +543,12 @@
     color: #f59e0b;
     font-size: 9px;
     font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline dotted;
+    transition: opacity 0.15s ease;
+}
+.source-dirty-badge:hover {
+    opacity: 0.8;
 }
 .source-dirty-message {
     margin: 6px 0;
@@ -770,7 +778,7 @@
 
 .input-card-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     margin-top: 2px;
 }
 
@@ -830,6 +838,44 @@
     opacity: 0.6;
     cursor: not-allowed;
     transform: none;
+}
+
+.btn-paste-secondary, #btnPasteOrder {
+    min-width: 66px;
+    padding: 10px 10px;
+    background: var(--btn-clear-bg);
+    color: var(--btn-clear-text);
+    border: 1px solid var(--btn-clear-border);
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all var(--transition-fast);
+}
+.btn-paste-secondary:hover, #btnPasteOrder:hover {
+    background: rgba(37, 99, 235, 0.15);
+    border-color: rgba(37, 99, 235, 0.35);
+    color: #60a5fa;
+    transform: translateY(-1px);
+}
+.btn-paste-secondary:active, #btnPasteOrder:active {
+    transform: translateY(0) scale(0.98);
+}
+.btn-paste-secondary:disabled, #btnPasteOrder:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#vnpost-autofill-panel.light-mode .btn-paste-secondary:hover,
+#vnpost-autofill-panel.light-mode #btnPasteOrder:hover {
+    background: rgba(37, 99, 235, 0.1);
+    border-color: rgba(37, 99, 235, 0.35);
+    color: #2563eb;
 }
 
 .btn-clear-secondary, #btnClearOrder {

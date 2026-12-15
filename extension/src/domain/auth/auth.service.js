@@ -664,7 +664,7 @@ const AuthService = {
 
       // Tự động đồng bộ và đăng ký thiết bị ngay khi đăng nhập
       if (typeof SupabaseCloud !== 'undefined' && typeof SupabaseCloud.syncDeviceRecord === 'function') {
-        SupabaseCloud.syncDeviceRecord().catch(e => console.warn('[AuthService] syncDeviceRecord error:', e));
+        SupabaseCloud.syncDeviceRecord().catch(() => {});
       }
       
       await this._saveRecentAccount({

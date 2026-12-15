@@ -173,6 +173,8 @@ export default function App() {
 
     const handleClearOrderEvent = () => {
       asyncResultGate.current.invalidate();
+      setIsSubmitting(false);
+      setSubmittingNotice('');
       setState('IDLE');
       setParsedData(null);
       setLocalData(null);
@@ -707,11 +709,18 @@ export default function App() {
           } catch (_) {}
         }
 
-        if ((!defaultWeightVnpost || Number(defaultWeightVnpost) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
+        if ((!defaultWeightVnpost || Number(defaultWeightVnpost) <= 0 || Number(defaultWeightVnpost) === 200 || Number(defaultWeightVnpost) === 500) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 200 && Number(defPkgWeight) !== 500) {
+          const numPkg = Number(defPkgWeight);
+          defaultWeightVnpost = numPkg >= 10 ? numPkg : numPkg * 1000;
+        } else if ((!defaultWeightVnpost || Number(defaultWeightVnpost) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
           const numPkg = Number(defPkgWeight);
           defaultWeightVnpost = numPkg >= 10 ? numPkg : numPkg * 1000;
         }
-        if ((!defaultWeightJt || Number(defaultWeightJt) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
+
+        if ((!defaultWeightJt || Number(defaultWeightJt) <= 0 || Number(defaultWeightJt) === 0.2 || Number(defaultWeightJt) === 0.5) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 500 && Number(defPkgWeight) !== 200) {
+          const numPkg = Number(defPkgWeight);
+          defaultWeightJt = numPkg >= 10 ? (numPkg / 1000) : numPkg;
+        } else if ((!defaultWeightJt || Number(defaultWeightJt) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
           const numPkg = Number(defPkgWeight);
           defaultWeightJt = numPkg >= 10 ? (numPkg / 1000) : numPkg;
         }

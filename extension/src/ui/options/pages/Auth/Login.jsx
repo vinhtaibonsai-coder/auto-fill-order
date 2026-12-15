@@ -22,6 +22,7 @@ export default function Login({ onLoginSuccess }) {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [agreePrivacy, setAgreePrivacy] = useState(false); // Tuân thủ Điều 9 Luật 91/2025/QH15 & Khoản 3 Điều 6 NĐ 356/2025/NĐ-CP (Mặc định un-checked)
 
   // States
   const [error, setError] = useState('');
@@ -178,6 +179,13 @@ export default function Login({ onLoginSuccess }) {
     e.preventDefault();
     setError('');
     setSuccessMsg('');
+
+    // Ràng buộc tuân thủ PDP: Bắt buộc người dùng tích chọn đồng ý với Chính sách bảo vệ dữ liệu cá nhân
+    if (!isLogin && !agreePrivacy) {
+      setError('Vui lòng đọc và tích chọn đồng ý với Chính sách bảo vệ dữ liệu cá nhân & Điều khoản dịch vụ trước khi đăng ký.');
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -188,7 +196,7 @@ export default function Login({ onLoginSuccess }) {
       }
       if (onLoginSuccess) onLoginSuccess();
     } catch (err) {
-      setError(err.message || 'Đăng nhập thất bại.');
+      setError(err.message || (isLogin ? 'Đăng nhập thất bại.' : 'Đăng ký tài khoản thất bại.'));
     } finally {
       setIsLoading(false);
     }
@@ -672,21 +680,86 @@ export default function Login({ onLoginSuccess }) {
           </div>
         )}
 
-        {/* ─── FLOW 2: CHỦ SHOP & ADMIN ĐĂNG NHẬP ─────────────── */}
+        {/* ─── FLOW 2: CHỦ SHOP & ADMIN ĐĂNG NHẬP / ĐĂNG KÝ ─────────────── */}
         {authMode === 'owner' && (
-          <form onSubmit={handleOwnerSubmit}>
-            {!isLogin && (
+          <div>
+            {/* Toggle Đăng nhập / Đăng ký */}
+            <div style={{
+              display: 'flex',
+              borderBottom: '1px solid #e2e8f0',
+              marginBottom: '18px',
+              gap: '16px'
+            }}>
+              <button
+                type="button"
+                onClick={() => { setIsLogin(true); setError(''); setSuccessMsg(''); }}
+                style={{
+                  padding: '8px 4px',
+                  background: 'none',
+                  border: 'none',
+                  borderBottom: isLogin ? '2px solid #16a34a' : '2px solid transparent',
+                  color: isLogin ? '#16a34a' : '#64748b',
+                  fontWeight: isLogin ? 700 : 500,
+                  fontSize: '13.5px',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                Đăng Nhập
+              </button>
+              <button
+                type="button"
+                onClick={() => { setIsLogin(false); setError(''); setSuccessMsg(''); setAgreePrivacy(false); }}
+                style={{
+                  padding: '8px 4px',
+                  background: 'none',
+                  border: 'none',
+                  borderBottom: !isLogin ? '2px solid #16a34a' : '2px solid transparent',
+                  color: !isLogin ? '#16a34a' : '#64748b',
+                  fontWeight: !isLogin ? 700 : 500,
+                  fontSize: '13.5px',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                Đăng Ký Shop Mới
+              </button>
+            </div>
+
+            <form onSubmit={handleOwnerSubmit}>
+              {!isLogin && (
+                <div style={{ marginBottom: '14px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+                    Họ và Tên Chủ Shop
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <User size={18} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+                    <input
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Nguyễn Văn A"
+                      required
+                      style={{
+                        width: '100%', padding: '11px 12px 11px 38px', borderRadius: '10px',
+                        border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box'
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
               <div style={{ marginBottom: '14px' }}>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
-                  Họ và Tên
+                  Email Quản Trị
                 </label>
                 <div style={{ position: 'relative' }}>
                   <User size={18} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
                   <input
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Nguyễn Văn A"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@shop.com"
                     required
                     style={{
                       width: '100%', padding: '11px 12px 11px 38px', borderRadius: '10px',
@@ -695,81 +768,119 @@ export default function Login({ onLoginSuccess }) {
                   />
                 </div>
               </div>
-            )}
 
-            <div style={{ marginBottom: '14px' }}>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
-                Email Quản Trị
-              </label>
-              <div style={{ position: 'relative' }}>
-                <User size={18} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@shop.com"
-                  required
-                  style={{
-                    width: '100%', padding: '11px 12px 11px 38px', borderRadius: '10px',
-                    border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box'
-                  }}
-                />
+              <div style={{ marginBottom: !isLogin ? '14px' : '20px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+                  Mật Khẩu
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <Lock size={18} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    required
+                    style={{
+                      width: '100%', padding: '11px 40px 11px 38px', borderRadius: '10px',
+                      border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box'
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    style={{
+                      position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)',
+                      background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '12px'
+                    }}
+                  >
+                    {showPassword ? 'Ẩn' : 'Hiện'}
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <div style={{ marginBottom: '20px' }}>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
-                Mật Khẩu
-              </label>
-              <div style={{ position: 'relative' }}>
-                <Lock size={18} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  style={{
-                    width: '100%', padding: '11px 40px 11px 38px', borderRadius: '10px',
-                    border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box'
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  style={{
-                    position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)',
-                    background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '12px'
-                  }}
-                >
-                  {showPassword ? 'Ẩn' : 'Hiện'}
-                </button>
-              </div>
-            </div>
+              {/* CHECKBOX ĐỒNG Ý CHÍNH SÁCH BẢO VỆ DỮ LIỆU CÁ NHÂN (PDP) - MẶC ĐỊNH CHƯA TÍCH (UN-CHECKED) */}
+              {!isLogin && (
+                <div style={{
+                  marginBottom: '18px',
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '10px',
+                  padding: '12px',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '10px'
+                }}>
+                  <input
+                    type="checkbox"
+                    id="agreePrivacyPolicyCheckbox"
+                    checked={agreePrivacy}
+                    onChange={(e) => setAgreePrivacy(e.target.checked)}
+                    style={{
+                      marginTop: '3px',
+                      cursor: 'pointer',
+                      width: '16px',
+                      height: '16px',
+                      accentColor: '#16a34a'
+                    }}
+                    required
+                  />
+                  <label
+                    htmlFor="agreePrivacyPolicyCheckbox"
+                    style={{
+                      fontSize: '12.5px',
+                      color: '#334155',
+                      lineHeight: '1.45',
+                      cursor: 'pointer',
+                      userSelect: 'none'
+                    }}
+                  >
+                    Tôi đã đọc, hiểu rõ và đồng ý với{' '}
+                    <a
+                      href="privacy.html"
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ color: '#0284c7', fontWeight: 600, textDecoration: 'underline' }}
+                    >
+                      Chính sách bảo vệ dữ liệu cá nhân (PDP)
+                    </a>{' '}
+                    và{' '}
+                    <a
+                      href="terms.html"
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ color: '#0284c7', fontWeight: 600, textDecoration: 'underline' }}
+                    >
+                      Điều khoản dịch vụ
+                    </a>.
+                  </label>
+                </div>
+              )}
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              style={{
-                width: '100%',
-                padding: '13px',
-                background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '12px',
-                fontSize: '14px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: '0 10px 15px -3px rgba(22, 163, 74, 0.3)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px'
-              }}
-            >
-              {isLoading ? 'Đang xử lý...' : (isLogin ? 'Đăng Nhập Quản Trị' : 'Tạo Tài Khoản')} <ChevronRight size={16} />
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={isLoading}
+                style={{
+                  width: '100%',
+                  padding: '13px',
+                  background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '12px',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 10px 15px -3px rgba(22, 163, 74, 0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px'
+                }}
+              >
+                {isLoading ? 'Đang xử lý...' : (isLogin ? 'Đăng Nhập Quản Trị' : 'Tạo Tài Khoản Shop')} <ChevronRight size={16} />
+              </button>
+            </form>
+          </div>
         )}
 
         {/* Footer info & Server Config Toggle (Admin Only) */}

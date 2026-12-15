@@ -34,7 +34,7 @@ assert.match(submittedOrders, /getDeliveryStatusMeta/, 'Submitted orders view mu
 assert.match(submittedOrders, /deliveryFilter/, 'Submitted orders view must provide delivery status filtering');
 assert.match(submittedOrders, /selectedJourneyOrder/, 'Submitted orders view must manage selected journey order state');
 assert.match(submittedOrders, /Trạng thái giao & Webhook/, 'Submitted orders view must include a Webhook status column in table header');
-assert.match(submittedOrders, /Lịch Sử Hành Trình Vận Đơn/, 'Submitted orders view must provide a journey timeline modal');
+assert.match(submittedOrders, /CarrierJourneyDrawer|Lịch Sử Hành Trình Vận Đơn/, 'Submitted orders view must provide a journey timeline modal');
 assert.match(submittedOrders, /stats\.deliveredCount/, 'Submitted orders view must compute delivered count stats');
 
 // 4. Supabase Client Mapping

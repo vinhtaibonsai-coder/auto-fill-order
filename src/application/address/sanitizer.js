@@ -15,11 +15,32 @@
       .trim();
   };
 
+  const getAdminType = (str) => {
+    const norm = stripAccents(str);
+    if (/^(?:tinh|t)\s+/i.test(norm)) return 'province';
+    if (/^(?:quan|huyen|thi\s*xa|tx|q|h)\s+/i.test(norm)) return 'district';
+    if (/^(?:phuong|xa|thi\s*tran|p|x|tt)\s+/i.test(norm)) return 'ward';
+    if (/^(?:thanh\s*pho|tp)\s+/i.test(norm)) return 'city';
+    return 'none';
+  };
+
   const getCoreAdminName = (str) => {
     return String(str || '')
       .trim()
-      .replace(/^(thành phố|tỉnh|quận|huyện|thị xã|phường|xã|thị trấn|tp\.?|q\.?|h\.?|p\.?|tx\.?)\s+/i, '')
+      .replace(/^(thành phố|tỉnh|quận|huyện|thị xã|phường|xã|thị trấn|tp\.?|q\.?|h\.?|p\.?|tx\.?|tt\.?)\s+/i, '')
       .trim();
+  };
+
+  const isStreetSegment = (str) => {
+    const norm = stripAccents(str);
+    const normNoCity = norm.replace(/\b(?:thanh\s*pho|tp)\b/gi, '').trim();
+    if (/\b(?:so|nha|ngo|ngach|hem|kiet|duong|pho|to|thon|xom|ap|ban|cum|toa|chung\s*cu|kdt|khu\s*do\s*thi|can\s*ho|lo|tang|phong|km)\b/i.test(normNoCity)) {
+      return true;
+    }
+    if (/^\d+[a-z]?[\/\.-]?/i.test(normNoCity)) {
+      return true;
+    }
+    return false;
   };
 
   const escapeReg = (str) => {
@@ -55,36 +76,80 @@
       }
 
       const uniqueSegments = [];
-      const seenCores = new Set();
       const seenRaw = new Set();
+      const seenAdminUnits = []; // { coreNorm, type, isStreet }
+      let seenProvince = false;
+      const TERMINAL_CITIES = new Set(['ho chi minh', 'ha noi', 'da nang', 'hai phong', 'can tho']);
 
       for (let i = 0; i < rawSegments.length; i++) {
         const seg = rawSegments[i];
         const segNorm = stripAccents(seg);
-        const coreName = getCoreAdminName(seg);
-        const coreNorm = stripAccents(coreName);
 
         if (seenRaw.has(segNorm)) continue;
 
-        if (coreNorm.length >= 3 && !/^\d+$/.test(coreNorm)) {
-          if (seenCores.has(coreNorm)) {
-            continue;
-          }
-          let isContained = false;
-          for (const prev of seenCores) {
-            if (prev === coreNorm || (prev.length >= 4 && coreNorm.length >= 4 && (prev.includes(coreNorm) || coreNorm.includes(prev)))) {
-              isContained = true;
-              break;
+        const isStreet = isStreetSegment(seg);
+        const adminType = getAdminType(seg);
+        const coreName = getCoreAdminName(seg);
+        const coreNorm = stripAccents(coreName);
+
+        // Bỏ qua các đơn vị hành chính xuất hiện phía sau Tỉnh/TP trực thuộc Trung Ương
+        // (Khắc phục triệt để hiện tượng lồng ghép chuỗi từ dropdown bưu cục hoặc parse lặp)
+        if (seenProvince && !isStreet && (adminType === 'ward' || adminType === 'district' || adminType === 'city' || adminType === 'province')) {
+          continue;
+        }
+
+        // Bỏ qua phân đoạn hành chính nếu đã nằm trọn vẹn trong một phân đoạn phía trước
+        if (!isStreet && adminType !== 'none' && uniqueSegments.some(prev => stripAccents(prev).includes(segNorm))) {
+          continue;
+        }
+
+        if (coreNorm.length >= 2 && !/^\d+$/.test(coreNorm)) {
+          const isDuplicate = seenAdminUnits.some(prev => {
+            if (prev.coreNorm !== coreNorm) return false;
+
+            // Nếu một trong hai là đường phố/số nhà -> KHÔNG coi là trùng lặp hành chính
+            if (prev.isStreet || isStreet) return false;
+
+            // Thành phố thuộc tỉnh vs Tỉnh cùng tên: Chỉ hợp lệ nếu TP đứng TRƯỚC Tỉnh (vd: TP Bắc Ninh, Tỉnh Bắc Ninh)
+            // Tuyệt đối không hợp lệ nếu Tỉnh đứng trước TP (vd: Tỉnh Đồng Nai, Thành Phố Đồng Nai -> trùng lặp)
+            if (prev.type === 'city' && adminType === 'province') {
+              const PROVINCES_WITH_SAME_NAME_CITY = new Set([
+                'bac ninh', 'bac giang', 'cao bang', 'ha giang', 'hai duong', 'lang son',
+                'ninh binh', 'thai binh', 'thai nguyen', 'tuyen quang', 'yen bai', 'ben tre',
+                'ca mau', 'soc trang', 'tra vinh', 'vinh long', 'kon tum', 'quang ngai', 'tay ninh'
+              ]);
+              if (PROVINCES_WITH_SAME_NAME_CITY.has(coreNorm)) {
+                return false;
+              }
             }
-          }
-          if (isContained) {
+
+            // Phường/Thị trấn vs Quận/Huyện/Thị xã cùng tên (vd: Phường Phú Mỹ vs Thị xã Phú Mỹ, TT Thường Tín vs Huyện Thường Tín) -> Hợp lệ
+            if ((prev.type === 'ward' && (adminType === 'district' || adminType === 'city')) ||
+                ((prev.type === 'district' || prev.type === 'city') && adminType === 'ward')) {
+              return false;
+            }
+
+            // Quận/Huyện vs Tỉnh cùng tên (vd: Huyện Tây Ninh vs Tỉnh Tây Ninh) -> Hợp lệ
+            if ((prev.type === 'district' && adminType === 'province') || (prev.type === 'province' && adminType === 'district')) {
+              return false;
+            }
+
+            // Cùng loại tiền tố hoặc một bên không có tiền tố -> Thực sự trùng lặp
+            return true;
+          });
+
+          if (isDuplicate) {
             continue;
           }
-          seenCores.add(coreNorm);
+
+          seenAdminUnits.push({ coreNorm, type: adminType, isStreet });
         }
 
         seenRaw.add(segNorm);
         uniqueSegments.push(seg);
+        if (!isStreet && (adminType === 'province' || (adminType === 'city' && TERMINAL_CITIES.has(coreNorm)))) {
+          seenProvince = true;
+        }
       }
 
       // 3. Ghép lại
@@ -120,10 +185,15 @@
           const core = getCoreAdminName(unit);
           street = street.replace(new RegExp('[,\\s]*' + escapeReg(unit) + '[,\\s]*$', 'i'), '').trim();
           if (core && core.length >= 2) {
-            street = street.replace(new RegExp('[,\\s]*(?:thành phố|tỉnh|quận|huyện|thị xã|phường|xã|thị trấn|tp\\.?|q\\.?|h\\.?|p\\.?|tx\\.?\\s*)?\\s*' + escapeReg(core) + '[,\\s]*$', 'i'), '').trim();
+            const candidate = street.replace(new RegExp('[,\\s]*(?:thành phố|tỉnh|quận|huyện|thị xã|phường|xã|thị trấn|tp\\.?|q\\.?|h\\.?|p\\.?|tx\\.?\\s*)?\\s*' + escapeReg(core) + '[,\\s]*$', 'i'), '').trim();
+            // Không cắt nếu sau khi cắt street bị cụt lủn thành từ loại đường (vd: "Số 45 Đại lộ", "Đường", "Phố")
+            const isTruncatedStreetPrefix = /^(?:(?:số\s*)?\d+[a-z]?[\/\.-]?\d*\s+)?(?:đại\s*lộ|dai\s*lo|đường|duong|phố|pho|ngõ|ngo|ngách|ngach|hẻm|hem|kiệt|kiet)\s*$/i.test(candidate);
+            if (!isTruncatedStreetPrefix) {
+              street = candidate;
+            }
           }
         });
-        street = street.replace(/[,\\s]+(?:phường|xã|thị trấn|quận|huyện|thị xã|tỉnh|thành phố|tp\\.?|q\\.?|h\\.?|p\\.?|tx\\.?)[,\\s]*$/i, '').trim();
+        street = street.replace(/[\s,]+(?:phường|phuong|xã|xa|thị trấn|thi tran|quận|quan|huyện|huyen|thị xã|thi xa|tỉnh|tinh|thành phố|thanh pho|tp\.?|q\.?|h\.?|p\.?|tx\.?)[\s,]*$/i, '').trim();
         street = street.replace(/,\s*$/, '').trim();
       }
 

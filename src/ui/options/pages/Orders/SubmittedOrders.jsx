@@ -237,38 +237,32 @@ export default function SubmittedOrders() {
           rows = await globalThis.SupabaseCloud.fetchSubmittedOrders(targetShopId);
           cloudLoaded = true;
         } catch (scErr) {
-          console.warn('[SubmittedOrders] SupabaseCloud.fetchSubmittedOrders failed, trying direct fetch:', scErr);
+          console.debug('[SubmittedOrders] SupabaseCloud.fetchSubmittedOrders offline/fallback:', scErr?.message || scErr);
         }
       }
 
       // Fallback: fetch trực tiếp nếu SupabaseCloud chưa sẵn sàng
       if (!cloudLoaded) {
-        const config = typeof globalThis.SupabaseCloud !== 'undefined' ? await globalThis.SupabaseCloud.loadConfig().catch(() => null) : null;
+        try {
+          const config = typeof globalThis.SupabaseCloud !== 'undefined' ? await globalThis.SupabaseCloud.loadConfig().catch(() => null) : null;
 
-        if (config?.url && config?.anonKey) {
-          const isJwt = typeof sess?.access_token === 'string' && sess.access_token.split('.').length === 3;
-          const headers = {
-            'apikey': config.anonKey,
-            'Authorization': `Bearer ${isJwt ? sess.access_token : config.anonKey}`,
-            'Content-Type': 'application/json'
-          };
-          const base = `${String(config.url).replace(/\/$/, '')}/rest/v1/`;
-          const shopFilter = targetShopId ? `shop_id=eq.${encodeURIComponent(targetShopId)}&` : '';
+          if (config?.url && config?.anonKey && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+            const isJwt = typeof sess?.access_token === 'string' && sess.access_token.split('.').length === 3;
+            const headers = {
+              'apikey': config.anonKey,
+              'Authorization': `Bearer ${isJwt ? sess.access_token : config.anonKey}`,
+              'Content-Type': 'application/json'
+            };
+            const base = `${String(config.url).replace(/\/$/, '')}/rest/v1/`;
+            const shopFilter = targetShopId ? `shop_id=eq.${encodeURIComponent(targetShopId)}&` : '';
 
-          const res = await fetch(`${base}submitted_orders?${shopFilter}order=submitted_at.desc&limit=1000&select=*`, { headers });
-          if (res.ok) {
-            rows = await res.json();
-            cloudLoaded = true;
-          } else {
-            const errText = await res.text().catch(() => '');
-            let msg = `HTTP ${res.status}: ${res.statusText}`;
-            try {
-              const errObj = JSON.parse(errText);
-              msg = errObj.message || errObj.hint || msg;
-            } catch (_) {}
-            throw new Error(`Không thể tải dữ liệu đơn từ Supabase Cloud (${msg})`);
+            const res = await fetch(`${base}submitted_orders?${shopFilter}order=submitted_at.desc&limit=1000&select=*`, { headers }).catch(() => null);
+            if (res && res.ok) {
+              rows = await res.json().catch(() => []);
+              cloudLoaded = true;
+            }
           }
-        }
+        } catch (_) {}
       }
 
       let cloudData = (Array.isArray(rows) ? rows : []).map(o => {
@@ -389,16 +383,14 @@ export default function SubmittedOrders() {
         }).catch(() => {});
       }
     } catch (err) {
-      console.error('[SubmittedOrders] Load failed:', err);
-      if (!silent) {
-        setError(err.message || 'Không thể tải danh sách đơn từ Supabase Cloud.');
-      }
-
-      // Fallback hiển thị dữ liệu lưu tạm nếu có
+      console.debug('[SubmittedOrders] Cloud load offline/notice:', err?.message || err);
+      // Fallback hiển thị dữ liệu lưu tạm local
       try {
         const localBackup = typeof OrderStorage !== 'undefined' ? await OrderStorage.getSubmittedOrders().catch(() => []) : [];
         if (Array.isArray(localBackup) && localBackup.length > 0) {
           setOrders(localBackup.map(l => ({ ...l, isCloud: false })));
+        } else if (!silent) {
+          setOrders([]);
         }
       } catch (_) {}
     } finally {

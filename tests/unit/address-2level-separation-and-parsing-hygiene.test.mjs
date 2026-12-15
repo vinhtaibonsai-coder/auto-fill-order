@@ -135,3 +135,79 @@ Cod 0đ`;
   assert.doesNotMatch(address.ward, /705|Việt Hưng/i);
   assert.match(address.street, /P705/i, 'số phòng P705 phải nằm trong phần đường/địa chỉ chi tiết');
 });
+
+test('Bác sĩ Tuấn Hùng - Định Công Thượng: Phường Định Công không bị nuốt bởi Định Công Thượng', async () => {
+  const rawOrder = `Bác sĩ Tuấn Hùng
+Số 2b ngõ 18 ngách 61 định công thượng - phường định công - TP Hà Nội
+0378003727
+E80.370
+Cod 550k`;
+
+  const parsedOrder = globalThis.OrderProcessor.parse(rawOrder);
+  assert.equal(parsedOrder.name, 'Bác sĩ Tuấn Hùng');
+  assert.equal(parsedOrder.phone, '0378003727');
+  assert.equal(parsedOrder.orderCode, 'E80.370');
+  assert.equal(parsedOrder.codAmount, 550000);
+
+  const addrResult = await globalThis.AddressEngine.process(parsedOrder.address);
+  assert.equal(addrResult.province, 'Thành phố Hà Nội');
+  assert.equal(addrResult.ward, 'Phường Định Công', 'Phường phải là Phường Định Công, không bị mất do Định Công Thượng');
+  assert.ok(addrResult.fullAddress.includes('Phường Định Công'), 'fullAddress phải chứa Phường Định Công');
+  assert.match(addrResult.street, /Định Công Thượng/i);
+});
+
+test('Gà tươi mạnh hoạch - Vĩnh Khúc - Văn Giang - Hưng Yên: Không bị cắt thành Gà Tư và không gộp mù sang Cần Thơ', async () => {
+  const rawOrder = `Gà tươi mạnh hoạch - cầu mới - vĩnh khúc - văn giang - hưng yên 0966889638
+david nguyễn ( acc diem huong ) 
+e120.448
+cod 430k`;
+
+  const parsedOrder = globalThis.OrderProcessor.parse(rawOrder);
+  assert.equal(parsedOrder.name, 'david nguyễn');
+  assert.equal(parsedOrder.phone, '0966889638');
+  assert.equal(parsedOrder.orderCode, 'e120.448');
+  assert.equal(parsedOrder.codAmount, 430000);
+  assert.match(parsedOrder.address, /vĩnh khúc/i, 'Địa chỉ thô phải chứa Vĩnh Khúc');
+  assert.doesNotMatch(parsedOrder.address, /^Gà Tư$/i, 'Địa chỉ không bị cắt cụt thành Gà Tư');
+
+  const addrResult = await globalThis.AddressEngine.process(parsedOrder.address);
+  assert.equal(addrResult.province, 'Tỉnh Hưng Yên', 'Tỉnh phải là Tỉnh Hưng Yên, không được thành Cần Thơ');
+  assert.equal(addrResult.district, 'Huyện Văn Giang', 'Huyện phải là Huyện Văn Giang');
+  assert.equal(addrResult.ward, 'Vĩnh Khúc', 'Xã/Phường phải là Vĩnh Khúc');
+  assert.match(addrResult.street, /Gà Tươi/i, 'Phần đường phải giữ nguyên Gà Tươi');
+
+  // Kiểm tra resolveTwoLevel không bị gộp mù về Cần Thơ khi tỉnh rỗng
+  const emptyProvRes = await globalThis.AddressRules.resolveTwoLevel('Gà Tư', '', '');
+  assert.notEqual(emptyProvRes.province, 'Thành phố Cần Thơ', 'Tỉnh rỗng tuyệt đối không được gộp mù về Cần Thơ');
+  assert.equal(emptyProvRes.province, '', 'Tỉnh rỗng phải giữ nguyên rỗng');
+});
+
+test('Số nhà kiệt/hẻm có dấu gạch chéo như k18/h30/02 không bị biến thành Huyện 30/02', async () => {
+  const rawOrder = `0903520727
+k18/h30/02 phan kế bính,hải châu ,tp đà nẵng
+khoa nguyễn ( acc nhựt lũa )
+e160.01+1 cành
+cod 1tr5`;
+
+  const parsedOrder = globalThis.OrderProcessor.parse(rawOrder);
+  assert.equal(parsedOrder.phone, '0903520727');
+  assert.equal(parsedOrder.name, 'khoa nguyễn');
+  assert.equal(parsedOrder.orderCode, 'e160.01');
+  assert.equal(parsedOrder.codAmount, 1500000);
+
+  const norm = globalThis.AddressNormalizer.normalize('k18/h30/02 phan kế bính,hải châu ,tp đà nẵng');
+  assert.match(norm, /^k18\/h30\/02\b/i);
+  assert.doesNotMatch(norm, /huyện/i);
+
+  const address = await globalThis.AddressEngine.process(parsedOrder.address);
+  assert.equal(address.province, 'Thành phố Đà Nẵng');
+  assert.equal(address.ward, 'Phường Hải Châu');
+  assert.equal(address.street, 'K18/H30/02 Phan Kế Bính');
+  assert.equal(address.fullAddress, 'K18/H30/02 Phan Kế Bính, Phường Hải Châu, Thành phố Đà Nẵng');
+
+  assert.match(globalThis.AddressNormalizer.normalize('17h, 12a/3b Lê Lợi'), /17h.*12a\/3b/i);
+  assert.match(globalThis.AddressNormalizer.normalize('10 x 20 cm, Xã Vĩnh Khúc'), /10 x 20 cm/i);
+  assert.equal(globalThis.AddressNormalizer.normalize('p12/q10/hcm'), 'phường 12, quận 10, hcm');
+  assert.equal(globalThis.AddressNormalizer.normalize('xóm vực/vân từ/ chuyên mỹ/ hà nội'), 'xóm vực, vân từ, chuyên mỹ, hà nội');
+  assert.equal(globalThis.AddressNormalizer.normalize('h. đông anh, x. vân từ, q.1, tp.hcm'), 'huyện đông anh, xã vân từ, quận 1, thành phố hcm');
+});

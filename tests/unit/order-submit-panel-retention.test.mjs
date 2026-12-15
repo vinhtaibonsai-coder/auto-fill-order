@@ -18,11 +18,15 @@ test('Order Submit Panel Clear and Create New Order Clear Rule', () => {
     'setupAutoSaveOnSubmit must call handleClearOrder(true) upon successful order creation to prevent duplicate alerts'
   );
 
-  // 2. Invariant: Review modal approval MUST clear order data on panel
-  assert.match(
-    contentJs,
-    /approval\.confirmed[\s\S]*?handleClearOrder\(true\)/,
-    'handleCarrierSubmitClick must call handleClearOrder(true) when order is approved'
+  // 2. Invariant: Review modal approval MUST NOT prematurely clear order data on panel before carrier creation
+  const handleClickMatch = contentJs.match(/async function handleCarrierSubmitClick[\s\S]*?\n    function scanAndHookButtons/);
+  assert.ok(handleClickMatch, 'handleCarrierSubmitClick function must exist');
+  const handleClickBlock = handleClickMatch[0];
+
+  assert.doesNotMatch(
+    handleClickBlock,
+    /handleClearOrder/,
+    'handleCarrierSubmitClick must NOT call handleClearOrder prematurely before carrier submission confirms'
   );
 
   // 3. Invariant: Click listener must listen in capture phase for "Tạo đơn hàng mới"

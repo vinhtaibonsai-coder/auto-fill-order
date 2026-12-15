@@ -155,20 +155,62 @@ const ShopService = {
           const effectiveActive = (currentValid ? currentActive : localShops[0]) || null;
           if (effectiveActive) {
             const activeCloud = cloudShops.find(s => String(s.id) === String(effectiveActive.id)) || effectiveActive;
-            const pkgWeight = Number(activeCloud.default_package_weight) || 0;
-            if (pkgWeight > 0) {
-              const pkgWeightKg = pkgWeight >= 10 ? (pkgWeight / 1000) : pkgWeight;
+
+            // 1. Đồng bộ cấu hình mặc định đơn hàng (order_defaults) từ Cloud xuống Storage
+            const cloudDefaults = activeCloud.order_defaults;
+            let cloudJtWeight = null;
+            let cloudVnpWeight = null;
+            if (cloudDefaults && typeof cloudDefaults === 'object') {
+              if (cloudDefaults.defaultWeightKg !== undefined && Number(cloudDefaults.defaultWeightKg) > 0) {
+                cloudJtWeight = Number(cloudDefaults.defaultWeightKg);
+              }
+              if (cloudDefaults.defaultWeight !== undefined && Number(cloudDefaults.defaultWeight) > 0) {
+                cloudVnpWeight = Number(cloudDefaults.defaultWeight);
+              }
               if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
                 chrome.storage.local.set({
-                  default_package_weight: pkgWeight,
-                  default_weight_vnpost: pkgWeight,
+                  order_default_settings: cloudDefaults,
+                  default_goods_name: cloudDefaults.defaultItemName || cloudDefaults.defaultGoodsName || '',
+                  ...(cloudJtWeight ? { default_weight_jt: cloudJtWeight } : {}),
+                  ...(cloudVnpWeight ? { default_weight_vnpost: cloudVnpWeight } : {}),
+                  draft_queue_enabled: cloudDefaults.showDraftQueue ?? true
+                }, () => {});
+              }
+              try {
+                localStorage.setItem('order_default_settings', JSON.stringify(cloudDefaults));
+                if (cloudDefaults.defaultItemName) localStorage.setItem('default_goods_name', cloudDefaults.defaultItemName);
+                if (cloudJtWeight) localStorage.setItem('default_weight_jt', String(cloudJtWeight));
+                if (cloudVnpWeight) localStorage.setItem('default_weight_vnpost', String(cloudVnpWeight));
+                if (cloudDefaults.showDraftQueue !== undefined) localStorage.setItem('draft_queue_enabled', String(cloudDefaults.showDraftQueue));
+              } catch (_) {}
+            }
+
+            // 2. Đồng bộ trọng lượng bưu phẩm mặc định (default_package_weight)
+            const pkgWeight = Number(activeCloud.default_package_weight) || 0;
+            if (pkgWeight > 0 || (cloudJtWeight && cloudJtWeight > 0)) {
+              let pkgWeightKg = pkgWeight >= 10 ? (pkgWeight / 1000) : pkgWeight;
+              // Nếu cloudDefaults có cấu hình riêng (vd: 5kg) và pkgWeight là giá trị mặc định hệ thống 500g, ưu tiên cloudDefaults
+              if (cloudJtWeight && cloudJtWeight !== 0.2 && (pkgWeight === 500 || pkgWeightKg === 0.5 || !pkgWeight)) {
+                pkgWeightKg = cloudJtWeight;
+              }
+              const vnpWeight = (cloudVnpWeight && cloudVnpWeight !== 200 && (pkgWeight === 500 || pkgWeight === 200 || !pkgWeight))
+                ? cloudVnpWeight
+                : (pkgWeight >= 10 ? pkgWeight : Math.round(pkgWeight * 1000));
+              const effectivePkgGram = (cloudJtWeight && cloudJtWeight !== 0.2 && (pkgWeight === 500 || !pkgWeight))
+                ? Math.round(cloudJtWeight * 1000)
+                : (pkgWeight || vnpWeight);
+
+              if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+                chrome.storage.local.set({
+                  default_package_weight: effectivePkgGram,
+                  default_weight_vnpost: vnpWeight,
                   default_weight_jt: pkgWeightKg,
                   default_package_note: activeCloud.default_package_note || ''
                 }, () => {});
               }
               try {
-                localStorage.setItem('default_package_weight', String(pkgWeight));
-                localStorage.setItem('default_weight_vnpost', String(pkgWeight));
+                localStorage.setItem('default_package_weight', String(effectivePkgGram));
+                localStorage.setItem('default_weight_vnpost', String(vnpWeight));
                 localStorage.setItem('default_weight_jt', String(pkgWeightKg));
                 if (activeCloud.default_package_note) localStorage.setItem('default_package_note', activeCloud.default_package_note);
               } catch (_) {}

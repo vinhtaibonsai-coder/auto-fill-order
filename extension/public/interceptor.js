@@ -4,6 +4,41 @@
 
   console.log('[Auto Fill] Interceptor loaded into MAIN world.');
 
+  // Lắng nghe điều hướng SPA (Vue Router / Angular Router) trong Main World
+  try {
+    const _origPushState = history.pushState;
+    const _origReplaceState = history.replaceState;
+
+    if (_origPushState && !history.__af_spa_hooked) {
+      history.pushState = function(...args) {
+        let res;
+        // Chromium emits a console warning if pushState is invoked in a trivial session history context
+        // (such as during speculative prerendering: document.prerendering === true).
+        // In this context, Chromium forces it to behave as replaceState anyway. Calling replaceState directly
+        // avoids the noisy browser warning being reported to chrome://extensions.
+        if (typeof document !== 'undefined' && document.prerendering && _origReplaceState) {
+          res = _origReplaceState.apply(this, args);
+        } else {
+          res = _origPushState.apply(this, args);
+        }
+        try { window.dispatchEvent(new CustomEvent('__af_spa_route_change__')); } catch (_) {}
+        try { window.postMessage({ type: 'AF_SPA_ROUTE_CHANGE', url: window.location.href }, '*'); } catch (_) {}
+        return res;
+      };
+      history.__af_spa_hooked = true;
+    }
+
+    if (_origReplaceState && !history.__af_spa_replace_hooked) {
+      history.replaceState = function(...args) {
+        const res = _origReplaceState.apply(this, args);
+        try { window.dispatchEvent(new CustomEvent('__af_spa_route_change__')); } catch (_) {}
+        try { window.postMessage({ type: 'AF_SPA_ROUTE_CHANGE', url: window.location.href }, '*'); } catch (_) {}
+        return res;
+      };
+      history.__af_spa_replace_hooked = true;
+    }
+  } catch (_) {}
+
   function isCarrierTrackingCode(code) {
     if (!code) return false;
     const s = String(code).trim();
@@ -14,11 +49,17 @@
     const vnpostRegex2 = /^C\d{9,13}VN$/i;
     const vnpostRegex3 = /^MP\d{8,12}VN$/i;
     
-    // J&T tracking code patterns
-    const jtRegex = /^8\d{11,14}$/i;
-    const jtRegex2 = /^jt\d{10,14}$/i;
+    // J&T tracking code patterns: 8..., jt..., jnt..., hoặc chuỗi 12-15 chữ số
+    const jtRegex = /^8\d{10,14}$/i;
+    const jtRegex2 = /^jt\d{9,14}$/i;
+    const jtRegex3 = /^jnt\d{9,14}$/i;
+    const jtRegex4 = /^\d{12,15}$/;
+
+    // Viettel Post tracking code patterns: VTP... hoặc chuỗi 10-13 chữ số không bắt đầu bằng 0
+    const vtpRegex = /^VTP[A-Z0-9]{8,14}$/i;
+    const vtpNumRegex = /^[1-9]\d{9,12}$/;
     
-    return vnpostRegex.test(s) || vnpostRegex2.test(s) || vnpostRegex3.test(s) || jtRegex.test(s) || jtRegex2.test(s);
+    return vnpostRegex.test(s) || vnpostRegex2.test(s) || vnpostRegex3.test(s) || jtRegex.test(s) || jtRegex2.test(s) || jtRegex3.test(s) || jtRegex4.test(s) || vtpRegex.test(s) || vtpNumRegex.test(s);
   }
 
   function extractTrackingCode(body) {
@@ -32,6 +73,12 @@
       body.trackingCode,
       body.maVanDon,
       body.shipmentNumber,
+      body.billCode,
+      body.waybillNo,
+      body.txlogisticId,
+      body.ORDER_NUMBER,
+      body.orderNumber,
+      body.ORDER_CODE,
       body.itemCode,
       body.barcode,
       body.orderId,
@@ -49,13 +96,21 @@
       d?.id,
       d?.waybillNo,
       d?.billCode,
+      d?.txlogisticId,
+      d?.ORDER_NUMBER,
+      d?.orderNumber,
+      d?.ORDER_CODE,
       firstItem?.itemCode,
       firstItem?.trackingCode,
       firstItem?.maVanDon,
       firstItem?.shipmentNumber,
       firstItem?.orderCode,
       firstItem?.waybillNo,
-      firstItem?.billCode
+      firstItem?.billCode,
+      firstItem?.txlogisticId,
+      firstItem?.ORDER_NUMBER,
+      firstItem?.orderNumber,
+      firstItem?.ORDER_CODE
     ];
     
     for (let c of candidates) {
@@ -64,10 +119,14 @@
       }
     }
     
-    // Deep search in nested objects for VNPost / J&T specific structures
+    // Deep search in nested objects for VNPost / J&T / Viettel Post specific structures
     try {
       const str = typeof body === 'string' ? body : JSON.stringify(body);
-      const codeMatch = str.match(/\b([A-Z]{2}\d{9,13}VN|C\d{9,13}VN|MP\d{8,12}VN|E[A-Z]\d{8,12}VN|8\d{11,14})\b/i);
+      const vtpFieldMatch = str.match(/"ORDER_NUMBER"\s*:\s*"?([1-9]\d{9,14})"?/);
+      if (vtpFieldMatch && vtpFieldMatch[1]) {
+        return vtpFieldMatch[1].trim();
+      }
+      const codeMatch = str.match(/\b([A-Z]{2}\d{9,13}VN|C\d{9,13}VN|MP\d{8,12}VN|E[A-Z]\d{8,12}VN|VTP[A-Z0-9]{8,14}|8\d{10,14}|jt\d{9,14}|jnt\d{9,14}|\d{12,15})\b/i);
       if (codeMatch && codeMatch[1]) {
         return codeMatch[1].trim();
       }
@@ -112,9 +171,6 @@
             return;
           }
 
-          // Trích xuất chi tiết người nhận trực tiếp từ payload gửi đi của Web bưu điện (chống form reset làm mất địa chỉ)
-          const payloadDetails = extractOrderDetailsFromRequest(reqBody);
-
           // Chống gửi trùng lặp nhiều sự kiện trong thời gian ngắn (5 giây)
           const eventKey = 'track_' + trackingCode;
           const now = Date.now();
@@ -127,12 +183,15 @@
           }
           window.__AF_LAST_EVENTS__.set(eventKey, now);
 
+          // BẢO MẬT P0: Tuyệt đối không gửi PII (Tên, SĐT, Địa chỉ, COD) qua postMessage.
+          // Chỉ gửi mã vận đơn; thông tin đơn hàng content script đã nắm trong parsedDataStore.
+          const targetOrigin = (window.location && window.location.origin) ? window.location.origin : '*';
           window.postMessage({
             type: 'AF_ORDER_CREATED',
             trackingCode: trackingCode,
             url: url,
-            payloadDetails: payloadDetails
-          }, '*');
+            timestamp: now
+          }, targetOrigin);
         }
       }
     } catch (err) {
@@ -193,24 +252,29 @@
     };
   }
 
-  // Intercept fetch
+  // Intercept fetch — chỉ clone và xử lý response khi là request POST liên quan đến tạo đơn hàng
   const origFetch = window.fetch;
   window.fetch = async function(...args) {
     const response = await origFetch.apply(this, args);
     try {
-      const clone = response.clone();
-      const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url ? args[0].url : '');
       const method = (args[1] && args[1].method ? args[1].method : 'GET').toUpperCase();
-      const reqBody = (args[1] && args[1].body) ? args[1].body : null;
-      
-      clone.text().then(bodyText => {
-        handleInterceptedResponse(url, method, response.status, bodyText, reqBody);
-      }).catch(() => {});
+      if (method === 'POST') {
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url ? args[0].url : '');
+        const u = url.toLowerCase();
+        if ((u.includes('order') || u.includes('shipment') || u.includes('delivery') || u.includes('create')) &&
+            !u.includes('list') && !u.includes('query') && !u.includes('search') && !u.includes('page') && !u.includes('history')) {
+          const reqBody = (args[1] && args[1].body) ? args[1].body : null;
+          const clone = response.clone();
+          clone.text().then(bodyText => {
+            handleInterceptedResponse(url, method, response.status, bodyText, reqBody);
+          }).catch(() => {});
+        }
+      }
     } catch (e) {}
     return response;
   };
 
-  // Intercept XMLHttpRequest
+  // Intercept XMLHttpRequest — chỉ hook load event khi là POST request tạo đơn
   const origXhrOpen = XMLHttpRequest.prototype.open;
   const origXhrSend = XMLHttpRequest.prototype.send;
 
@@ -221,14 +285,18 @@
   };
 
   XMLHttpRequest.prototype.send = function(...args) {
-    const reqBody = args[0] || null;
-    this.addEventListener('load', function() {
-      try {
-        const status = this.status;
-        const responseText = this.responseText;
-        handleInterceptedResponse(this._afUrl, this._afMethod, status, responseText, reqBody);
-      } catch(e) {}
-    });
+    if (this._afMethod === 'POST') {
+      const u = (this._afUrl || '').toLowerCase();
+      if ((u.includes('order') || u.includes('shipment') || u.includes('delivery') || u.includes('create')) &&
+          !u.includes('list') && !u.includes('query') && !u.includes('search') && !u.includes('page') && !u.includes('history')) {
+        const reqBody = args[0] || null;
+        this.addEventListener('load', function() {
+          try {
+            handleInterceptedResponse(this._afUrl, this._afMethod, this.status, this.responseText, reqBody);
+          } catch(e) {}
+        });
+      }
+    }
     return origXhrSend.apply(this, args);
   };
 })();

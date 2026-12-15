@@ -81,6 +81,21 @@
       });
     }
 
+    _sanitizeData(obj) {
+      if (!obj) return obj;
+      try {
+        const str = typeof obj === 'string' ? obj : JSON.stringify(obj);
+        const redacted = str
+          .replace(/(?:api_key|apiKey|gsk_[a-zA-Z0-9]+|Bearer\s+[a-zA-Z0-9\-\._~+\/]+)/gi, '[REDACTED_SECRET]')
+          .replace(/(?:\+84|0)(?:3|5|7|8|9)\d{8}\b/g, '[REDACTED_PHONE]')
+          .replace(/"(phone|receiverPhone|customerPhone)":\s*"[^"]+"/gi, '"$1":"[REDACTED_PHONE]"')
+          .replace(/"(address|receiverAddress|fullAddress|street)":\s*"[^"]+"/gi, '"$1":"[REDACTED_ADDRESS]"');
+        return typeof obj === 'string' ? redacted : JSON.parse(redacted);
+      } catch (_) {
+        return { redacted: true };
+      }
+    }
+
     /**
      * Ghi nhận một bản ghi Audit/Operation Log chuẩn
      */
@@ -96,6 +111,7 @@
       const deviceName = await this._getDeviceName();
 
       const safeMessage = String(message || '').replace(/(api_key|gsk_[a-zA-Z0-9]+|Bearer\s+[a-zA-Z0-9\-\._~+\/]+)/g, '[REDACTED_SECRET]');
+      const cleanMetadata = this._sanitizeData(metadata);
       
       const logEntry = {
         id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'log_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
@@ -107,7 +123,7 @@
         category,
         level,
         message: safeMessage,
-        metadata: typeof metadata === 'object' ? metadata : { raw: String(metadata) },
+        metadata: typeof cleanMetadata === 'object' ? cleanMetadata : { raw: String(cleanMetadata) },
         created_at: new Date().toISOString()
       };
 
@@ -276,7 +292,7 @@
       console.error(`[Auto Fill Order] ${message}`, ...args);
       let context = '';
       try {
-        context = args.map(a => (a instanceof Error ? (a.stack || a.message) : (typeof a === 'object' ? JSON.stringify(a) : String(a)))).join(' ');
+        context = args.map(a => (a instanceof Error ? (a.stack || a.message) : (typeof a === 'object' ? JSON.stringify(this._sanitizeData(a)) : String(a)))).join(' ');
       } catch (e) {
         context = e.message;
       }

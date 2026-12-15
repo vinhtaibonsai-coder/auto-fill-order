@@ -74,13 +74,30 @@ assert.equal(p4.codExplicitZero, true);
 assert.notEqual(p4.name, 'Cod');
 assert.match(p4.address, /huỳnh tịnh của/i);
 
-// Bulk splitting test: All 4 orders pasted together
+// Case 5: Order with inline phone/address on line 1, full name with ( acc ... ) on line 2
+const raw5 = `Việt, 0911663995, 202 Đinh Tiên Hoàng, tổ 37 phường Hoà Bình, tỉnh Phú Thọ
+trần quốc việt ( acc kim sa tùng )
+e135.20
+cod 800k`;
+
+const p5 = OrderProcessor.parse(raw5);
+assert.equal(p5.name, 'trần quốc việt', 'Must extract full Vietnamese name from line 2 rather than informal single-word prefix with comma');
+assert.equal(p5.phone, '0911663995');
+assert.equal(p5.orderCode, 'e135.20');
+assert.equal(p5.codAmount, 800000);
+assert.equal(p5.extraNote, 'acc kim sa tùng');
+assert.match(p5.address, /202 Đinh Tiên Hoàng/i);
+assert.match(p5.address, /phường Hoà Bình/i);
+assert.doesNotMatch(p5.address, /e135\.20/i);
+assert.doesNotMatch(p5.address, /kim sa tùng/i);
+
+// Bulk splitting test: All orders pasted together
 const bpSource = fs.readFileSync(path.join(process.cwd(), 'src/domain/parser/bulk-parser.service.js'), 'utf8');
 vm.runInNewContext(bpSource, sandbox);
 const { splitRawTextToChunks } = sandbox.BulkParserService;
 
-const rawAll = [raw1, raw2, raw3, raw4].join('\n\n');
+const rawAll = [raw1, raw2, raw3, raw4, raw5].join('\n\n');
 const chunks = splitRawTextToChunks(rawAll);
-assert.equal(chunks.length, 4, 'Must split exactly into 4 chunks');
+assert.equal(chunks.length, 5, 'Must split exactly into 5 chunks');
 
 console.log('User order parser cases unit tests passed!');

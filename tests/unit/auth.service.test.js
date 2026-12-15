@@ -11,6 +11,6 @@ describe('AuthService', () => {
     expect(typeof AuthService.login).toBe('function');
     expect(typeof AuthService.signup).toBe('function');
     expect(typeof AuthService.logout).toBe('function');
-    expect(typeof AuthService.resetPassword).toBe('function');
+    expect(typeof AuthService.isAuthenticated).toBe('function');
   });
 });

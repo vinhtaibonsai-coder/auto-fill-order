@@ -52,10 +52,19 @@
   }
 
   function getVnpostEl(id) {
-    const host = document.getElementById('vnpost-autofill-shadow-host');
-    if (host && host.shadowRoot) {
-      const el = host.shadowRoot.getElementById(id);
-      if (el) return el;
+    const root = (typeof globalThis !== 'undefined' && globalThis.__VNPOST_PANEL_ROOT__) ||
+                 (typeof getVnpostPanelRoot === 'function' ? getVnpostPanelRoot() : null) ||
+                 (document.getElementById('vnpost-autofill-shadow-host')?.shadowRoot) ||
+                 document;
+    if (root) {
+      if (typeof root.getElementById === 'function') {
+        const el = root.getElementById(id);
+        if (el) return el;
+      }
+      if (typeof root.querySelector === 'function') {
+        const el = root.querySelector('#' + id);
+        if (el) return el;
+      }
     }
     return document.getElementById(id);
   }
@@ -67,42 +76,65 @@
 
   // ─── CHỐNG TRÙNG LẶP SỰ KIỆN TẠO ĐƠN TOÀN CỤC (GLOBAL SUBMISSION GUARD) ───
   const _recentlyProcessedSubmissions = new Map();
+  let _lastGlobalSubmissionHandledAt = 0;
+  let _lastGlobalSubmissionTrackingCode = '';
 
   function isSubmissionRecentlyHandled(trackingCode, orderCode, phone, name) {
     const now = Date.now();
     for (const [k, time] of _recentlyProcessedSubmissions.entries()) {
-      if (now - time > 30000) _recentlyProcessedSubmissions.delete(k);
+      if (now - time > 35000) _recentlyProcessedSubmissions.delete(k);
     }
 
     const cleanTrack = String(trackingCode || '').trim().toLowerCase().replace(/\s+/g, '');
     const cleanOrder = String(orderCode || '').trim().toLowerCase().replace(/\s+/g, '');
     const cleanPhone = String(phone || '').replace(/\D/g, '');
-    const cleanName = String(name || '').trim().toLowerCase();
 
     const keys = [];
     if (cleanTrack && cleanTrack !== '—' && cleanTrack !== '-') keys.push('tr_' + cleanTrack);
     if (cleanOrder && cleanOrder !== '—' && cleanOrder !== '-') keys.push('oc_' + cleanOrder);
+    if (cleanPhone && cleanPhone.length >= 9 && cleanOrder && cleanOrder !== '—') {
+      keys.push('po_' + cleanPhone + '_' + cleanOrder);
+    }
 
     for (const k of keys) {
-      if (_recentlyProcessedSubmissions.has(k) && (now - _recentlyProcessedSubmissions.get(k) < 15000)) {
+      if (_recentlyProcessedSubmissions.has(k) && (now - _recentlyProcessedSubmissions.get(k) < 30000)) {
         return true;
       }
     }
+
+    // Chỉ khi hoàn toàn không có bất kỳ định danh nào (không tracking, không mã đơn, không SĐT),
+    // và vừa có 1 sự kiện xử lý trong vòng 1.5s (chống double-click cực nhanh), mới bỏ qua
+    if (!cleanTrack && !cleanOrder && (!cleanPhone || cleanPhone.length < 9)) {
+      if (now - _lastGlobalSubmissionHandledAt < 1500) {
+        return true;
+      }
+    }
+
     return false;
   }
 
-  function markSubmissionHandled(trackingCode, orderCode) {
+  function markSubmissionHandled(trackingCode, orderCode, phone) {
     const now = Date.now();
+    _lastGlobalSubmissionHandledAt = now;
     const cleanTrack = String(trackingCode || '').trim().toLowerCase().replace(/\s+/g, '');
     const cleanOrder = String(orderCode || '').trim().toLowerCase().replace(/\s+/g, '');
+    const cleanPhone = String(phone || '').replace(/\D/g, '');
     if (cleanTrack && cleanTrack !== '—' && cleanTrack !== '-') {
+      _lastGlobalSubmissionTrackingCode = cleanTrack;
       _recentlyProcessedSubmissions.set('tr_' + cleanTrack, now);
+      try { globalThis.__AF_LAST_SUBMITTED_TRACKING_CODE__ = cleanTrack; } catch (_) {}
     }
     if (cleanOrder && cleanOrder !== '—' && cleanOrder !== '-') {
       _recentlyProcessedSubmissions.set('oc_' + cleanOrder, now);
     }
+    if (cleanPhone && cleanPhone.length >= 9) {
+      _recentlyProcessedSubmissions.set('ph_' + cleanPhone, now);
+    }
   }
 
+  let _isInjecting = false;
+  let _injectingWatchdog = null;
+  let _lastInjectionTime = 0;
   async function checkUrlAndInject() {
     try {
       if (typeof chrome !== 'undefined' && chrome.runtime && !chrome.runtime.id) {
@@ -116,6 +148,13 @@
 
     const platform = getCurrentPlatform();
     if (platform) {
+      if (_isInjecting) return;
+      const now = Date.now();
+      if (now - _lastInjectionTime < 600) return;
+      _lastInjectionTime = now;
+      _isInjecting = true;
+      if (_injectingWatchdog) clearTimeout(_injectingWatchdog);
+      _injectingWatchdog = setTimeout(() => { _isInjecting = false; }, 3000);
       startObserver();
       try {
         initCarrierSubmitInterceptor(platform);
@@ -123,116 +162,140 @@
         console.warn('[checkUrlAndInject] Error initializing submit interceptor:', err);
       }
       setTimeout(async function() {
-        let isAuth = false;
         try {
-          if (typeof AuthService !== 'undefined' && typeof AuthService.isAuthenticated === 'function') {
-            isAuth = await AuthService.isAuthenticated();
-          }
-        } catch (err) {
-          if (!String(err?.message || err).includes('Extension context invalidated')) {
-            console.warn('[checkUrlAndInject] Error checking auth state:', err);
-          }
-          isAuth = false;
-        }
-
-        if (isAuth && typeof SupabaseCloud !== 'undefined' && typeof SupabaseCloud.checkDeviceRevoked === 'function') {
+          let isAuth = false;
           try {
-            const devCheck = await SupabaseCloud.checkDeviceRevoked();
-            if (devCheck && devCheck.ok && devCheck.revoked) {
-              console.warn('[checkUrlAndInject] Thiết bị này đã bị thu hồi từ Cloud. Đăng xuất.');
-              if (typeof AuthSession !== 'undefined' && typeof AuthSession.clearSession === 'function') {
-                await AuthSession.clearSession();
+            if (typeof AuthService !== 'undefined' && typeof AuthService.isAuthenticated === 'function') {
+              isAuth = await Promise.race([
+                AuthService.isAuthenticated(),
+                new Promise(resolve => setTimeout(() => resolve(false), 800))
+              ]);
+            }
+          } catch (err) {
+            if (!String(err?.message || err).includes('Extension context invalidated')) {
+              console.warn('[checkUrlAndInject] Error checking auth state:', err);
+            }
+            isAuth = false;
+          }
+
+          if (isAuth && typeof SupabaseCloud !== 'undefined' && typeof SupabaseCloud.checkDeviceRevoked === 'function') {
+            SupabaseCloud.checkDeviceRevoked().then(async (devCheck) => {
+              if (devCheck && devCheck.ok && devCheck.revoked) {
+                console.warn('[checkUrlAndInject] Thiết bị này đã bị thu hồi từ Cloud. Đăng xuất.');
+                if (typeof AuthSession !== 'undefined' && typeof AuthSession.clearSession === 'function') {
+                  await AuthSession.clearSession();
+                }
+                const panel = getVnpostEl('vnpost-autofill-panel');
+                if (panel) panel.remove();
+                if (typeof createLoginRequiredPanel === 'function') {
+                  createLoginRequiredPanel(platform, openSettingsPage);
+                }
               }
-              if (typeof window.__antigravityFloatingPanel !== 'undefined' && window.__antigravityFloatingPanel) {
-                window.__antigravityFloatingPanel.remove();
-                window.__antigravityFloatingPanel = null;
-              }
-              isAuth = false;
-            }
-          } catch (_) {}
-        }
-
-        if (!isAuth) {
-          try {
-            if (typeof createLoginRequiredPanel === 'function') {
-              createLoginRequiredPanel(platform, openSettingsPage);
-            }
-          } catch (panelErr) {
-            if (!String(panelErr?.message || panelErr).includes('Extension context invalidated')) {
-              console.warn('[checkUrlAndInject] Error creating login panel:', panelErr);
-            }
-          }
-          return;
-        }
-
-        // Check if device limit is exceeded
-        let session = null;
-        try {
-          if (typeof AuthSession !== 'undefined' && typeof AuthSession.getSession === 'function') {
-            session = await AuthSession.getSession();
-          }
-        } catch (_) {}
-
-        if (session && session.device_limit_exceeded === true) {
-          try {
-            if (typeof createDeviceLimitExceededPanel === 'function') {
-              createDeviceLimitExceededPanel(platform, session.max_devices || 5, openSettingsPage);
-            }
-          } catch (limitErr) {
-            console.warn('[checkUrlAndInject] Error creating device limit panel:', limitErr);
-          }
-          return;
-        }
-
-        globalThis.afTriggerFillForm = triggerFillForm;
-        globalThis.afHandleSaveOrder = handleSaveOrder;
-
-        // Báo danh trực tuyến qua Supabase Realtime Presence (Phương án 1: 0s lag, zero DB write)
-        if (session && !session.device_limit_exceeded) {
-          const shopId = session.active_shop_id;
-          const deviceId = session.device_id;
-          if (shopId && deviceId && typeof RealtimeService !== 'undefined' && typeof RealtimeService.trackWorkstationPresence === 'function') {
-            RealtimeService.trackWorkstationPresence(shopId, {
-              device_id: deviceId,
-              device_name: session.device_name || 'Máy trạm Kho (Chrome)',
-              staff_name: session.staff_name || session.user?.full_name || 'Nhân viên kho',
-              surface: 'CARRIER_TAB'
             }).catch(() => {});
           }
-        }
 
-        if (typeof AddressLearning !== 'undefined' && typeof AddressLearning.syncFromCloud === 'function') {
-          AddressLearning.syncFromCloud().catch(() => {});
-        }
-
-        if (typeof createInputPanel === 'function') {
-          try {
-            createInputPanel(
-              platform,
-              handleHybridParsing,
-              triggerFillForm,
-              handleClearOrder,
-              handleAiAddressClick,
-              openSettingsPage,
-              updateParsedField,
-              handleSaveOrder
-            );
-            if (globalThis.parsedDataStore && typeof displayParsedData === 'function') {
-              displayParsedData(globalThis.parsedDataStore);
+          if (!isAuth) {
+            try {
+              if (typeof createLoginRequiredPanel === 'function') {
+                createLoginRequiredPanel(platform, openSettingsPage);
+              }
+            } catch (panelErr) {
+              if (!String(panelErr?.message || panelErr).includes('Extension context invalidated')) {
+                console.warn('[checkUrlAndInject] Error creating login panel:', panelErr);
+              }
             }
-          } catch (inputPanelErr) {
-            console.warn('[checkUrlAndInject] Error creating input panel:', inputPanelErr);
+            return;
           }
-        } else {
-          console.log('[checkUrlAndInject] React Panel is taking over. No vanilla UI injected.');
+
+          // Check if device limit is exceeded
+          let session = null;
+          try {
+            if (typeof AuthSession !== 'undefined' && typeof AuthSession.getSession === 'function') {
+              session = await Promise.race([
+                AuthSession.getSession(),
+                new Promise(resolve => setTimeout(() => resolve(null), 500))
+              ]);
+            }
+          } catch (_) {}
+
+          if (session && session.device_limit_exceeded === true) {
+            try {
+              if (typeof createDeviceLimitExceededPanel === 'function') {
+                createDeviceLimitExceededPanel(platform, session.max_devices || 5, openSettingsPage);
+              }
+            } catch (limitErr) {
+              console.warn('[checkUrlAndInject] Error creating device limit panel:', limitErr);
+            }
+            return;
+          }
+
+          globalThis.afTriggerFillForm = triggerFillForm;
+          globalThis.afHandleSaveOrder = handleSaveOrder;
+
+          // Báo danh trực tuyến qua Supabase Realtime Presence (Phương án 1: 0s lag, zero DB write)
+          if (session && !session.device_limit_exceeded) {
+            const shopId = session.active_shop_id;
+            const deviceId = session.device_id;
+            if (shopId && deviceId && typeof RealtimeService !== 'undefined' && typeof RealtimeService.trackWorkstationPresence === 'function') {
+              RealtimeService.trackWorkstationPresence(shopId, {
+                device_id: deviceId,
+                device_name: session.device_name || 'Máy trạm Kho (Chrome)',
+                staff_name: session.staff_name || session.user?.full_name || 'Nhân viên kho',
+                surface: 'CARRIER_TAB'
+              }).catch(() => {});
+            }
+          }
+
+          if (typeof AddressLearning !== 'undefined' && typeof AddressLearning.syncFromCloud === 'function') {
+            AddressLearning.syncFromCloud().catch(() => {});
+          }
+
+          if (typeof createInputPanel === 'function') {
+            try {
+              createInputPanel(
+                platform,
+                handleHybridParsing,
+                triggerFillForm,
+                handleClearOrder,
+                handleAiAddressClick,
+                openSettingsPage,
+                updateParsedField,
+                handleSaveOrder
+              );
+              if (globalThis.parsedDataStore && typeof displayParsedData === 'function') {
+                displayParsedData(globalThis.parsedDataStore);
+              }
+            } catch (inputPanelErr) {
+              console.warn('[checkUrlAndInject] Error creating input panel:', inputPanelErr);
+            }
+          } else {
+            console.log('[checkUrlAndInject] React Panel is taking over. No vanilla UI injected.');
+          }
+        } finally {
+          _isInjecting = false;
+          if (_injectingWatchdog) {
+            clearTimeout(_injectingWatchdog);
+            _injectingWatchdog = null;
+          }
         }
       }, 50);
     } else {
+      _isInjecting = false;
+      if (_injectingWatchdog) {
+        clearTimeout(_injectingWatchdog);
+        _injectingWatchdog = null;
+      }
       stopObserver();
       const host = document.getElementById('vnpost-autofill-shadow-host');
       if (host) host.remove();
       const reactRoot = document.getElementById('af-react-root');
       if (reactRoot) reactRoot.remove();
+      if (typeof globalThis.resetPanelShadowRoot === 'function') {
+        globalThis.resetPanelShadowRoot();
+      }
+      if (typeof globalThis !== 'undefined') {
+        globalThis.__VNPOST_PANEL_ROOT__ = null;
+      }
     }
   }
 
@@ -263,14 +326,54 @@
 
   window.addEventListener('popstate', checkUrlAndInject);
   window.addEventListener('hashchange', checkUrlAndInject);
+  // Lắng nghe sự kiện điều hướng SPA từ Main World (bắt trọn router pushState của Vue/Angular trên J&T & VNPost)
+  window.addEventListener('__af_spa_route_change__', () => {
+    setTimeout(checkUrlAndInject, 30);
+  });
+  window.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'AF_SPA_ROUTE_CHANGE') {
+      setTimeout(checkUrlAndInject, 30);
+    }
+  });
 
   let _lastPolledUrl = typeof window !== 'undefined' ? window.location.href : '';
+  let _lastSelfHealingAttemptAt = 0;
   setInterval(() => {
-    if (typeof window !== 'undefined' && window.location.href !== _lastPolledUrl) {
-      _lastPolledUrl = window.location.href;
+    if (typeof window === 'undefined') return;
+    const currentHref = window.location.href;
+    if (currentHref !== _lastPolledUrl) {
+      _lastPolledUrl = currentHref;
       checkUrlAndInject();
+    } else {
+      // Cơ chế tự phục hồi (Self-Healing SPA):
+      // Nếu đang ở URL trang tạo đơn của bất kỳ hãng vận chuyển nào (J&T, VNPost...)
+      // nhưng shadow host hoặc panel chưa xuất hiện trên DOM (do chuyển route SPA hoặc DOM bị re-render)
+      const plat = typeof getCurrentPlatform === 'function' ? getCurrentPlatform() : null;
+      if (plat) {
+        const now = Date.now();
+        if (now - _lastSelfHealingAttemptAt < 2500 || _isInjecting) return;
+
+        const host = document.getElementById('vnpost-autofill-shadow-host');
+        let hasPanel = false;
+        if (host && host.isConnected) {
+          const root = (typeof globalThis !== 'undefined' && globalThis.__VNPOST_PANEL_ROOT__) ||
+                       (typeof getVnpostPanelRoot === 'function' ? getVnpostPanelRoot() : null) ||
+                       host.shadowRoot;
+          if (root) {
+            hasPanel = Boolean(
+              (typeof root.getElementById === 'function' && root.getElementById('vnpost-autofill-panel')) ||
+              (typeof root.querySelector === 'function' && root.querySelector('#vnpost-autofill-panel'))
+            );
+          }
+        }
+
+        if (!host || !host.isConnected || !hasPanel) {
+          _lastSelfHealingAttemptAt = now;
+          checkUrlAndInject();
+        }
+      }
     }
-  }, 400);
+  }, 1000);
 
   // Lắng nghe sự kiện đăng nhập / đổi phiên từ Options hoặc Tab khác trong thời gian thực
   try {
@@ -330,8 +433,8 @@
     try {
       const target = e.target;
       if (!target) return;
-      // Bỏ qua tuyệt đối các nút/link nằm trong menu điều hướng bên trái hoặc thanh header
-      if (target.closest && target.closest('.ant-menu, .ant-layout-sider, aside, header, nav, .ant-pro-sider, .ant-pro-global-header, .el-menu')) {
+      // Bỏ qua tuyệt đối các nút/link nằm trong menu điều hướng, header, hoặc panel/modal của tiện ích
+      if (target.closest && (target.closest('.ant-menu, .ant-layout-sider, aside, header, nav, .ant-pro-sider, .ant-pro-global-header, .el-menu') || target.closest('#vnpost-autofill-shadow-host, #af-order-approval-modal'))) {
         return;
       }
       const btn = target.closest ? target.closest('button, a, input[type="button"], input[type="submit"], [role="button"], .ant-btn, .el-button') : target;
@@ -344,7 +447,7 @@
         text === 'lên đơn mới' ||
         text === 'tạo đơn tiếp theo' ||
         text === 'tiếp tục tạo đơn' ||
-        (text === 'làm mới' && (btn?.id === 'refresh_create_order' || btn?.closest?.('.ant-pro-footer-bar'))) ||
+        (text === 'làm mới' && (window.location.hostname.includes('jtexpress.vn') || btn?.id === 'refresh_create_order' || btn?.closest?.('.ant-pro-footer-bar, .el-form, form'))) ||
         /\b(?:tạo đơn hàng mới|tạo đơn mới|tạo vận đơn mới|tiếp tục tạo đơn)\b/i.test(text);
 
       if (isCreateNewKeyword) {
@@ -356,8 +459,10 @@
           '.modal, .modal-dialog, .modal-content, [role="dialog"], [aria-modal="true"]'
         );
         const isFooterRefresh = btn?.id === 'refresh_create_order' || btn?.closest?.('.ant-pro-footer-bar');
+        const isCreateOrderPage = window.location.pathname.includes('orderCreate') || window.location.pathname.includes('create') || !!document.querySelector('.order-create, #form-create-order');
+        const isJTRefresh = window.location.hostname.includes('jtexpress.vn') && text === 'làm mới' && (isCreateOrderPage || !!btn?.closest?.('.el-form, form'));
         
-        if (isResultModal || isFooterRefresh || text.includes('tạo đơn hàng mới') || text.includes('tạo vận đơn mới')) {
+        if (isResultModal || isFooterRefresh || isJTRefresh || text.includes('tạo đơn hàng mới') || text.includes('tạo vận đơn mới')) {
           if (typeof handleClearOrder === 'function') {
             handleClearOrder(true);
           }
@@ -440,14 +545,6 @@
     }
   });
 
-  let lastUrlForPoll = typeof window !== 'undefined' ? window.location.href : '';
-  setInterval(() => {
-    if (typeof window !== 'undefined' && window.location.href !== lastUrlForPoll) {
-      lastUrlForPoll = window.location.href;
-      checkUrlAndInject();
-    }
-  }, 500);
-
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
     checkUrlAndInject();
   } else {
@@ -486,62 +583,166 @@
       parts2.push(addrResult.street);
     } else if (rawAddress) {
       // Lấy phần đường/chi tiết từ địa chỉ thô
-      const rawParts = rawAddress.split(',').map(p => p.trim());
-      const wardClean = (addrResult.ward || '').toLowerCase();
-      const beforeWard = [];
-      for (const p of rawParts) {
-        if (wardClean && p.toLowerCase().includes(wardClean)) break;
-        if (/^(quận|huyện|thị xã|tỉnh|thành phố)\b/i.test(p)) break;
-        beforeWard.push(p);
+      let streetCandidate = '';
+      const wardClean = (addrResult.ward || '').toLowerCase().replace(/^(phường|xã|thị trấn|p\.|x\.)\s*/i, '').trim();
+      if (wardClean && rawAddress.toLowerCase().includes(wardClean)) {
+        const idx = rawAddress.toLowerCase().indexOf(wardClean);
+        const before = rawAddress.substring(0, idx).replace(/[\s,\.\-]+$/, '').trim();
+        const cleanedBefore = before.replace(/\b(?:phường|phuong|xã|xa|thị trấn|thi tran|p\.|x\.|tt\.)\s*$/i, '').trim();
+        if (cleanedBefore) {
+          streetCandidate = cleanedBefore;
+        }
       }
-      if (beforeWard.length > 0) {
-        parts2.push(beforeWard.join(', '));
-      } else {
-        const streetPart = rawParts.find(p => /\d/.test(p) && !/^(phường|xã|quận|huyện|tỉnh|thành phố)/i.test(p));
-        if (streetPart) parts2.push(streetPart);
+      if (!streetCandidate) {
+        const rawParts = rawAddress.split(',').map(p => p.trim());
+        const beforeWard = [];
+        for (const p of rawParts) {
+          if (wardClean && p.toLowerCase().includes(wardClean)) break;
+          if (/^(quận|huyện|thị xã|tỉnh|thành phố)\b/i.test(p)) break;
+          beforeWard.push(p);
+        }
+        if (beforeWard.length > 0) {
+          streetCandidate = beforeWard.join(', ');
+        } else {
+          const streetPart = rawParts.find(p => /\d/.test(p) && !/^(phường|xã|quận|huyện|tỉnh|thành phố)/i.test(p));
+          if (streetPart && !streetPart.toLowerCase().includes(wardClean)) {
+            streetCandidate = streetPart;
+          }
+        }
       }
+      if (streetCandidate) parts2.push(streetCandidate);
     }
+    const _nn = (s) => String(s || '').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const _pw = (s) => _nn(s).replace(/^(phuong|xa|thi tran|thi xa|p\.|x\.)\s+/, '').trim();
+    const _pp = (s) => _nn(s).replace(/^(tinh|thanh pho|tp\.?|t\.?)\s+/, '').trim();
+
+    // ─── QUY ĐỔI GỘP TỈNH THÀNH (ĐỊA CHỈ 2 CẤP MỚI 2025) ───
+    const mergerMap = (typeof globalThis !== 'undefined' && globalThis.PROVINCE_MERGER_MAP)
+      ? globalThis.PROVINCE_MERGER_MAP
+      : {
+          'binh duong': 'Thành phố Hồ Chí Minh',
+          'ba ria - vung tau': 'Thành phố Hồ Chí Minh',
+          'ba ria vung tau': 'Thành phố Hồ Chí Minh',
+          'vung tau': 'Thành phố Hồ Chí Minh',
+          'kien giang': 'Tỉnh An Giang',
+          'bac giang': 'Tỉnh Bắc Ninh',
+          'bac lieu': 'Tỉnh Cà Mau',
+          'thai binh': 'Tỉnh Hưng Yên',
+          'ninh thuan': 'Tỉnh Khánh Hòa',
+          'yen bai': 'Tỉnh Lào Cai',
+          'dak nong': 'Tỉnh Lâm Đồng',
+          'dac nong': 'Tỉnh Lâm Đồng',
+          'binh thuan': 'Tỉnh Lâm Đồng',
+          'ha nam': 'Tỉnh Ninh Bình',
+          'nam dinh': 'Tỉnh Ninh Bình',
+          'vinh phuc': 'Tỉnh Phú Thọ',
+          'hoa binh': 'Tỉnh Phú Thọ',
+          'kon tum': 'Tỉnh Quảng Ngãi',
+          'quang binh': 'Tỉnh Quảng Trị',
+          'soc trang': 'Thành phố Cần Thơ',
+          'hau giang': 'Thành phố Cần Thơ',
+          'hai duong': 'Thành phố Hải Phòng',
+          'quang nam': 'Thành phố Đà Nẵng',
+          'bac kan': 'Tỉnh Thái Nguyên',
+          'ha giang': 'Tỉnh Tuyên Quang',
+          'long an': 'Tỉnh Tây Ninh',
+          'ben tre': 'Tỉnh Vĩnh Long',
+          'tra vinh': 'Tỉnh Vĩnh Long',
+          'phu yen': 'Tỉnh Đắk Lắk',
+          'binh phuoc': 'Tỉnh Đồng Nai',
+          'tien giang': 'Tỉnh Đồng Tháp'
+        };
+
+    const getMergedProv = (p) => {
+      if (!p) return '';
+      if (typeof globalThis !== 'undefined' && typeof globalThis.getMergedProvince === 'function') {
+        return globalThis.getMergedProvince(p);
+      }
+      const k = _pp(p);
+      return mergerMap[k] || p;
+    };
+
+    let targetProvince = getMergedProv(addrResult.province || '');
+    const pNorm = _pp(targetProvince);
+
+    // 2. Tra cứu trong NEW_ADM_DB nếu có (Chỉ tra cứu khi có tên tỉnh thực sự, chống sáp nhập mù về Cần Thơ khi pNorm rỗng)
+    const newAdmDb = (typeof globalThis !== 'undefined' && globalThis.NEW_ADM_DB) ? globalThis.NEW_ADM_DB : (typeof window !== 'undefined' ? window.NEW_ADM_DB : null);
+    if (newAdmDb && newAdmDb.provinces && pNorm && pNorm.length >= 2) {
+      const matchProv = newAdmDb.provinces.find(p => 
+        _pp(p.name) === pNorm ||
+        _pp(p.short_name) === pNorm ||
+        (p.merged_with || []).some(m => {
+          const mNorm = _pp(m);
+          return mNorm === pNorm || (pNorm.length >= 4 && mNorm.includes(pNorm)) || (mNorm.length >= 4 && pNorm.includes(mNorm));
+        })
+      );
+      if (matchProv) {
+        targetProvince = matchProv.name;
+      }
+    } else if (!pNorm) {
+      targetProvince = '';
+    }
+
     if (addrResult.ward) {
       let w = addrResult.ward;
-      // Tra cứu xem xã/phường có thuộc đơn vị đã sáp nhập sang đơn vị 2 cấp mới (2025) không
-      try {
-        const provName = addrResult.province || '';
-        const _nn = (s) => String(s || '').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
-        const _pw = (s) => _nn(s).replace(/^(phuong|xa|thi tran|thi xa|p\.|x\.)\s+/, '').trim();
-        const _pp = (s) => _nn(s).replace(/^(tinh|thanh pho|tp\.?|t\.?)\s+/, '').trim();
-        const wNorm = _pw(w);
-        const pNorm = _pp(provName);
+      const wNorm = _pw(w);
 
-        const newAdmDb = (typeof globalThis !== 'undefined' && globalThis.NEW_ADM_DB) ? globalThis.NEW_ADM_DB : (typeof window !== 'undefined' ? window.NEW_ADM_DB : null);
-        if (newAdmDb) {
-          const matchProv = newAdmDb.provinces.find(p => _pp(p.name) === pNorm) ||
-                            (pNorm ? newAdmDb.provinces.find(p => _pp(p.name).includes(pNorm) || pNorm.includes(_pp(p.name))) : null);
-          if (matchProv) {
-            const newWards = newAdmDb.wards[matchProv.name] || [];
-            const exact = newWards.find(nw => _pw(nw.name) === wNorm);
-            if (exact) {
-              w = exact.name;
-            } else {
-              const merged = newWards.find(nw => (nw.old_units || []).some(o => _pw(o) === wNorm));
-              if (merged) {
-                w = merged.name;
+      if (newAdmDb && newAdmDb.wards && targetProvince) {
+        const newWards = newAdmDb.wards[targetProvince] || [];
+        const exact = newWards.find(nw => _pw(nw.name) === wNorm);
+        if (exact) {
+          w = exact.name;
+        } else {
+          // Chỉ sáp nhập tên phường nếu là ánh xạ 1-1 rõ ràng (tránh sáp nhập mù)
+          const singleMerged = newWards.filter(nw => (nw.old_units || []).some(o => _pw(o) === wNorm));
+          if (singleMerged.length === 1) {
+            w = singleMerged[0].name;
+          }
+        }
+      } else {
+        // Bảo vệ xã/phường hiện hữu: nếu là đơn vị active chuẩn trong ADM_DB, không sáp nhập mù
+        let isCurrentActive = false;
+        if (typeof ADM_DB !== 'undefined' && ADM_DB.wards) {
+          const origProv = addrResult.province || '';
+          const standardProv = (typeof AddressAliases !== 'undefined') ? AddressAliases.getStandardProvince(origProv) : origProv;
+          const searchProvs = [...new Set([origProv, standardProv])].filter(Boolean);
+          for (const sp of searchProvs) {
+            const provKeys = Object.keys(ADM_DB.wards).filter(k => k.startsWith(`${sp}|`));
+            for (const pk of provKeys) {
+              if ((ADM_DB.wards[pk] || []).some(wItem => _pw(wItem) === wNorm)) {
+                isCurrentActive = true;
+                break;
               }
             }
+            if (isCurrentActive) break;
           }
-        } else if (typeof globalThis !== 'undefined' && globalThis.WARD_MERGER_MAP) {
+        }
+
+        if (!isCurrentActive && typeof globalThis !== 'undefined' && globalThis.WARD_MERGER_MAP && wNorm && wNorm.length >= 2 && pNorm) {
+          const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const hasWordMatch = (target, pattern) => {
+            if (!target || !pattern) return false;
+            const regex = new RegExp('(?:^|[^a-z0-9])' + escapeRegExp(pattern) + '(?:[^a-z0-9]|$)', 'i');
+            return regex.test(target);
+          };
           for (const [oldKey, newVal] of Object.entries(globalThis.WARD_MERGER_MAP)) {
             const keyNorm = _nn(oldKey);
-            if (keyNorm.includes(wNorm) && (!pNorm || keyNorm.includes(pNorm) || _pp(newVal.province) === pNorm)) {
-              w = newVal.ward;
+            if (hasWordMatch(keyNorm, wNorm) && (keyNorm.includes(pNorm) || _pp(newVal.province) === pNorm)) {
+              if (newVal.ward) w = newVal.ward;
+              if (newVal.province) targetProvince = getMergedProv(newVal.province);
               break;
             }
           }
         }
-      } catch (_) {}
+      }
 
       if (!/^(phường|xã|thị trấn|đặc khu|p\.|x\.)\s/i.test(w)) {
-        if (addrResult.province && /thành phố|tp\b/i.test(addrResult.province) && addrResult.district && /quận/i.test(addrResult.district)) {
-          w = 'Phường ' + w;
+        if (targetProvince && /thành phố|tp\b/i.test(targetProvince) && (!addrResult.district || /quận|thành phố|thị xã/i.test(addrResult.district))) {
+          if (rawAddress && /\b(?:xã|xa|x\.)\b/i.test(rawAddress)) {
+            w = 'Xã ' + w;
+          } else {
+            w = 'Phường ' + w;
+          }
         } else if (addrResult.district && /huyện/i.test(addrResult.district)) {
           if (rawAddress && /\b(?:thị trấn|thi tran|tt\.?)\s+/i.test(rawAddress)) {
             w = 'Thị trấn ' + w;
@@ -550,13 +751,27 @@
           } else if (/^\d+$/.test(w)) {
             w = 'Xã ' + w;
           }
+        } else if (addrResult.district && /thị xã|thành phố|tp\b|tx\b/i.test(addrResult.district)) {
+          if (rawAddress && /\b(?:xã|xa|x\.?)\s+/i.test(rawAddress)) {
+            w = 'Xã ' + w;
+          } else {
+            w = 'Phường ' + w;
+          }
+        } else if (rawAddress && /\b(?:khu phố|kp\.?|phường|phuong|p\.)\b/i.test(rawAddress)) {
+          w = 'Phường ' + w;
+        } else if (rawAddress && /\b(?:thôn|ấp|ap|xóm|xã|xa|x\.)\b/i.test(rawAddress)) {
+          w = 'Xã ' + w;
+        } else if (addrResult.district) {
+          w = 'Phường ' + w;
         }
       }
       parts2.push(w);
     } else if (addrResult.district && !/^(quận\s*\d+|quận|huyện|thị xã)/i.test(addrResult.district)) {
       parts2.push(addrResult.district);
     }
-    if (addrResult.province) {
+    if (targetProvince) {
+      parts2.push(targetProvince);
+    } else if (addrResult.province) {
       parts2.push(addrResult.province);
     }
     let res = parts2.length > 0 ? parts2.join(', ') : (addrResult.fullAddress || rawAddress);
@@ -566,7 +781,7 @@
     return res;
   }
 
-  function detectAddressLevels(rawText = '', addrResult = null) {
+  function detectAddressLevels(rawText = '', addrResult = null, explicitAddress = '') {
     if (!addrResult) return 3;
     if (addrResult.isTwoLevel) return 2;
     if (!addrResult.ward && !addrResult.province) return 3;
@@ -579,9 +794,11 @@
         .replace(/đ/g, 'd');
     };
 
-    const normRaw = stripAccents(rawText);
+    // Kiểm tra trên cả rawText, explicitAddress và địa chỉ thô để tránh nhận nhầm 2 cấp khi rawText không chứa địa chỉ
+    const combinedText = [rawText, explicitAddress, addrResult.rawAddress, addrResult.address, addrResult.fullAddress].filter(Boolean).join(' ');
+    const normRaw = stripAccents(combinedText);
 
-    // 1. Kiểm tra xem quận/huyện được nhận diện có xuất hiện trong địa chỉ thô không
+    // 1. Kiểm tra xem quận/huyện được nhận diện có xuất hiện trong địa chỉ không
     if (addrResult.district) {
       const dClean = addrResult.district.replace(/^(quận|huyện|thị xã|thành phố|tp\.?|tx\.?|q\.?|h\.?)\s+/i, '').trim();
       const normDistrictClean = stripAccents(dClean);
@@ -612,9 +829,9 @@
       }
     }
 
-    // 2. Kiểm tra xem trong địa chỉ thô có chứa bất kỳ từ khóa định danh quận/huyện nào không
+    // 2. Kiểm tra xem trong địa chỉ có chứa bất kỳ từ khóa định danh quận/huyện nào không
     const districtKeywordsPattern = /\b(?:quận|huyện|thị\s*xã|tx\.|q\.\s*\d+|q\s*\d+)\b/i;
-    if (districtKeywordsPattern.test(rawText)) {
+    if (districtKeywordsPattern.test(combinedText)) {
       return 3;
     }
 
@@ -648,11 +865,40 @@
         if (typeof AddressEngine !== 'undefined' && typeof AddressEngine.process === 'function') {
           addrResult = await Promise.race([
             AddressEngine.process(newAddress, phone || globalThis.parsedDataStore?.phone || ''),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('AddressEngine timeout')), 3000))
+            new Promise(resolve => setTimeout(() => resolve(null), 3000))
           ]);
         }
       } catch (e) {
-        console.warn('[AddressEdit] AddressEngine error:', e);
+        console.debug('[AddressEdit] AddressEngine fallback to direct parse:', e?.message || e);
+      }
+      if (!addrResult) {
+        try {
+          if (typeof AddressParser !== 'undefined' && typeof AddressParser.parse === 'function') {
+            const norm = typeof AddressNormalizer !== 'undefined' ? AddressNormalizer.normalize(newAddress) : newAddress;
+            const parsed = AddressParser.parse(norm);
+            if (parsed) {
+              addrResult = {
+                street: parsed.street || '',
+                ward: parsed.ward || '',
+                district: parsed.district || '',
+                province: parsed.province || '',
+                confidence: parsed.confidence || 75,
+                source: 'local_fallback',
+                isTwoLevel: Boolean(parsed.isTwoLevel || (!parsed.district && parsed.ward && parsed.province))
+              };
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (!addrResult) {
+        if (referenceStatus) {
+          referenceStatus.textContent = 'Chưa nhận diện';
+          referenceStatus.className = 'address-reference-status';
+        }
+        if (addressStatusBadge) addressStatusBadge.textContent = '⚠️ Cần kiểm tra';
+        if (suggestCleanEl) suggestCleanEl.textContent = newAddress;
+        if (suggest2LevelEl) suggest2LevelEl.textContent = newAddress;
       }
 
       if (globalThis.parsedDataStore && addrResult) {
@@ -668,7 +914,7 @@
       if (addrResult) {
         const cleanText = formatCleanAddress(addrResult, newAddress);
         const twoLevelText = formatTwoLevelAddress(addrResult, newAddress);
-        const detectedLevel = detectAddressLevels(newAddress, addrResult);
+        const detectedLevel = detectAddressLevels(newAddress, addrResult, newAddress);
 
         if (globalThis.parsedDataStore) {
           globalThis.parsedDataStore.addressLevel = detectedLevel;
@@ -676,8 +922,8 @@
           globalThis.parsedDataStore.cleanAddress = cleanText;
         }
 
-        if (suggestCleanEl) suggestCleanEl.textContent = cleanText;
-        if (suggest2LevelEl) suggest2LevelEl.textContent = twoLevelText;
+        if (suggestCleanEl) suggestCleanEl.textContent = cleanText || newAddress;
+        if (suggest2LevelEl) suggest2LevelEl.textContent = twoLevelText || newAddress;
         if (referenceStatus) {
           referenceStatus.textContent = detectedLevel === 2 ? 'Chuẩn 2 cấp' : 'Đã bóc tách lại';
           referenceStatus.className = 'address-reference-status is-ready';
@@ -693,11 +939,11 @@
         const refDisclosure = getVnpostEl('address-reference-disclosure') || document.getElementById('vnpost-autofill-shadow-host')?.shadowRoot?.querySelector?.('.address-reference-disclosure');
         if (refDisclosure) {
           const is2Level = detectedLevel === 2;
-          refDisclosure.style.display = is2Level ? 'none' : '';
+          refDisclosure.style.display = detectedLevel === 2 ? 'none' : '';
           if (!is2Level) {
             refDisclosure.open = true;
             const refTitle = refDisclosure.querySelector('.address-reference-title');
-            if (refTitle) refTitle.textContent = '🎯 Gợi ý địa chỉ 2 cấp mới';
+            if (refTitle) refTitle.textContent = '📐 Gợi ý chuẩn hóa & quy đổi 2 cấp';
             if (referenceStatus) {
               referenceStatus.textContent = 'Bấm để áp dụng';
               referenceStatus.className = 'address-reference-status is-ready';
@@ -735,6 +981,11 @@
       } else {
         if (suggestCleanEl) suggestCleanEl.textContent = newAddress;
         if (suggest2LevelEl) suggest2LevelEl.textContent = 'Chưa đủ dữ liệu để quy đổi 2 cấp';
+        if (globalThis.parsedDataStore) {
+          globalThis.parsedDataStore.cleanAddress = newAddress;
+          globalThis.parsedDataStore.twoLevelAddress = newAddress;
+          globalThis.parsedDataStore.addressLevel = 3;
+        }
         if (referenceStatus) {
           referenceStatus.textContent = 'Cần kiểm tra';
           referenceStatus.className = 'address-reference-status is-warning';
@@ -745,6 +996,11 @@
       console.warn('Lỗi khi bóc tách lại gợi ý địa chỉ:', err);
       if (suggestCleanEl) suggestCleanEl.textContent = newAddress;
       if (suggest2LevelEl) suggest2LevelEl.textContent = 'Không thể quy đổi tự động';
+      if (globalThis.parsedDataStore) {
+        globalThis.parsedDataStore.cleanAddress = newAddress;
+        globalThis.parsedDataStore.twoLevelAddress = newAddress;
+        globalThis.parsedDataStore.addressLevel = 3;
+      }
       if (referenceStatus) {
         referenceStatus.textContent = 'Cần kiểm tra';
         referenceStatus.className = 'address-reference-status is-warning';
@@ -817,6 +1073,26 @@
   if (typeof window !== 'undefined') {
     window.addEventListener('order-saved-db', () => invalidateActiveAiSession('EVENT_ORDER_SAVED'));
     window.addEventListener('autofill:clear-order', () => invalidateActiveAiSession('EVENT_CLEAR_ORDER'));
+    ['autofill:carrier-submit-end', 'autofill:carrier-submit-success', 'order-saved-db', 'autofill:clear-order'].forEach(evName => {
+      window.addEventListener(evName, () => {
+        try {
+          const rawEl = typeof getVnpostEl === 'function' ? getVnpostEl('rawOrderText') : null;
+          if (rawEl) {
+            rawEl.disabled = false;
+            rawEl.readOnly = false;
+          }
+          const rawInput = typeof getVnpostEl === 'function' ? getVnpostEl('order-raw-input') : null;
+          if (rawInput) {
+            rawInput.disabled = false;
+            rawInput.readOnly = false;
+          }
+          const btnParse = typeof getVnpostEl === 'function' ? getVnpostEl('btnParseOrder') : null;
+          if (btnParse) btnParse.disabled = false;
+          const btnPaste = typeof getVnpostEl === 'function' ? getVnpostEl('btnPasteOrder') : null;
+          if (btnPaste) btnPaste.disabled = false;
+        } catch (_) {}
+      });
+    });
   }
 
   // ─── XỬ LÝ LỌC TRÙNG & PHÂN TÍCH HYBRID ───
@@ -901,7 +1177,7 @@
       cleanRaw = cleanRaw.replace(/sđt|sdt|đt|dt|tel|phone|lh|liên hệ\s*\d{0,11}\s*/gi, '');
       cleanRaw = cleanRaw.replace(/^(?:gửi\s+)?(?:ship\s+)?(?:cho\s+mình|cho\s+em|cho\s+tôi|cho\s+khách)?\s*(?:đến|về|tới)?\s*(?:địa\s*chỉ)?\s*[:\s\-•]*/gi, '');
       cleanRaw = cleanRaw.replace(/địa chỉ\s*:?\s*/gi, '');
-      cleanRaw = cleanRaw.replace(/\s*(?:e\s+nhé|em\s+nhé|e\s+nha|em\s+nha|nhé\s+e|nhé\s+em|nha\s+e|nha\s+em|nhé|nha(?!\s+(?:trang|xá|mần|bè|nam|bắc|tây|đông|trung))|nghe|ơi|nhé\s+bạn|nhé\s+shop|nhé\s+ad|nhé\s+anh|nhé\s+chị|ạ|dạ)(?!\p{L}).*$/giu, '');
+      cleanRaw = cleanRaw.replace(/(?:\s+|[,\.\-\u2013\u2022]\s*)(?<!\p{L})(?:(?:giao|ship|gửi)\s+(?:nhanh|gấp|cho\s+em|cho\s+mình|e|em)\s+)?(?:e\s+nhé|em\s+nhé|e\s+nha|em\s+nha|nhé\s+e|nhé\s+em|nha\s+e|nha\s+em|nhé|nha(?!\s+(?:trang|xá|mần|bè|nam|bắc|tây|đông|trung))|nghe|ơi|nhé\s+bạn|nhé\s+shop|nhé\s+ad|nhé\s+anh|nhé\s+chị|nhé\s+ạ|nha\s+ạ|(?:cảm|cám)\s*ơn|ạ\s*$|dạ\s*$)(?!\p{L}).*$/giu, '');
       cleanRaw = cleanRaw.replace(/\s*\(\s*(?:địa\s*chỉ\s*)?(?:sau\s*)?(?:sáp\s*nhập|xác\s*nhập|cũ|mới|giao\s*giờ\s*hành\s*chính)[^)]*\)\s*$/gi, '');
       cleanRaw = cleanRaw.replace(/[\s\.\,\-\–•]*(?:sđt|sdt|đt|dt|tel|phone|lh|liên\s*hệ|zalo|hotline)[:\s\-•]*$/gi, '');
 
@@ -967,12 +1243,19 @@
           } catch (_) {}
         }
 
-        // Ưu tiên khối lượng từ Cài đặt cửa hàng (default_package_weight - gram) nếu chưa có cấu hình riêng
-        if ((!defWeightVnpost || Number(defWeightVnpost) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
+        // Ưu tiên khối lượng từ Cài đặt cửa hàng (default_package_weight - gram) nếu chưa có cấu hình riêng hoặc giá trị hiện tại là mặc định cũ
+        if ((!defWeightVnpost || Number(defWeightVnpost) <= 0 || Number(defWeightVnpost) === 200 || Number(defWeightVnpost) === 500) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 200 && Number(defPkgWeight) !== 500) {
+          const numPkg = Number(defPkgWeight);
+          defWeightVnpost = numPkg >= 10 ? numPkg : numPkg * 1000;
+        } else if ((!defWeightVnpost || Number(defWeightVnpost) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
           const numPkg = Number(defPkgWeight);
           defWeightVnpost = numPkg >= 10 ? numPkg : numPkg * 1000;
         }
-        if ((!defWeightJt || Number(defWeightJt) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
+
+        if ((!defWeightJt || Number(defWeightJt) <= 0 || Number(defWeightJt) === 0.2 || Number(defWeightJt) === 0.5) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 500 && Number(defPkgWeight) !== 200) {
+          const numPkg = Number(defPkgWeight);
+          defWeightJt = numPkg >= 10 ? (numPkg / 1000) : numPkg;
+        } else if ((!defWeightJt || Number(defWeightJt) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
           const numPkg = Number(defPkgWeight);
           defWeightJt = numPkg >= 10 ? (numPkg / 1000) : numPkg;
         }
@@ -1003,7 +1286,12 @@
         if (defGoodsName && typeof defGoodsName === 'string' && defGoodsName.trim()) localResult.defaultGoodsName = defGoodsName.trim();
       } catch (_) {}
 
-      // Hiển thị địa chỉ gốc (chưa chuẩn hóa) trong rev-address
+      if (!localResult.orderCode || localResult.orderCode === '—' || localResult.orderCode === '-' || !localResult.orderCode.trim()) {
+        localResult.orderCode = 'LuaThuySinh';
+        localResult.hasRealOrderCode = false;
+      } else {
+        localResult.hasRealOrderCode = true;
+      }
       if (platId === 'vnpost' && localResult.orderCode) {
         localResult.orderCode = formatVNPostOrderCode(localResult.orderCode);
       }
@@ -1047,10 +1335,14 @@
         if (addressStep) { addressStep.textContent = '● Đang chuẩn hóa địa chỉ'; addressStep.className = 'is-active'; }
       }
 
-      // Hiển thị địa chỉ gốc ngay lập tức (không chờ pipeline)
-      const rawSuggest = getVnpostEl('rev-suggest-2level');
-      if (rawSuggest && localResult.address) {
-        rawSuggest.textContent = localResult.address;
+      // Cập nhật hiển thị địa chỉ 3 cấp gốc ngay lập tức (không gán nhầm vào ô 2 cấp)
+      const suggestCleanElEarly = getVnpostEl('rev-suggest-clean');
+      const suggest2LevelElEarly = getVnpostEl('rev-suggest-2level');
+      if (suggestCleanElEarly && localResult.address && localResult.address !== 'không tìm thấy') {
+        suggestCleanElEarly.textContent = localResult.address;
+      }
+      if (suggest2LevelElEarly) {
+        suggest2LevelElEarly.textContent = 'Đang quy đổi...';
       }
 
       // Bước 2: Chuẩn hóa địa chỉ qua Address Engine — timeout 5s để tránh treo
@@ -1090,14 +1382,14 @@
 
         const cleanText = formatCleanAddress(addrResult, localResult.address);
         const twoLevelText = formatTwoLevelAddress(addrResult, localResult.address);
-        const detectedLevel = detectAddressLevels(text, addrResult);
+        const detectedLevel = detectAddressLevels(text, addrResult, localResult.address);
 
         localResult.addressLevel = detectedLevel;
         localResult.twoLevelAddress = twoLevelText;
         localResult.cleanAddress = cleanText;
 
-        if (suggestCleanEl) suggestCleanEl.textContent = cleanText;
-        if (suggest2LevelEl) suggest2LevelEl.textContent = twoLevelText;
+        if (suggestCleanEl) suggestCleanEl.textContent = cleanText || localResult.address || '---';
+        if (suggest2LevelEl) suggest2LevelEl.textContent = twoLevelText || '---';
 
         const preferredAddress = (detectedLevel === 2 && twoLevelText && twoLevelText !== 'không tìm thấy')
           ? twoLevelText
@@ -1119,11 +1411,11 @@
         const refDisclosure = getVnpostEl('address-reference-disclosure') || document.getElementById('vnpost-autofill-shadow-host')?.shadowRoot?.querySelector?.('.address-reference-disclosure');
         if (refDisclosure) {
           const is2Level = detectedLevel === 2;
-          refDisclosure.style.display = is2Level ? 'none' : '';
+          refDisclosure.style.display = detectedLevel === 2 ? 'none' : '';
           if (!is2Level) {
             refDisclosure.open = true;
             const refTitle = refDisclosure.querySelector('.address-reference-title');
-            if (refTitle) refTitle.textContent = '🎯 Gợi ý địa chỉ 2 cấp mới';
+            if (refTitle) refTitle.textContent = '📐 Gợi ý chuẩn hóa & quy đổi 2 cấp';
             if (referenceStatus) {
               referenceStatus.textContent = 'Bấm để áp dụng';
               referenceStatus.className = 'address-reference-status is-ready';
@@ -1156,6 +1448,14 @@
 
         // Cập nhật lại giao diện với địa chỉ sạch và tính toán Readiness Status
         displayParsedData(localResult);
+      } else {
+        localResult.addressLevel = 3;
+        localResult.cleanAddress = localResult.address;
+        localResult.twoLevelAddress = localResult.address;
+        const suggestCleanEl = getVnpostEl('rev-suggest-clean');
+        const suggest2LevelEl = getVnpostEl('rev-suggest-2level');
+        if (suggestCleanEl) suggestCleanEl.textContent = localResult.address || '---';
+        if (suggest2LevelEl) suggest2LevelEl.textContent = 'Chưa đủ dữ liệu để quy đổi 2 cấp';
       }
 
       // Bóc tách cục bộ hiển thị ngay lập tức (0ms) để không bị trễ
@@ -1502,6 +1802,8 @@
     let urlCheckTimer = null;
     let trackTimer = null;
     let fetchRestore = null;
+    let trackMo = null;
+    let trackMoTimer = null;
 
     function extractCode(text) {
       if (!text) return null;
@@ -1524,7 +1826,7 @@
     }
 
     function tryNotify(code) {
-      if (found) return;
+      if (found || !code) return;
       found = true;
       if (typeof onCodeFound === 'function') {
         onCodeFound(code);
@@ -1536,24 +1838,79 @@
       if (typeof handleClearOrder === 'function') {
         handleClearOrder(true);
       }
-      if (trackMo) trackMo.disconnect();
-      if (fetchRestore && typeof fetchRestore === 'function') fetchRestore();
-      if (trackTimer) clearTimeout(trackTimer);
-      if (urlCheckTimer) clearInterval(urlCheckTimer);
+      cleanup();
     }
 
-    // DOM monitoring
-    const trackMo = new MutationObserver(() => {
-      const allEls = document.querySelectorAll('*:not(script):not(style)');
-      for (const el of allEls) {
-        if (el.children.length > 0) continue;
-        const text = (el.textContent || '').trim();
-        if (text.length < 8 || text.length > 200) continue;
-        const code = extractCode(text);
-        if (code) { tryNotify(code); return; }
+    function cleanup() {
+      if (trackMo) {
+        try { trackMo.disconnect(); } catch (_) {}
+        trackMo = null;
       }
+      if (trackMoTimer) {
+        clearTimeout(trackMoTimer);
+        trackMoTimer = null;
+      }
+      if (fetchRestore && typeof fetchRestore === 'function') {
+        try { fetchRestore(); } catch (_) {}
+        fetchRestore = null;
+      }
+      if (trackTimer) {
+        clearTimeout(trackTimer);
+        trackTimer = null;
+      }
+      if (urlCheckTimer) {
+        clearInterval(urlCheckTimer);
+        urlCheckTimer = null;
+      }
+      window.removeEventListener('message', handleInterceptorMessage);
+      window.removeEventListener('autofill:carrier-submit-success', handleCarrierSubmitSuccess);
+    }
+
+    // Lắng nghe trực tiếp từ Interceptor (Main World postMessage)
+    function handleInterceptorMessage(e) {
+      if (found) return;
+      if (e.source !== window || !e.data || e.data.type !== 'AF_ORDER_CREATED') return;
+      const code = e.data.trackingCode;
+      if (code) tryNotify(String(code).trim());
+    }
+    window.addEventListener('message', handleInterceptorMessage);
+
+    function handleCarrierSubmitSuccess(e) {
+      if (found) return;
+      const code = e?.detail?.trackingCode;
+      if (code) tryNotify(String(code).trim());
+    }
+    window.addEventListener('autofill:carrier-submit-success', handleCarrierSubmitSuccess);
+
+    // Quét có chủ đích các container kết quả/thông báo thay vì quét toàn bộ DOM (chống đơ lag CPU)
+    function scanCandidateElements() {
+      if (found) return;
+      const containers = document.querySelectorAll(
+        '.el-message, .el-notification, .el-dialog, .swal2-container, ' +
+        '.ant-message, .ant-notification, .ant-modal, [role="alert"], [role="dialog"], .ant-result'
+      );
+      for (const el of containers) {
+        if (el.closest && el.closest('#vnpost-autofill-shadow-host')) continue;
+        const text = (el.textContent || '').trim();
+        if (text.length < 8 || text.length > 500) continue;
+        const code = extractCode(text);
+        if (code) {
+          tryNotify(code);
+          return;
+        }
+      }
+    }
+
+    // DOM monitoring với debounce 600ms và chỉ lắng nghe childList (bỏ characterData chống lag gõ phím)
+    trackMo = new MutationObserver(() => {
+      if (found) return;
+      if (trackMoTimer) return;
+      trackMoTimer = setTimeout(() => {
+        trackMoTimer = null;
+        scanCandidateElements();
+      }, 600);
     });
-    trackMo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    trackMo.observe(document.body, { childList: true, subtree: true });
 
     // Fetch API interception — bắt response từ API tạo đơn của VNPost / J&T
     if (targetPlatform === 'vnpost' || targetPlatform === 'jt') {
@@ -1575,26 +1932,23 @@
             }).catch(() => {});
           }
           return response;
-        } catch (e) { return origFetch(input, init); }
+        } catch (e) {
+          // BẢO MẬT P0: Tuyệt đối không retry origFetch khi catch lỗi — tránh gửi POST lần 2 tạo đơn trùng
+          throw e;
+        }
       };
       fetchRestore = () => { window.fetch = origFetch; };
     }
 
-    // URL change detection (SPA redirect)
+    // Quét định kỳ nhẹ nhàng (không gọi innerText toàn trang gây forced reflow)
     urlCheckTimer = setInterval(() => {
       if (found) { clearInterval(urlCheckTimer); return; }
-      const text = document.body.innerText || '';
-      const code = extractCode(text);
-      if (code) tryNotify(code);
-    }, 1000);
+      scanCandidateElements();
+    }, 2000);
 
     trackTimer = setTimeout(() => {
-      if (!found) {
-        trackMo.disconnect();
-        if (fetchRestore) fetchRestore();
-        if (urlCheckTimer) clearInterval(urlCheckTimer);
-      }
-    }, 25000);
+      if (!found) cleanup();
+    }, 15000);
   }
 
   // ─── CẬP NHẬT LẠI TIỀN COD VÀO FORM BƯU ĐIỆN NẾU NGƯỜI DÙNG SỬA TRONG BẢNG XÉT DUYỆT ───
@@ -1604,16 +1958,36 @@
       const cleanVal = Number(newCod || 0);
 
       if (platId === 'vnpost') {
-        let codEl = document.querySelector('input[name="PROP0018"]');
-        if (!codEl) {
-          const codRows = Array.from(document.querySelectorAll('tr.g-tr, tr, [role="row"], .ant-table-row'));
-          const targetRow = codRows.find(row => {
-            const t = (row.innerText || row.textContent || '').toLowerCase();
-            return (t.includes('phát hàng thu tiền') || t.includes('thu tiền cod') || t.includes('tiền thu hộ') || t.includes('thu hộ (cod)')) && !t.includes('hủy');
-          });
-          if (targetRow) {
-            codEl = targetRow.querySelector('input[name="PROP0018"], input.ant-input-number-input, input[role="spinbutton"], input:not([type="checkbox"]):not([type="hidden"])');
+        if (typeof globalThis.VNPostAdapter !== 'undefined' && typeof globalThis.VNPostAdapter.autoCOD === 'function') {
+          try {
+            await globalThis.VNPostAdapter.autoCOD(cleanVal);
+          } catch (_) {}
+        }
+
+        let codRows = Array.from(document.querySelectorAll('tr.g-tr, tr, [role="row"], .ant-table-row'));
+        let targetRow = codRows.find(row => {
+          const t = (row.innerText || row.textContent || '').toLowerCase();
+          return (t.includes('phát hàng thu tiền') || t.includes('thu tiền cod') || t.includes('tiền thu hộ') || t.includes('thu hộ (cod)')) && !t.includes('hủy');
+        });
+
+        // Đồng bộ checkbox COD: bật nếu > 0, tắt nếu = 0 để tránh lưu số tiền đơn cũ
+        const checkbox = document.querySelector('input[name="PROP0018_CHECK"]') ||
+                         (targetRow ? targetRow.querySelector('input[type="checkbox"], input.ant-checkbox-input') : null);
+        if (checkbox) {
+          if (cleanVal > 0 && !checkbox.checked) {
+            checkbox.click();
+            checkbox.checked = true;
+            checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+          } else if (cleanVal === 0 && checkbox.checked) {
+            checkbox.click();
+            checkbox.checked = false;
+            checkbox.dispatchEvent(new Event('change', { bubbles: true }));
           }
+        }
+
+        let codEl = document.querySelector('input[name="PROP0018"]');
+        if (!codEl && targetRow) {
+          codEl = targetRow.querySelector('input[name="PROP0018"], input.ant-input-number-input, input[role="spinbutton"], input:not([type="checkbox"]):not([type="hidden"])');
         }
         if (!codEl) {
           const codLabels = Array.from(document.querySelectorAll('label, .ant-form-item-label, span, b, div')).filter(l => {
@@ -1651,6 +2025,20 @@
           codInp.dispatchEvent(new Event('input', { bubbles: true }));
           codInp.dispatchEvent(new Event('change', { bubbles: true }));
           codInp.blur();
+        }
+      } else if (platId === 'viettel') {
+        const vtpSelectors = globalThis.VIETTELPOST_SELECTORS?.codInputFallbacks || ['#cod', 'input[formcontrolname="cod"]', '#collectionMoney', 'input[name*="cod" i]', 'input[placeholder*="Thu hộ" i]'];
+        let codEl = null;
+        for (const sel of vtpSelectors) {
+          const el = document.querySelector(sel);
+          if (el && !el.closest('#vnpost-autofill-shadow-host')) { codEl = el; break; }
+        }
+        if (codEl) {
+          codEl.focus();
+          if (typeof setInputValue === 'function') setInputValue(codEl, String(cleanVal));
+          codEl.dispatchEvent(new Event('input', { bubbles: true }));
+          codEl.dispatchEvent(new Event('change', { bubbles: true }));
+          codEl.blur();
         }
       } else {
         const codEl = document.querySelector('input[name*="cod" i], input[placeholder*="thu hộ" i], input[placeholder*="cod" i]');
@@ -1933,11 +2321,6 @@
         ? { ...globalThis.parsedDataStore }
         : (globalThis.__AF_LAST_FILLED_ORDER__ ? { ...globalThis.__AF_LAST_FILLED_ORDER__ } : {});
 
-      // Tự động ưu tiên đồng bộ COD từ Panel sang Form nếu trên form bưu điện đang là 0đ
-      if (Number(scrapedData.codAmount || 0) === 0 && Number(panelData.codAmount || 0) > 0) {
-        scrapedData.codAmount = Number(panelData.codAmount);
-      }
-
       // Lấy đơn thô từ parsedDataStore hoặc từ ô nhập trên panel nếu có
       const rawInputEl = getVnpostEl('order-raw-input');
       const rawText = (globalThis.parsedDataStore && globalThis.parsedDataStore.rawText)
@@ -2009,12 +2392,7 @@
               rawText
             ).catch(() => {});
 
-            // Xóa ngay dữ liệu trên panel khi xét duyệt đơn đồng ý theo yêu cầu người dùng
-            if (typeof handleClearOrder === 'function') {
-              handleClearOrder(true);
-            }
-
-            // Đánh dấu đã duyệt và kích hoạt click thật
+            // Đánh dấu đã duyệt và kích hoạt click thật (panel giữ nguyên dữ liệu cho đến khi hãng xác nhận tạo đơn thành công)
             if (btn.dataset) btn.dataset.afApproved = 'true';
             if (typeof btn.click === 'function') {
               btn.click();
@@ -2022,11 +2400,26 @@
               simulateFullClick(btn);
             }
             setTimeout(() => { if (btn.dataset) btn.dataset.afApproved = ''; }, 3000);
+            setTimeout(() => {
+              try {
+                const rawEl = typeof getVnpostEl === 'function' ? getVnpostEl('rawOrderText') : null;
+                if (rawEl && rawEl.disabled) rawEl.disabled = false;
+                window.dispatchEvent(new CustomEvent('autofill:carrier-submit-end'));
+              } catch (_) {}
+            }, 3500);
           } else {
             // Người dùng hủy bỏ trên modal xét duyệt
+            try {
+              const rawEl = typeof getVnpostEl === 'function' ? getVnpostEl('rawOrderText') : null;
+              if (rawEl) { rawEl.disabled = false; rawEl.readOnly = false; }
+            } catch (_) {}
             window.dispatchEvent(new CustomEvent('autofill:carrier-submit-end'));
           }
         } catch (modalErr) {
+          try {
+            const rawEl = typeof getVnpostEl === 'function' ? getVnpostEl('rawOrderText') : null;
+            if (rawEl) { rawEl.disabled = false; rawEl.readOnly = false; }
+          } catch (_) {}
           window.dispatchEvent(new CustomEvent('autofill:carrier-submit-end'));
           console.error('[handleCarrierSubmitClick] Lỗi hiển thị modal xét duyệt đơn:', modalErr);
           if (typeof showVnpostToast === 'function') {
@@ -2046,6 +2439,10 @@
       if (platId === 'vnpost') {
         const candidates = document.querySelectorAll('.ant-pro-footer-bar #create_order, #create_order, .ant-pro-footer-bar button[title="Tạo đơn"], .ant-pro-footer-bar button.btn-outline-info, .ant-pro-footer-bar button');
         btns = Array.from(candidates).filter(isVnpostSubmitButton);
+      } else if (platId === 'jt') {
+        // Trên J&T Express: chỉ quét các nút trong form hoặc nút chính, tránh quét toàn bộ thẻ a/button trên trang gây giật đơ
+        const jtCandidates = document.querySelectorAll('.el-form button, .el-button--primary, button[type="submit"], input[type="submit"]');
+        btns = Array.from(jtCandidates).filter(btn => isCarrierSubmitButton(btn, platId));
       } else {
         const allBtns = document.querySelectorAll('button, a, input[type="submit"], input[type="button"], [role="button"], .el-button, .ant-btn');
         btns = Array.from(allBtns).filter(btn => isCarrierSubmitButton(btn, platId));
@@ -2064,13 +2461,14 @@
       let hookTimer = null;
       const debouncedScan = () => {
         if (hookTimer) clearTimeout(hookTimer);
-        hookTimer = setTimeout(scanAndHookButtons, 250);
+        hookTimer = setTimeout(scanAndHookButtons, 600);
       };
       const mo = new MutationObserver(debouncedScan);
       mo.observe(document.body, { childList: true, subtree: true });
 
       // Bổ sung document-level capture listener chống lọt click khi nút bấm được render động
       document.addEventListener('click', (ev) => {
+        if (ev.composedPath && ev.composedPath().some(el => el && (el.id === 'vnpost-autofill-shadow-host' || el.id === 'vnpost-autofill-panel' || el.id === 'vnpost-dock-toggle-tab'))) return;
         const targetBtn = ev.target && typeof ev.target.closest === 'function'
           ? ev.target.closest('button, a, input[type="submit"], input[type="button"], [role="button"], .el-button, .ant-btn')
           : null;
@@ -2088,6 +2486,7 @@
 
       // Bổ sung form submit event listener chống lọt submit bằng phím Enter
       document.addEventListener('submit', (ev) => {
+        if (ev.composedPath && ev.composedPath().some(el => el && (el.id === 'vnpost-autofill-shadow-host' || el.id === 'vnpost-autofill-panel'))) return;
         const form = ev.target;
         if (!form || (form.closest && form.closest('#vnpost-autofill-shadow-host'))) return;
         if (form.dataset && form.dataset.afApproved === 'true') return;
@@ -2096,7 +2495,14 @@
         if (platId === 'vnpost') {
           const isCreateOrderForm = form.id === 'form-create-order' || (form.querySelector && form.querySelector('#create_order, .ant-pro-footer-bar'));
           if (!isCreateOrderForm) return;
-        } else {
+        }
+
+        // Nếu là J&T, chỉ nhận submit khi là biểu mẫu tạo đơn hàng thực tế (có các trường người nhận/địa chỉ)
+        if (platId === 'jt') {
+          const isJtCreateOrderForm = (form.classList && form.classList.contains('el-form')) &&
+            Boolean(form.querySelector && form.querySelector('input[placeholder*="số điện thoại" i], input[placeholder*="tên người nhận" i], input[placeholder*="địa chỉ" i]'));
+          if (!isJtCreateOrderForm) return;
+        } else if (platId !== 'vnpost') {
           // Không bao giờ chặn form đăng nhập / mật khẩu hoặc form tìm kiếm
           if (form.querySelector && form.querySelector('input[type="password"]')) return;
         }
@@ -2114,12 +2520,21 @@
   }
 
   // ─── TỰ ĐỘNG LƯU ĐƠN KHI NGƯỜI DÙNG BẤM GỬI ĐƠN TRÊN TRANG ───
+  let _lastDoSaveInvocationTime = 0;
   function setupAutoSaveOnSubmit(platform, approvedCod = null, directTrigger = false) {
     const platId = typeof platform === 'object' && platform ? platform.id : (platform || (typeof getCurrentPlatform === 'function' ? (getCurrentPlatform()?.id || getCurrentPlatform()) : 'vnpost'));
     const submitKeywords = ['tạo đơn', 'đăng đơn', 'lưu đơn', 'gửi đơn', 'tạo bưu gửi', 'tạo mới', 'xác nhận', 'hoàn tất', 'lưu', 'tạo', 'lên đơn'];
 
     // scrapeOrderFromDOM moved to IIFE scope
     function doSave() {
+      const now = Date.now();
+      if (now - _lastDoSaveInvocationTime < 3500) {
+        console.log('[setupAutoSaveOnSubmit] doSave đã được gọi gần đây, bỏ qua gọi lặp');
+        return;
+      }
+      _lastDoSaveInvocationTime = now;
+      try { globalThis.__AF_LAST_SUBMITTED_TRACKING_CODE__ = null; } catch (_) {}
+
       // Luôn lấy giá trị từ DOM (form VNPost/J&T) trước — ưu tiên dữ liệu thực tế trên trang
       let data = scrapeOrderFromDOM(platId);
       const parsed = globalThis.parsedDataStore || globalThis.__AF_LAST_APPROVED_ORDER__;
@@ -2127,7 +2542,7 @@
       
       // Nếu data.address từ DOM dính địa chỉ kho gửi / người gửi, hủy bỏ ngay lập tức
       if (isSenderAddress(data.address)) {
-        console.warn('[doSave] Phát hiện data.address từ DOM trùng địa chỉ người gửi, loại bỏ:', data.address);
+        console.warn('[doSave] Phát hiện data.address từ DOM trùng địa chỉ người gửi, loại bỏ.');
         data.address = '';
       }
 
@@ -2176,6 +2591,13 @@
       // ─── KIỂM TRA LÊN ĐƠN THÀNH CÔNG / THẤT BẠI TRƯỚC KHI GHI NHẬN ───
       let resolved = false;
 
+      // Lưu lại các thông báo lỗi đã tồn tại sẵn trên DOM trước khi bấm nút để không nhận nhầm lỗi cũ
+      const preExistingErrors = new Set();
+      document.querySelectorAll('.ant-notification-notice-error, .ant-message-error, .el-message--error, .el-notification--error, .ant-modal-content, .el-dialog').forEach(el => {
+        const t = (el.textContent || el.innerText || '').trim();
+        if (t) preExistingErrors.add(t);
+      });
+
       function checkDomError() {
         if (resolved) return null;
         // Chỉ check các toast / notification lỗi nổi lên của VNPost & J&T
@@ -2191,7 +2613,7 @@
             if (el.offsetParent === null) continue; // ẩn / không visible
             if (el.closest && el.closest('#vnpost-autofill-shadow-host')) continue;
             const txt = (el.textContent || el.innerText || '').trim();
-            if (txt && txt.length > 2) return txt;
+            if (txt && txt.length > 2 && !preExistingErrors.has(txt)) return txt;
           }
         }
         // Check dialog / modal thông báo lỗi rõ ràng từ hệ thống hãng
@@ -2199,31 +2621,63 @@
         for (const dlg of dialogs) {
           if (dlg.closest && dlg.closest('#vnpost-autofill-shadow-host')) continue;
           const txt = (dlg.textContent || dlg.innerText || '').trim();
-          if (txt && /(?:tạo|đăng|lưu|gửi|kết nối|hệ thống)\s*(?:thất bại|bị lỗi|không thành công|từ chối)/i.test(txt)) {
+          if (txt && !preExistingErrors.has(txt) && /(?:tạo|đăng|lưu|gửi|kết nối|hệ thống)\s*(?:thất bại|bị lỗi|không thành công|từ chối)/i.test(txt)) {
             return txt;
           }
         }
         return null;
       }
 
-      function onFailure(errText) {
-        if (resolved) return;
-        resolved = true;
-        cleanup();
+      function unlockInputElements() {
         try {
           const rawEl = typeof getVnpostEl === 'function' ? getVnpostEl('rawOrderText') : null;
-          if (rawEl) rawEl.disabled = false;
+          if (rawEl) {
+            rawEl.disabled = false;
+            rawEl.readOnly = false;
+          }
+          const rawInput = typeof getVnpostEl === 'function' ? getVnpostEl('order-raw-input') : null;
+          if (rawInput) {
+            rawInput.disabled = false;
+            rawInput.readOnly = false;
+          }
+          const btnParse = typeof getVnpostEl === 'function' ? getVnpostEl('btnParseOrder') : null;
+          if (btnParse) {
+            btnParse.disabled = false;
+          }
+          const btnPaste = typeof getVnpostEl === 'function' ? getVnpostEl('btnPasteOrder') : null;
+          if (btnPaste) {
+            btnPaste.disabled = false;
+          }
         } catch (_) {}
-        window.dispatchEvent(new CustomEvent('autofill:carrier-submit-end', { detail: { error: errText } }));
-        showVnpostToast('❌ VNPost/J&T báo lỗi chưa thành công. Chưa ghi nhận đơn đã lên!', 'error');
+        try {
+          window.dispatchEvent(new CustomEvent('autofill:carrier-submit-end'));
+        } catch (_) {}
+      }
+
+      function onFailure(errText) {
+        if (resolved) return;
+        const nameToCheck = data.name || orderToSave.name || '';
+        const phoneToCheck = data.phone || orderToSave.phone || '';
+        const orderCodeToCheck = data.orderCode || orderToSave.orderCode || '';
+        if (
+          isSubmissionRecentlyHandled(null, orderCodeToCheck, phoneToCheck, nameToCheck)
+        ) {
+          resolved = true;
+          cleanup();
+          return;
+        }
+        resolved = true;
+        cleanup();
+        if (errText && typeof errText === 'string' && errText.length > 3 && !errText.includes('HTTP')) {
+          showVnpostToast('❌ Hãng báo lỗi: ' + errText, 'error');
+        } else {
+          showVnpostToast('❌ VNPost/J&T báo lỗi chưa thành công. Chưa ghi nhận đơn đã lên!', 'error');
+        }
       }
 
       function onSuccess(trackingCode) {
         if (resolved) return;
-        try {
-          const rawEl = typeof getVnpostEl === 'function' ? getVnpostEl('rawOrderText') : null;
-          if (rawEl) rawEl.disabled = false;
-        } catch (_) {}
+        unlockInputElements();
 
         // Tìm trackingCode nếu chưa có
         if (!trackingCode) {
@@ -2319,7 +2773,7 @@
         // để tránh hiện tượng đơn bị nhảy qua hàng đợi đơn nháp rồi biến mất.
         OrderStorage.saveSubmittedOrder(submittedOrder).then((savedOrder) => {
           if (!savedOrder) throw new Error('Không thể lưu đơn đã lên do thiếu dữ liệu khách hàng');
-          markSubmissionHandled(trackingCode, submittedOrder.orderCode);
+          markSubmissionHandled(trackingCode, submittedOrder.orderCode, submittedOrder.phone);
           const sourceText = isAutoFilled ? '⚡ Tách đơn AI' : '✍️ Gõ tay thủ công';
           if (trackingCode) {
             showVnpostToast(`📦 Đã xác nhận lên đơn (${sourceText})! Mã vận đơn: ` + trackingCode, 'success');
@@ -2328,7 +2782,8 @@
             // J&T: chạy monitor để poll API danh sách đơn (billCode) + bắt mã trên DOM sau khi tạo đơn có đối chiếu danh tính
             startTrackingCodeMonitor(draftId || submittedOrder.id, platId, null, submittedOrder);
           } else {
-            showVnpostToast(`📬 Đã ghi nhận đơn VNPost (${sourceText})! Đang cập nhật mã vận đơn...`, 'success');
+            const carrierDisplay = platId === 'viettel' ? 'Viettel Post' : platId === 'ghtk' ? 'GHTK' : 'VNPost';
+            showVnpostToast(`📬 Đã ghi nhận đơn ${carrierDisplay} (${sourceText})! Đang cập nhật mã vận đơn...`, 'success');
             startTrackingCodeMonitor(draftId || submittedOrder.id, platId, null, submittedOrder);
           }
 
@@ -2348,37 +2803,41 @@
         });
       }
 
-      // Theo dõi DOM mutations
-      const domMo = new MutationObserver(() => {
+      // Theo dõi DOM mutations có debounce 250ms để không khóa giao diện trang khi hãng render
+      let domMoTimer = null;
+      const checkDomSuccessAndError = () => {
         if (resolved) return;
 
-        // Luôn kiểm tra success TRƯỚC error — tránh false positive
-        const bodyText = document.body.innerText || '';
-
-        if (platId === 'jt' && /đăng đơn thành công|đơn hàng được tải lên/i.test(bodyText)) {
-          onSuccess();
-          return;
-        }
-
-        if (platId === 'vnpost') {
-          const isVnpostSuccess = /(?:tạo vận đơn|tạo bưu gửi|tạo đơn|thêm mới|lưu bưu gửi|lưu vận đơn|lưu thông tin|lập đơn|chấp nhận|đã tạo|đã lưu).*thành công/i.test(bodyText) ||
-                                  /thành công.*(?:bưu gửi|vận đơn|đơn hàng|đơn|tạo)/i.test(bodyText);
-          if (isVnpostSuccess) {
-            const codeMatch = bodyText.match(/\b([A-Z]{2}\d{9,13}VN|C\d{9,13}VN|MP\d{8,12}VN|E[A-Z]\d{8,12}VN|8\d{11,14})\b/i) ||
-                              bodyText.match(/(?:mã\s*vận\s*đơn|số\s*hiệu\s*bưu\s*gửi|mã\s*bưu\s*gửi|tracking)\s*[:;]?\s*([A-Z0-9]{8,22})/i);
-            onSuccess(codeMatch ? codeMatch[1].trim() : null);
-            return;
-          }
-        }
-
-        // Check success message trên DOM (chỉ match class success cụ thể và có nội dung tạo đơn thành công)
-        const successSelector = '.ant-message-success, .ant-notification-notice-success, .ant-alert-success, .el-message--success, .el-notification--success, .ant-result-success, .swal2-success';
+        // 1. Check success message trên DOM (chỉ match class success/message cụ thể, tránh gọi document.body.innerText gây đơ giao diện)
+        const successSelector = '.ant-message-success, .ant-notification-notice-success, .ant-alert-success, .el-message--success, .el-notification--success, .ant-result-success, .swal2-success, .toast-success, .alert-success';
         const successEls = document.querySelectorAll(successSelector);
         if (successEls.length > 0) {
           for (const el of successEls) {
             if (el.closest && el.closest('#vnpost-autofill-shadow-host')) continue;
             const txt = (el.textContent || el.innerText || '').trim();
-            const isOrderSuccess = /(?:tạo|lưu|đăng|bưu gửi|vận đơn|thành công|đơn hàng|tracking|chấp nhận)/i.test(txt);
+            if (!txt) continue;
+            if (/(?:thất bại|không thành công|bị lỗi|từ chối|lỗi)/i.test(txt)) continue;
+
+            if (platId === 'jt' && /(?:đăng đơn|tạo đơn|thao tác|lưu|cập nhật|tải lên)\s*(?:đơn hàng\s*)?thành công/i.test(txt)) {
+              onSuccess();
+              return;
+            }
+            if (platId === 'viettel' && /(?:tạo đơn|gửi đơn|tạo vận đơn|đã tạo đơn hàng).*thành công/i.test(txt)) {
+              const codeMatch = txt.match(/(?:mã\s*vận\s*đơn|mã\s*đơn|tracking)\s*[:;]?\s*([A-Z0-9]{8,22})/i);
+              onSuccess(codeMatch ? codeMatch[1].trim() : null);
+              return;
+            }
+            if (platId === 'vnpost') {
+              const isVnpostSuccess = /(?:tạo vận đơn|tạo bưu gửi|tạo đơn|thêm mới|lưu bưu gửi|lưu vận đơn|lưu thông tin|lập đơn|chấp nhận|đã tạo|đã lưu)\s*(?:được\s*)?thành công/i.test(txt) ||
+                                      /thành công.*(?:bưu gửi|vận đơn|đơn hàng|đơn|tạo)/i.test(txt);
+              if (isVnpostSuccess) {
+                const codeMatch = txt.match(/\b([A-Z]{2}\d{9,13}VN|C\d{9,13}VN|MP\d{8,12}VN|E[A-Z]\d{8,12}VN|8\d{11,14})\b/i) ||
+                                  txt.match(/(?:mã\s*vận\s*đơn|số\s*hiệu\s*bưu\s*gửi|mã\s*bưu\s*gửi|tracking)\s*[:;]?\s*([A-Z0-9]{8,22})/i);
+                onSuccess(codeMatch ? codeMatch[1].trim() : null);
+                return;
+              }
+            }
+            const isOrderSuccess = /(?:tạo đơn|tạo vận đơn|tạo bưu gửi|lưu bưu gửi|đăng đơn)\s*(?:được\s*)?thành công/i.test(txt);
             const codeMatch = txt.match(/\b([A-Z]{2}\d{9,13}VN|C\d{9,13}VN|MP\d{8,12}VN|E[A-Z]\d{8,12}VN|8\d{11,14})\b/i) ||
                               txt.match(/(?:mã\s*vận\s*đơn|số\s*hiệu\s*bưu\s*gửi|mã\s*bưu\s*gửi|tracking)\s*[:;]?\s*([A-Z0-9]{8,22})/i);
             if (isOrderSuccess || codeMatch) {
@@ -2388,7 +2847,7 @@
           }
         }
 
-        // Chỉ kiểm tra error nếu có toast/notification lỗi rõ ràng xuất hiện
+        // 2. Chỉ kiểm tra error nếu có toast/notification lỗi rõ ràng xuất hiện
         const activeErrNotice = document.querySelector('.ant-notification-notice-error, .ant-message-error, .el-message--error, .el-notification--error');
         if (activeErrNotice) {
           const err = checkDomError();
@@ -2397,8 +2856,17 @@
             return;
           }
         }
+      };
+
+      const domMo = new MutationObserver(() => {
+        if (resolved) return;
+        if (domMoTimer) return;
+        domMoTimer = setTimeout(() => {
+          domMoTimer = null;
+          checkDomSuccessAndError();
+        }, 250);
       });
-      domMo.observe(document.body, { childList: true, subtree: true, characterData: true });
+      domMo.observe(document.body, { childList: true, subtree: true });
 
       // Intercept fetch API cho request tạo đơn
       const origFetch = window.fetch.bind(window);
@@ -2429,18 +2897,74 @@
           }
           return response;
         } catch (e) {
-          return origFetch(input, init);
+          // BẢO MẬT P0: Không retry origFetch trong catch — tránh tạo đơn trùng khi lỗi mạng
+          throw e;
         }
       };
 
+      const handleInterceptorMsg = (e) => {
+        if (resolved) return;
+        if (e.source !== window || !e.data || e.data.type !== 'AF_ORDER_CREATED') return;
+        const trackingCode = e.data.trackingCode;
+        if (!trackingCode || (typeof isCarrierTrackingCode === 'function' && !isCarrierTrackingCode(trackingCode))) return;
+        resolved = true;
+        cleanup();
+        console.log('[handleCarrierSubmit] Interceptor already captured order:', trackingCode);
+      };
+      window.addEventListener('message', handleInterceptorMsg);
+
+      const handleOrderSavedDb = () => {
+        if (resolved) return;
+        resolved = true;
+        cleanup();
+        console.log('[handleCarrierSubmit] Order already saved to DB');
+      };
+      window.addEventListener('order-saved-db', handleOrderSavedDb);
+
+      const handleCarrierSubmitSuccess = (e) => {
+        if (resolved) return;
+        resolved = true;
+        cleanup();
+        console.log('[handleCarrierSubmit] Carrier submit success event caught:', e?.detail);
+      };
+      window.addEventListener('autofill:carrier-submit-success', handleCarrierSubmitSuccess);
+
       function cleanup() {
+        if (domMoTimer) clearTimeout(domMoTimer);
         domMo.disconnect();
         window.fetch = origFetch;
+        window.removeEventListener('message', handleInterceptorMsg);
+        window.removeEventListener('order-saved-db', handleOrderSavedDb);
+        window.removeEventListener('autofill:carrier-submit-success', handleCarrierSubmitSuccess);
+        if (earlyErrTimer) clearTimeout(earlyErrTimer);
         if (timerId) clearTimeout(timerId);
+        formResetTimers.forEach(t => clearTimeout(t));
+        unlockInputElements();
+      }
+
+      // Cơ chế phát hiện Form Reset sau submit (đặc thù J&T/VNPost: khi tạo đơn thành công, form bưu điện tự động reset trắng)
+      const hadFormData = Boolean((data.phone && data.phone.length >= 9) || (data.name && data.name.length >= 2));
+      const formResetTimers = [];
+      if (hadFormData) {
+        [1500, 2500, 4000].forEach(delay => {
+          const t = setTimeout(() => {
+            if (resolved) return;
+            const curDom = scrapeOrderFromDOM(platId);
+            const isDomBlank = !curDom.phone && !curDom.name && (!curDom.address || curDom.address === 'không tìm thấy');
+            if (isDomBlank) {
+              const err = checkDomError();
+              if (!err) {
+                console.log(`[setupAutoSaveOnSubmit] Phát hiện form ${platId} đã được reset trắng sau ${delay}ms không lỗi -> Xác nhận tạo đơn thành công!`);
+                onSuccess();
+              }
+            }
+          }, delay);
+          formResetTimers.push(t);
+        });
       }
 
       // 2s sau khi bấm gửi, chỉ kiểm tra nếu có toast thông báo lỗi rõ ràng
-      setTimeout(() => {
+      const earlyErrTimer = setTimeout(() => {
         if (resolved) return;
         const activeErrNotice = document.querySelector('.ant-notification-notice-error, .ant-message-error, .el-message--error, .el-notification--error');
         if (activeErrNotice) {
@@ -2449,9 +2973,20 @@
         }
       }, 2000);
 
-      // Timeout fallback: sau 15s nếu không có lỗi từ chối rõ ràng thì ghi nhận đơn thành công
+      // Timeout fallback: sau 25s nếu chưa nhận được phản hồi thành công từ bưu điện
       const timerId = setTimeout(() => {
         if (resolved) return;
+        const nameToCheck = data.name || orderToSave.name || '';
+        const phoneToCheck = data.phone || orderToSave.phone || '';
+        const orderCodeToCheck = data.orderCode || orderToSave.orderCode || '';
+        if (
+          isSubmissionRecentlyHandled(null, orderCodeToCheck, phoneToCheck, nameToCheck)
+        ) {
+          resolved = true;
+          cleanup();
+          return;
+        }
+
         const activeErrNotice = document.querySelector('.ant-notification-notice-error, .ant-message-error, .el-message--error, .el-notification--error');
         if (activeErrNotice) {
           const err = checkDomError();
@@ -2460,8 +2995,30 @@
             return;
           }
         }
+
+        // Kiểm tra xem form đã được reset sạch (các trường người nhận trống) hay chưa.
+        // Trên VNPost, sau khi lên đơn thành công form sẽ được reset trống.
+        const phoneInput = document.querySelector('#form-create-order_receiverPhone, input#receiverPhone, input[name="receiverPhone"]');
+        const isFormResetEmpty = phoneInput && !phoneInput.value.trim();
+        if (isFormResetEmpty) {
+          resolved = true;
+          cleanup();
+          return;
+        }
+
+        // Kiểm tra xem trang vẫn đang ở form tạo đơn (chưa chuyển trang và form vẫn còn nút tạo đơn / input)
+        const isStillOnCreateForm = Boolean(
+          document.querySelector('#create_order, .ant-pro-footer-bar #create_order, #form-create-order_receiverPhone, input#receiverPhone, input[name="receiverPhone"]') ||
+          (platId === 'jt' && document.querySelector('.el-form, button.el-button--primary'))
+        );
+
+        if (isStillOnCreateForm) {
+          onFailure('Hãng vận chuyển chưa phản hồi tạo đơn thành công. Đơn hàng chưa được tạo, vui lòng kiểm tra lại biểu mẫu trên trang bưu cục!');
+          return;
+        }
+
         onSuccess();
-      }, 15000);
+      }, 25000);
     }
 
     if (directTrigger) {
@@ -2551,42 +3108,39 @@
     // ─── KIỂM TRA ĐƠN ĐÃ TỪNG LÊN (CHẠY BẤT ĐỒNG BỘ, KHÔNG CHẶN LUỒNG ĐIỀN ĐƠN) ───
     (async () => {
       try {
+        const isDistinctShopCode = (c) => {
+          if (!c || typeof c !== 'string') return false;
+          const tr = c.trim();
+          if (tr.length < 3 || tr.length > 30) return false;
+          if (!/\d/.test(tr)) return false;
+          if (/^\d+$/.test(tr)) return false;
+          const clean = tr.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\.\-_]/g, '').toLowerCase();
+          if (clean === 'luathuysinh' || clean === 'hanghoa') return false;
+          return true;
+        };
+
+        const checkCode = String(orderCode || '').trim().toLowerCase();
+        // NGHIỆP VỤ: Nếu hàng hóa không có mã (hoặc mã là LuaThuySinh), KHÔNG CẦN KIỂM TRA TRÙNG!
+        if (!isDistinctShopCode(checkCode)) {
+          return;
+        }
+
         if (typeof OrderStorage !== 'undefined') {
           const submittedOrders = typeof OrderStorage._getSubmittedOrdersFromLocal === 'function'
             ? await OrderStorage._getSubmittedOrdersFromLocal().catch(() => [])
             : (typeof OrderStorage.getSubmittedOrders === 'function' ? await OrderStorage.getSubmittedOrders().catch(() => []) : []);
           const todayStr = new Date().toISOString().slice(0, 10);
           const todayLocale = new Date().toLocaleDateString('vi-VN');
-          const checkCode = String(orderCode || '').trim().toLowerCase();
           const cleanCheckCode = checkCode.replace(/[\s\.\-_]/g, '');
-          const checkPh = String(normalizedPhone || '').replace(/\D/g, '');
 
           const dup = (submittedOrders || []).find(sub => {
-            const rawDate = sub.submittedAt || sub.createdAt || sub.updatedAt || '';
-            let isToday = false;
-            if (rawDate) {
-              const dStr = new Date(rawDate).toISOString().slice(0, 10);
-              const dLocale = new Date(rawDate).toLocaleDateString('vi-VN');
-              if (dStr === todayStr || dLocale === todayLocale) isToday = true;
-            } else {
-              isToday = true;
-            }
-
-            const isDistinctShopCode = (c) => {
-              if (!c || typeof c !== 'string') return false;
-              const tr = c.trim();
-              if (tr.length < 3 || tr.length > 30) return false;
-              if (!/\d/.test(tr)) return false;
-              if (/^\d+$/.test(tr)) return false;
-              return true;
-            };
-
             const subCode = String(sub.orderCode || sub.order_code || '').trim().toLowerCase();
             const cleanSubCode = subCode.replace(/[\s\.\-_]/g, '');
-            const subPhone = String(sub.phone || '').replace(/\D/g, '');
 
             const hasValidCheckCode = isDistinctShopCode(checkCode);
             const hasValidSubCode = isDistinctShopCode(subCode);
+            if (!hasValidSubCode) return false;
+
             const hasBothCodes = hasValidCheckCode && hasValidSubCode;
             if (hasBothCodes && checkCode !== subCode && cleanCheckCode !== cleanSubCode) {
               return false; // Khách mua 2 cây khác nhau -> khác mã đơn riêng của shop -> không coi là trùng
@@ -2598,9 +3152,8 @@
                 cleanCheckCode === cleanSubCode
               )
             );
-            const matchPhone = Boolean(checkPh && checkPh.length >= 9 && subPhone && checkPh === subPhone);
 
-            return matchCode || (matchPhone && isToday);
+            return matchCode;
           });
 
           if (dup) {
@@ -2609,7 +3162,7 @@
             const dupTime = rawDate ? new Date(rawDate).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
             const dupDate = rawDate ? new Date(rawDate).toLocaleDateString('vi-VN') : 'Hôm nay';
             const whenStr = isToday ? `hôm nay lúc ${dupTime}` : `ngày ${dupDate}${dupTime ? ` lúc ${dupTime}` : ''}`;
-            showVnpostToast(`⚠️ LƯU Ý: Đơn này (${dup.orderCode || dup.phone}) đã từng được lên đơn ${whenStr}${dup.trackingCode ? ` (Mã VĐ: ${dup.trackingCode})` : ''}!`, 'warning', 6000);
+            showVnpostToast(`⚠️ LƯU Ý: Đơn này (Mã: ${dup.orderCode || dup.phone}) đã từng được lên đơn ${whenStr}${dup.trackingCode ? ` (Mã VĐ: ${dup.trackingCode})` : ''}!`, 'warning', 6000);
           }
         }
       } catch (_) {}
@@ -2634,8 +3187,14 @@
 
       // Chờ cho đến khi ô nhập số điện thoại xuất hiện (tối đa 4 giây, kiểm tra mỗi 50ms)
       const inputEl = await waitFor(() => {
-        const platformSelectors = targetPlatform === 'vnpost' ? globalThis.VNPOST_SELECTORS : globalThis.JT_SELECTORS;
-        return findFieldInput(platformSelectors.phoneLabels, platformSelectors.phoneFallbacks);
+        const platformSelectors = targetPlatform === 'vnpost'
+          ? globalThis.VNPOST_SELECTORS
+          : targetPlatform === 'viettel'
+            ? globalThis.VIETTELPOST_SELECTORS
+            : targetPlatform === 'ghtk'
+              ? globalThis.GHTK_SELECTORS
+              : globalThis.JT_SELECTORS;
+        return findFieldInput(platformSelectors?.phoneLabels || [], platformSelectors?.phoneFallbacks || []);
       }, 4000, 50);
 
       if (!inputEl) {
@@ -2647,10 +3206,25 @@
 
       if (btn) btn.textContent = '⏳ Đang điền đơn...';
       
-      const fillOrderCode = (targetPlatform === 'vnpost' && orderCode) ? formatVNPostOrderCode(orderCode) : orderCode;
+      const effectiveOrderCode = (orderCode && String(orderCode).trim() && String(orderCode).trim() !== '—' && String(orderCode).trim() !== '-')
+        ? String(orderCode).trim()
+        : 'LuaThuySinh';
+      const fillOrderCode = (targetPlatform === 'vnpost') ? formatVNPostOrderCode(effectiveOrderCode) : effectiveOrderCode;
       
       // Thực thi điền thông tin (await để chờ J&T dropdown xử lý xong)
-      await adapter.fill(name, normalizedPhone, address, fillOrderCode, codAmount, collectFee);
+      if (typeof adapter.fill === 'function') {
+        await adapter.fill(name, normalizedPhone, address, fillOrderCode, codAmount, collectFee);
+      } else if (typeof adapter.fillForm === 'function') {
+        await adapter.fillForm({
+          ...(globalThis.parsedDataStore || {}),
+          name,
+          phone: normalizedPhone,
+          address,
+          orderCode: fillOrderCode,
+          codAmount,
+          collectFee
+        });
+      }
       lastSuccessfulFillPlatform = targetPlatform;
       globalThis.__AF_JUST_FILLED__ = true;
       globalThis.__AF_LAST_FILLED_ORDER__ = {
@@ -2757,6 +3331,11 @@
         } else if (platId === 'jt') {
           let nameEl = typeof findFieldInput === 'function' && typeof globalThis.JT_SELECTORS !== 'undefined' ? findFieldInput(globalThis.JT_SELECTORS.nameLabels, globalThis.JT_SELECTORS.nameFallbacks) : null;
           if (nameEl) safeSetDomInput(nameEl, cleanName);
+        } else if (platId === 'viettel') {
+          let nameEl = typeof findFieldInput === 'function' && typeof globalThis.VIETTELPOST_SELECTORS !== 'undefined'
+            ? findFieldInput(globalThis.VIETTELPOST_SELECTORS.nameLabels, globalThis.VIETTELPOST_SELECTORS.nameFallbacks)
+            : document.querySelector('#fullName, input[formcontrolname="fullName"]');
+          if (nameEl) safeSetDomInput(nameEl, cleanName);
         } else {
           let nameEl = document.querySelector('input[name*="receiverName" i], input[placeholder*="họ tên người nhận" i], input[placeholder*="tên người nhận" i]');
           if (nameEl) safeSetDomInput(nameEl, cleanName);
@@ -2774,6 +3353,11 @@
           if (phoneEl) safeSetDomInput(phoneEl, cleanPhone);
         } else if (platId === 'jt') {
           let phoneEl = typeof findFieldInput === 'function' && typeof globalThis.JT_SELECTORS !== 'undefined' ? findFieldInput(globalThis.JT_SELECTORS.phoneLabels, globalThis.JT_SELECTORS.phoneFallbacks) : null;
+          if (phoneEl) safeSetDomInput(phoneEl, cleanPhone);
+        } else if (platId === 'viettel') {
+          let phoneEl = typeof findFieldInput === 'function' && typeof globalThis.VIETTELPOST_SELECTORS !== 'undefined'
+            ? findFieldInput(globalThis.VIETTELPOST_SELECTORS.phoneLabels, globalThis.VIETTELPOST_SELECTORS.phoneFallbacks)
+            : document.querySelector('#phoneNo, input[formcontrolname="phoneNo"]');
           if (phoneEl) safeSetDomInput(phoneEl, cleanPhone);
         } else {
           let phoneEl = document.querySelector('input[name*="receiverPhone" i], input[placeholder*="số điện thoại người nhận" i], input[placeholder*="sđt người nhận" i]');
@@ -2874,6 +3458,17 @@
             noteEl = document.querySelector('textarea[placeholder*="Nội dung"]') || document.querySelector('input[placeholder*="Ghi chú"]');
           }
           if (noteEl) safeSetDomInput(noteEl, goodsText);
+        } else if (platId === 'viettel') {
+          let codeEl = document.querySelector('#orderNo, input[formcontrolname="orderNo"]');
+          if (codeEl) safeSetDomInput(codeEl, cleanCode);
+
+          let contentEl = document.querySelector('#otherYeuCauGiao, textarea[formcontrolname="otherYeuCauGiao"], textarea[placeholder*="Ghi chú" i]');
+          if (contentEl) {
+            const store = globalThis.parsedDataStore || {};
+            let noteText = store.extraNote || 'Cho xem hàng, không thử';
+            if (cleanCode && !noteText.includes(cleanCode)) noteText = noteText ? `${noteText} | ${cleanCode}` : cleanCode;
+            safeSetDomInput(contentEl, noteText);
+          }
         } else {
           let codeEl = document.querySelector('input[name*="orderCode" i], input[placeholder*="mã đơn hàng" i], input[placeholder*="mã khách hàng" i]');
           if (codeEl) safeSetDomInput(codeEl, cleanCode);
@@ -2903,6 +3498,11 @@
           } else if (platId === 'jt') {
             let addrEl = typeof findFieldInput === 'function' && typeof globalThis.JT_SELECTORS !== 'undefined' ? findFieldInput(globalThis.JT_SELECTORS.addressLabels, globalThis.JT_SELECTORS.addressFallbacks) : null;
             if (addrEl) safeSetDomInput(addrEl, cleanAddress);
+          } else if (platId === 'viettel') {
+            let addrEl = typeof findFieldInput === 'function' && typeof globalThis.VIETTELPOST_SELECTORS !== 'undefined'
+              ? findFieldInput(globalThis.VIETTELPOST_SELECTORS.addressLabels, globalThis.VIETTELPOST_SELECTORS.addressFallbacks)
+              : document.querySelector('#autoAddress, input[formcontrolname="autoAddress"]');
+            if (addrEl) safeSetDomInput(addrEl, cleanAddress);
           } else {
             let addrEl = document.querySelector('input[name*="address" i], textarea[name*="address" i], input[placeholder*="địa chỉ" i]');
             if (addrEl) safeSetDomInput(addrEl, cleanAddress);
@@ -2920,6 +3520,9 @@
         } else if (platId === 'jt') {
           let wEl = document.querySelector('input[placeholder="Nhập trọng lượng"]') || document.querySelector('input[placeholder*="trọng lượng"]');
           if (wEl) safeSetDomInput(wEl, String(numWeight > 10 ? (numWeight / 1000).toFixed(2) : numWeight));
+        } else if (platId === 'viettel') {
+          let wEl = document.querySelector('#productWeight, input[formcontrolname="PRODUCT_WEIGHT"], input[name*="weight" i], input[placeholder*="Trọng lượng" i]');
+          if (wEl) safeSetDomInput(wEl, String(numWeight));
         }
         return;
       }
@@ -2939,6 +3542,10 @@
           } else if (typeof JTAdapter !== 'undefined' && typeof JTAdapter.setPaymentMethod === 'function') {
             JTAdapter.setPaymentMethod(feeBool);
           }
+        } else if (platId === 'viettel') {
+          if (typeof globalThis.setViettelPaymentMethod === 'function') {
+            globalThis.setViettelPaymentMethod(feeBool);
+          }
         }
         return;
       }
@@ -2955,8 +3562,9 @@
       carrierRefillTimer = null;
       if (!lastSuccessfulFillPlatform) return;
       const host = document.getElementById('vnpost-autofill-shadow-host');
-      if (host && host.shadowRoot) {
-        const active = host.shadowRoot.activeElement;
+      const root = (typeof globalThis !== 'undefined' && globalThis.__VNPOST_PANEL_ROOT__) || host?.shadowRoot;
+      if (root) {
+        const active = root.activeElement;
         if (active && (active.isContentEditable || active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
           return; // Người dùng đang thao tác trên panel, không can thiệp DOM trang web
         }
@@ -3151,12 +3759,29 @@
     // Phân rã và đồng bộ phân cấp hành chính 2 cấp (Ward & Province, xóa District)
     try {
       const parts = cleanAddress.split(',').map(s => s.trim()).filter(Boolean);
-      let provPart = parts.length > 1 ? parts[parts.length - 1] : '';
-      let wardPart = parts.length > 2 ? parts[parts.length - 2] : (parts.length === 2 ? parts[0] : '');
-      let streetPart = parts.length > 2 ? parts.slice(0, parts.length - 2).join(', ') : '';
+      let provPart = '';
+      let distPart = '';
+      let wardPart = '';
+      let streetPart = '';
+
+      if (parts.length >= 4) {
+        provPart = parts[parts.length - 1];
+        distPart = parts[parts.length - 2];
+        wardPart = parts[parts.length - 3];
+        streetPart = parts.slice(0, parts.length - 3).join(', ');
+      } else if (parts.length === 3) {
+        provPart = parts[2];
+        wardPart = parts[1];
+        streetPart = parts[0];
+      } else if (parts.length === 2) {
+        provPart = parts[1];
+        wardPart = parts[0];
+      } else if (parts.length === 1) {
+        streetPart = parts[0];
+      }
 
       if (typeof AddressRules !== 'undefined' && typeof AddressRules.resolveTwoLevel === 'function') {
-        const resolved = await AddressRules.resolveTwoLevel(wardPart, '', provPart);
+        const resolved = await AddressRules.resolveTwoLevel(wardPart, distPart, provPart);
         if (resolved) {
           if (resolved.ward) wardPart = resolved.ward;
           if (resolved.province) provPart = resolved.province;
@@ -3255,12 +3880,24 @@
     }
     const rawOrderText = getVnpostEl('rawOrderText');
     if (rawOrderText) {
+      rawOrderText.disabled = false;
+      rawOrderText.readOnly = false;
       rawOrderText.value = '';
       rawOrderText.focus();
     }
     const rawInputEl = getVnpostEl('order-raw-input');
     if (rawInputEl) {
+      rawInputEl.disabled = false;
+      rawInputEl.readOnly = false;
       rawInputEl.value = '';
+    }
+    const btnParse = getVnpostEl('btnParseOrder');
+    if (btnParse) {
+      btnParse.disabled = false;
+    }
+    const btnPaste = getVnpostEl('btnPasteOrder');
+    if (btnPaste) {
+      btnPaste.disabled = false;
     }
     const reviewPanel = getVnpostEl('review-panel');
     const aiGeoBox = getVnpostEl('ai-geo-box');
@@ -4022,6 +4659,12 @@
   if (window.location.hostname.includes('jtexpress.vn')) {
     const scanJtOrderTablePage = async () => {
       if (typeof document !== 'undefined' && document.hidden) return;
+      // Tránh quét khi đang ở màn hình tạo đơn hoặc các màn hình không có bảng vận đơn
+      const isOrderTableUrl = /order\/list|orderList|order-list|waybill|tracking|manage|don-hang/i.test(window.location.href);
+      if (!isOrderTableUrl) return;
+      const tableEl = document.querySelector('.el-table__body, table.el-table__body');
+      if (!tableEl) return;
+
       const rows = document.querySelectorAll('tr, .el-table__row, table.el-table__body tr');
       if (!rows || rows.length === 0) return;
 
@@ -4079,6 +4722,8 @@
   if (window.location.hostname.includes('vnpost.vn')) {
     const scanVnpostOrderManagerPage = async () => {
       if (typeof document !== 'undefined' && document.hidden) return;
+      const isOrderTableUrl = /order\/manage|order\/history|order\/domestic\/list|danh-sach-don/i.test(window.location.href);
+      if (!isOrderTableUrl) return;
       const rows = document.querySelectorAll('tr, .ant-table-row, .order-item, .item-order');
       if (!rows || rows.length === 0) return;
 
@@ -4313,24 +4958,43 @@
 
         // Lấy thêm các cấp hành chính đã chọn từ dropdowns CHỈ TRONG KHU VỰC NGƯỜI NHẬN
         // Tuyệt đối không fallback quét cả form vì sẽ dính Tỉnh/Xã kho người gửi!
+        // Chỉ bổ sung nếu address hiện tại chưa có các cấp hành chính (tránh lồng ghép lặp)
         try {
-          const receiverContainer = receiverCard || addrEl?.closest('.ant-card, [class*="receiver" i]') || phoneEl?.closest('.ant-card, [class*="receiver" i]');
-          const selectItems = receiverContainer
-            ? Array.from(receiverContainer.querySelectorAll('.ant-select-selection-item, .ant-select-selection-selected-value, .ant-cascader-picker-label')).filter(el => !isSenderElement(el))
-            : Array.from(document.querySelectorAll('[id*="receiver" i] .ant-select-selection-item, [class*="receiver" i] .ant-select-selection-item')).filter(el => !isSenderElement(el));
+          const hasFullAdmin = Boolean(
+            address && (
+              address.split(',').length >= 3 ||
+              /(?:tỉnh|thành phố|tp\b|quận|huyện|thị xã|phường|xã)\b/i.test(address)
+            )
+          );
 
-          const selectedParts = selectItems
-            .map(el => (el.innerText || el.textContent || '').trim())
-            .filter(t => t && !/chọn|tất cả|đơn hàng mẫu|loại hàng|vui lòng/i.test(t) && (t.includes('TP.') || t.includes('Tỉnh') || t.includes('Quận') || t.includes('Huyện') || t.includes('Phường') || t.includes('Xã') || t.includes('Thị trấn') || t.startsWith('P.') || t.startsWith('Q.') || t.startsWith('H.')));
-          
-          if (selectedParts.length > 0) {
-            selectedParts.forEach(part => {
-              if (address && !address.toLowerCase().includes(part.toLowerCase())) {
-                address += ', ' + part;
-              } else if (!address) {
-                address = part;
-              }
-            });
+          if (!hasFullAdmin) {
+            const receiverContainer = receiverCard || addrEl?.closest('.ant-card, [class*="receiver" i]') || phoneEl?.closest('.ant-card, [class*="receiver" i]');
+            const selectItems = receiverContainer
+              ? Array.from(receiverContainer.querySelectorAll('.ant-select-selection-item, .ant-select-selection-selected-value, .ant-cascader-picker-label')).filter(el => !isSenderElement(el))
+              : Array.from(document.querySelectorAll('[id*="receiver" i] .ant-select-selection-item, [class*="receiver" i] .ant-select-selection-item')).filter(el => !isSenderElement(el));
+
+            const selectedParts = selectItems
+              .map(el => (el.innerText || el.textContent || '').trim())
+              .filter(t => t && !/chọn|tất cả|đơn hàng mẫu|loại hàng|vui lòng/i.test(t) && (t.includes('TP.') || t.includes('Tỉnh') || t.includes('Quận') || t.includes('Huyện') || t.includes('Phường') || t.includes('Xã') || t.includes('Thị trấn') || t.startsWith('P.') || t.startsWith('Q.') || t.startsWith('H.')));
+            
+            if (selectedParts.length > 0) {
+              const _cleanCore = (s) => String(s || '').replace(/^(thành phố|tỉnh|quận|huyện|thị xã|phường|xã|thị trấn|tp\.?|q\.?|h\.?|p\.?|tx\.?)\s+/i, '').trim().toLowerCase();
+              selectedParts.forEach(part => {
+                const core = _cleanCore(part);
+                if (address) {
+                  const addrLow = address.toLowerCase();
+                  if (!addrLow.includes(part.toLowerCase()) && (!core || !addrLow.includes(core))) {
+                    address += ', ' + part;
+                  }
+                } else {
+                  address = part;
+                }
+              });
+            }
+          }
+
+          if (address && typeof AddressSanitizer !== 'undefined' && typeof AddressSanitizer.deduplicate === 'function') {
+            address = AddressSanitizer.deduplicate(address);
           }
         } catch (_) {}
 
@@ -4394,14 +5058,17 @@
 
         // 7. Tiền thu hộ COD - Tuyệt đối không dùng selector toàn trang kiểu input.ant-input-number-input
         let codEl = document.querySelector('input[name="PROP0018"]');
-        if (!codEl) {
+        let codCheckEl = document.querySelector('input[name="PROP0018_CHECK"]');
+        let targetRow = null;
+        if (!codEl || !codCheckEl) {
           const codRows = Array.from(document.querySelectorAll('tr.g-tr, tr, [role="row"], .ant-table-row'));
-          const targetRow = codRows.find(row => {
+          targetRow = codRows.find(row => {
             const t = (row.innerText || row.textContent || '').toLowerCase();
             return (t.includes('phát hàng thu tiền') || t.includes('thu tiền cod') || t.includes('tiền thu hộ') || t.includes('thu hộ (cod)')) && !t.includes('hủy');
           });
           if (targetRow) {
-            codEl = targetRow.querySelector('input[name="PROP0018"], input.ant-input-number-input, input[role="spinbutton"], input:not([type="checkbox"]):not([type="hidden"])');
+            if (!codEl) codEl = targetRow.querySelector('input[name="PROP0018"], input.ant-input-number-input, input[role="spinbutton"], input:not([type="checkbox"]):not([type="hidden"])');
+            if (!codCheckEl) codCheckEl = targetRow.querySelector('input[name="PROP0018_CHECK"], input[type="checkbox"], input.ant-checkbox-input');
           }
         }
         if (!codEl) {
@@ -4417,9 +5084,17 @@
             }
           }
         }
-        if (codEl && codEl.value !== undefined && codEl.value !== null && String(codEl.value).trim() !== '') {
+
+        const isCodChecked = codCheckEl
+          ? Boolean(codCheckEl.checked || codCheckEl.closest('.ant-checkbox')?.classList.contains('ant-checkbox-checked'))
+          : true;
+
+        if (codEl && codEl.value !== undefined && codEl.value !== null && String(codEl.value).trim() !== '' && isCodChecked) {
           hasValidCodField = true;
           codAmount = parseInt(String(codEl.value).replace(/\D/g, ''), 10) || 0;
+        } else {
+          hasValidCodField = Boolean(codEl);
+          codAmount = 0;
         }
 
         // 8. Thu phí ship / Người trả cước trên VNPost
@@ -4466,8 +5141,8 @@
               collectFee = cbWrapper.classList.contains('ant-checkbox-checked') || cbWrapper.classList.contains('ant-checkbox-wrapper-checked');
             }
           } else {
-            const directFeeBox = document.querySelector('input#collectFee, input[name="collectFee"], input#form-create-order_collectFee, input[type="checkbox"][name*="collect" i], input[type="checkbox"][id*="collect" i]');
-            if (directFeeBox) collectFee = !!directFeeBox.checked;
+            const shipFeeBox = document.querySelector('input#collectFee, input[name="collectFee"], input#form-create-order_collectFee, input[type="checkbox"][name*="collect" i], input[type="checkbox"][id*="collect" i]');
+            if (shipFeeBox) collectFee = !!shipFeeBox.checked;
           }
         }
 
@@ -4635,6 +5310,56 @@
             }
           }
         }
+      } else if (platId === 'viettel') {
+        const vtpSel = globalThis.VIETTELPOST_SELECTORS || {};
+        const pickFirst = (sels = []) => {
+          for (const sel of sels) {
+            const el = document.querySelector(sel);
+            if (el && !el.closest('#vnpost-autofill-shadow-host') && !isSenderElement(el)) return el;
+          }
+          return null;
+        };
+
+        const phoneEl = pickFirst(vtpSel.phoneFallbacks || ['#phoneNo', 'input[formcontrolname="phoneNo"]']);
+        const nameEl = pickFirst(vtpSel.nameFallbacks || ['#fullName', 'input[formcontrolname="fullName"]']);
+        const addrEl = pickFirst(vtpSel.addressFallbacks || ['#autoAddress', 'input[formcontrolname="autoAddress"]']);
+        const codEl = pickFirst(vtpSel.codInputFallbacks || ['#cod', 'input[formcontrolname="cod"]']);
+        const goodsEl = pickFirst(vtpSel.goodsNameFallbacks || ['#productName', 'input[formcontrolname="PRODUCT_NAME"]']);
+        const weightEl = pickFirst(vtpSel.weightFallbacks || ['#productWeight', 'input[formcontrolname="PRODUCT_WEIGHT"]']);
+        const noteEl = pickFirst(vtpSel.noteFallbacks || ['#otherYeuCauGiao', 'textarea[formcontrolname="otherYeuCauGiao"]']);
+        const orderNoEl = pickFirst(vtpSel.orderNoFallbacks || ['#orderNo', 'input[formcontrolname="orderNo"]']);
+
+        if (phoneEl && phoneEl.value) phone = phoneEl.value.trim();
+        if (nameEl && nameEl.value) name = nameEl.value.trim();
+        if (addrEl && addrEl.value && addrEl.value.trim()) address = addrEl.value.trim();
+        if (orderNoEl && orderNoEl.value) orderCode = orderNoEl.value.trim();
+        if (goodsEl && goodsEl.value) productItem = goodsEl.value.trim();
+        if (noteEl && noteEl.value) extraNote = noteEl.value.trim();
+        if (weightEl && weightEl.value) {
+          weight = parseInt(String(weightEl.value).replace(/\D/g, ''), 10) || 0;
+        }
+        if (codEl && codEl.value !== undefined && codEl.value !== null && String(codEl.value).trim() !== '') {
+          hasValidCodField = true;
+          codAmount = parseInt(String(codEl.value).replace(/\D/g, ''), 10) || 0;
+        }
+
+        const vtpRadios = Array.from(document.querySelectorAll('label, .custom-control-label, .mat-radio-label, .ant-radio-wrapper, .radio'));
+        for (const rw of vtpRadios) {
+          if (rw.closest && rw.closest('#vnpost-autofill-shadow-host')) continue;
+          const txt = (rw.innerText || rw.textContent || '').trim().toLowerCase();
+          if (!txt || txt.length > 60) continue;
+          const radio = rw.querySelector?.('input[type="radio"]') || (rw.htmlFor ? document.getElementById(rw.htmlFor) : null);
+          const isChecked = (radio && radio.checked) || rw.classList.contains('ant-radio-wrapper-checked') || rw.classList.contains('mat-radio-checked');
+          if (isChecked) {
+            if (/người\s*nhận\s*trả|người\s*nhận\s*thanh\s*toán/i.test(txt)) {
+              collectFee = true;
+              break;
+            } else if (/người\s*gửi\s*trả|người\s*gửi\s*thanh\s*toán/i.test(txt)) {
+              collectFee = false;
+              break;
+            }
+          }
+        }
       }
     } catch (e) {
       console.warn('Lỗi khi cào dữ liệu từ DOM:', e);
@@ -4646,7 +5371,7 @@
   function injectInterceptor() {
     try {
       if (document.getElementById('af-interceptor-script')) return;
-      if (!window.location.hostname.includes('vnpost.vn') && !window.location.hostname.includes('jtexpress.vn')) return;
+      if (!window.location.hostname.includes('vnpost.vn') && !window.location.hostname.includes('jtexpress.vn') && !window.location.hostname.includes('viettelpost.vn') && !window.location.hostname.includes('viettelpost.com.vn')) return;
 
       const script = document.createElement('script');
       script.id = 'af-interceptor-script';
@@ -4664,11 +5389,17 @@
         const vnpostRegex2 = /^C\d{9,13}VN$/i;
         const vnpostRegex3 = /^MP\d{8,12}VN$/i;
         
-        // J&T tracking code patterns
-        const jtRegex = /^8\d{11,14}$/i;
-        const jtRegex2 = /^jt\d{10,14}$/i;
+        // J&T tracking code patterns: 8..., jt..., jnt..., hoặc dãy số 12-15 chữ số
+        const jtRegex = /^8\d{10,14}$/i;
+        const jtRegex2 = /^jt\d{9,14}$/i;
+        const jtRegex3 = /^jnt\d{9,14}$/i;
+        const jtRegex4 = /^\d{12,15}$/;
+
+        // Viettel Post tracking code patterns: VTP... hoặc chuỗi 10-13 chữ số không bắt đầu bằng 0
+        const vtpRegex = /^VTP[A-Z0-9]{8,14}$/i;
+        const vtpNumRegex = /^[1-9]\d{9,12}$/;
         
-        return vnpostRegex.test(s) || vnpostRegex2.test(s) || vnpostRegex3.test(s) || jtRegex.test(s) || jtRegex2.test(s);
+        return vnpostRegex.test(s) || vnpostRegex2.test(s) || vnpostRegex3.test(s) || jtRegex.test(s) || jtRegex2.test(s) || jtRegex3.test(s) || jtRegex4.test(s) || vtpRegex.test(s) || vtpNumRegex.test(s);
       }
 
       window.addEventListener('message', (event) => {
@@ -4694,7 +5425,7 @@
         const payload = event.data.payloadDetails;
 
         if (isSenderAddress(data.address)) {
-          console.warn('[AF_ORDER_CREATED] data.address từ DOM trùng địa chỉ người gửi, loại bỏ:', data.address);
+          console.warn('[AF_ORDER_CREATED] data.address từ DOM trùng địa chỉ người gửi, loại bỏ.');
           data.address = '';
         }
 
@@ -4844,7 +5575,7 @@
           // Lưu thẳng vào Đơn đã gửi (submitted_orders), không lưu đơn nháp ảo
           OrderStorage.saveSubmittedOrder(submittedOrder).then((savedOrder) => {
             if (!savedOrder) throw new Error('Không thể lưu đơn đã lên do thiếu dữ liệu khách hàng');
-            markSubmissionHandled(trackingCode, submittedOrder.orderCode);
+            markSubmissionHandled(trackingCode, submittedOrder.orderCode, submittedOrder.phone);
             const sourceText = isAutoFilled ? '⚡ Tách đơn AI' : '✍️ Gõ tay thủ công';
             if (trackingCode) {
               showVnpostToast(`📦 Đã bắt đơn (${sourceText})! Mã vận đơn: ${trackingCode}`, 'success');
@@ -4855,6 +5586,12 @@
               }
             }
             invalidateActiveAiSession('ORDER_SUBMITTED_INTERCEPTOR');
+            try {
+              window.dispatchEvent(new CustomEvent('autofill:carrier-submit-success', { detail: { trackingCode, platform } }));
+            } catch (_) {}
+            try {
+              window.dispatchEvent(new CustomEvent('autofill:carrier-submit-end'));
+            } catch (_) {}
             window.dispatchEvent(new CustomEvent('order-saved-db'));
             globalThis.__AF_JUST_FILLED__ = false;
             if (typeof handleClearOrder === 'function') {
@@ -4966,6 +5703,9 @@
     autoSyncVnpostSenderInfo();
     setTimeout(autoSyncVnpostSenderInfo, 2500);
     setTimeout(autoSyncVnpostSenderInfo, 6000);
+    if (typeof AddressRules !== 'undefined' && typeof AddressRules.preloadMergerMap === 'function') {
+      setTimeout(() => AddressRules.preloadMergerMap().catch(() => {}), 3500);
+    }
   });
 
 })();

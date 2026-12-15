@@ -12,6 +12,7 @@
     float: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`,
     parse: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
     clear: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`,
+    paste: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>`,
     copy: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
     check: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
     user: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
@@ -31,10 +32,63 @@
 
   const PANEL_DOCK_WIDTH_PX = 340;
 
+  let _vnpostPanelShadowRoot = null;
+
   function getVnpostPanelRoot() {
-    if (typeof document === 'undefined') return null;
-    const host = document.getElementById('vnpost-autofill-shadow-host');
-    return (host && host.shadowRoot) ? host.shadowRoot : document;
+    // 1. Kiểm tra shadow root đã lưu có còn hợp lệ và gắn với một host đang nằm trong DOM hay không
+    if (_vnpostPanelShadowRoot && _vnpostPanelShadowRoot.host && _vnpostPanelShadowRoot.host.isConnected) {
+      return _vnpostPanelShadowRoot;
+    }
+    // 2. Tìm shadow host hiện tại trên DOM
+    if (typeof document !== 'undefined') {
+      const host = document.getElementById('vnpost-autofill-shadow-host');
+      if (host && host.isConnected) {
+        if (_vnpostPanelShadowRoot && _vnpostPanelShadowRoot.host === host) {
+          return _vnpostPanelShadowRoot;
+        }
+        if (host.shadowRoot) {
+          _vnpostPanelShadowRoot = host.shadowRoot;
+          return _vnpostPanelShadowRoot;
+        }
+      }
+    }
+    // 3. Fallback qua globalThis nếu còn kết nối DOM
+    if (typeof globalThis !== 'undefined' && globalThis.__VNPOST_PANEL_ROOT__ && globalThis.__VNPOST_PANEL_ROOT__.host && globalThis.__VNPOST_PANEL_ROOT__.host.isConnected) {
+      _vnpostPanelShadowRoot = globalThis.__VNPOST_PANEL_ROOT__;
+      return _vnpostPanelShadowRoot;
+    }
+    return null;
+  }
+
+  function getOrCreateShadowRoot(host) {
+    if (!host) return null;
+    // Nếu shadow root đã lưu thuộc đúng host này và host vẫn còn trên DOM -> tái sử dụng
+    if (_vnpostPanelShadowRoot && _vnpostPanelShadowRoot.host === host && host.isConnected) {
+      return _vnpostPanelShadowRoot;
+    }
+    if (typeof globalThis !== 'undefined' && globalThis.__VNPOST_PANEL_ROOT__ && globalThis.__VNPOST_PANEL_ROOT__.host === host && host.isConnected) {
+      _vnpostPanelShadowRoot = globalThis.__VNPOST_PANEL_ROOT__;
+      return _vnpostPanelShadowRoot;
+    }
+
+    // Host mới được tạo hoặc host cũ đã bị gỡ khỏi DOM (chuyển trang SPA) -> Bắt buộc tạo ShadowRoot mới
+    try {
+      // BẢO MẬT P0: Sử dụng mode: 'closed' để chặn script trang web đọc lén panel
+      _vnpostPanelShadowRoot = host.attachShadow({ mode: 'closed' });
+    } catch (_) {
+      _vnpostPanelShadowRoot = host.shadowRoot || host;
+    }
+    if (typeof globalThis !== 'undefined') {
+      globalThis.__VNPOST_PANEL_ROOT__ = _vnpostPanelShadowRoot;
+    }
+    return _vnpostPanelShadowRoot;
+  }
+
+  function resetPanelShadowRoot() {
+    _vnpostPanelShadowRoot = null;
+    if (typeof globalThis !== 'undefined') {
+      globalThis.__VNPOST_PANEL_ROOT__ = null;
+    }
   }
 
   function getVnpostEl(id) {
@@ -57,6 +111,8 @@
       const id = p.toLowerCase();
       if (id.includes('vnpost')) return { id: 'vnpost', title: 'VNPost', themeColor: '#0056b3' };
       if (id.includes('jt')) return { id: 'jt', title: 'J&T Express', themeColor: '#e11d48' };
+      if (id.includes('viettel')) return { id: 'viettel', title: 'ViettelPost', themeColor: '#dc2626' };
+      if (id.includes('ghtk')) return { id: 'ghtk', title: 'GHTK', themeColor: '#16a34a' };
       return { id: id, title: id.toUpperCase(), themeColor: '#4f46e5' };
     }
     return p || { id: 'vnpost', title: 'VNPost', themeColor: '#0056b3' };
@@ -298,9 +354,11 @@
       if (existingPanel) {
         if (existingPanel.dataset && existingPanel.dataset.panelType === 'login') {
           existingPanel.remove();
-        } else {
-          // Panel nhập đơn đã tồn tại trên trang -> Giữ nguyên tuyệt đối để không làm mất dữ liệu người dùng
+        } else if (existingPanel.isConnected && host && host.isConnected) {
+          // Panel nhập đơn đã tồn tại và thực sự gắn trên trang -> Giữ nguyên tuyệt đối để không làm mất dữ liệu người dùng
           return;
+        } else {
+          try { existingPanel.remove(); } catch (_) {}
         }
       }
 
@@ -312,7 +370,7 @@
         document.body.appendChild(host);
       }
 
-      const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+      const root = getOrCreateShadowRoot(host);
       const oldPanel = root.querySelector('#vnpost-autofill-panel');
       if (oldPanel) oldPanel.remove();
       const oldDockTab = root.querySelector('#vnpost-dock-toggle-tab');
@@ -348,7 +406,7 @@
 
       const isVNPost = platformObj.id === "vnpost";
       const vnpostBtnStyle = isVNPost ? `display: inline-flex; background-color: #10b981;` : `display: none;`;
-      const jtBtnStyle = !isVNPost ? `display: inline-flex; background-color: #e11d48;` : `display: none;`;
+      const jtBtnStyle = !isVNPost ? `display: inline-flex; background-color: ${themeColor};` : `display: none;`;
 
       let _manifestVersion = 'v1';
       try {
@@ -392,6 +450,7 @@
                 <span class="menu-version-badge" style="color:#38bdf8; font-weight:700;">${_manifestVersion}</span>
               </div><hr>
               <button id="panel-menu-settings" type="button" role="menuitem">⚙ Cài đặt</button>
+              <button id="panel-menu-privacy" type="button" role="menuitem">🛡️ Chính sách bảo mật</button>
               <button id="panel-menu-logout" type="button" role="menuitem">⇥ Đăng xuất</button>
             </div>
           </div>
@@ -472,7 +531,10 @@
                 <button id="btnParseOrder" class="btn-parse-primary">
                   ${PANEL_ICONS.parse} <span>Tách Đơn Tự Động</span>
                 </button>
-                <button id="btnClearOrder" class="btn-clear-secondary">
+                <button id="btnPasteOrder" class="btn-paste-secondary" title="Dán nội dung từ bộ nhớ tạm (Click để dán & tách đơn nhanh)">
+                  ${PANEL_ICONS.paste} <span>Dán</span>
+                </button>
+                <button id="btnClearOrder" class="btn-clear-secondary" title="Xóa nội dung nhập liệu">
                   ${PANEL_ICONS.clear} <span>Xóa</span>
                 </button>
               </div>
@@ -509,7 +571,11 @@
             <strong>⚠ CẦN KIỂM TRA</strong>
             <div id="panel-validation-checklist"></div>
             <p id="panel-validation-message"></p>
-            <button id="panel-fix-information" type="button">Sửa thông tin</button>
+            <div class="panel-validation-actions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center;">
+              <button id="panel-confirm-zero-cod" type="button" class="btn-confirm-zero-cod" style="display:none;background:#059669;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">✓ Xác nhận đơn 0đ</button>
+              <button id="panel-fix-information" type="button">Sửa thông tin</button>
+              <button id="panel-open-source-edit" type="button" style="background:transparent;border:1px solid rgba(255,255,255,0.2);color:inherit;border-radius:6px;padding:4px 10px;font-size:11.5px;cursor:pointer;">✎ Sửa đơn thô</button>
+            </div>
           </div>
 
           <!-- REVIEW BENTO PANEL (V2 DECISION-FIRST) -->
@@ -759,8 +825,8 @@
       };
 
       updateAuthAndShopInfoInPanel();
-      setInterval(refreshHeaderContextPills, 2500);
-      setInterval(updateAuthAndShopInfoInPanel, 4000);
+      setInterval(refreshHeaderContextPills, 4000);
+      setInterval(updateAuthAndShopInfoInPanel, 8000);
 
       try {
         if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id && chrome.storage && chrome.storage.onChanged) {
@@ -815,9 +881,17 @@
           }
         });
       }
+      const btnPasteOrder = root.getElementById('btnPasteOrder');
+      if (btnPasteOrder) {
+        btnPasteOrder.addEventListener('click', async () => {
+          if (typeof handlePasteOrderClick === 'function') {
+            await handlePasteOrderClick();
+          }
+        });
+      }
       root.getElementById('btnClearOrder').addEventListener('click', onClearHandler);
       root.getElementById('btnFillVNPost').addEventListener('click', function() { onFillHandler('vnpost'); });
-      root.getElementById('btnFillJT').addEventListener('click', function() { onFillHandler('jt'); });
+      root.getElementById('btnFillJT').addEventListener('click', function() { onFillHandler(platformObj.id || 'jt'); });
 
       const accountTrigger = root.getElementById('panel-account-trigger');
       const accountMenu = root.getElementById('panel-account-menu');
@@ -835,6 +909,14 @@
         closeAccountMenu();
         if (typeof onSettingsClickHandler === 'function') onSettingsClickHandler();
       });
+      root.getElementById('panel-menu-privacy')?.addEventListener('click', () => {
+        closeAccountMenu();
+        if (typeof chrome !== 'undefined' && chrome.runtime?.getURL) {
+          window.open(chrome.runtime.getURL('privacy.html'), '_blank');
+        } else {
+          window.open('privacy.html', '_blank');
+        }
+      });
       root.getElementById('panel-menu-logout')?.addEventListener('click', async () => {
         closeAccountMenu();
         if (typeof AuthService !== 'undefined' && typeof AuthService.logout === 'function') {
@@ -844,8 +926,44 @@
       });
       document.addEventListener('pointerdown', closeAccountMenu);
 
-      root.getElementById('panel-fix-information')?.addEventListener('click', () => {
-        root.querySelector('.review-editable.is-invalid')?.focus();
+      root.getElementById('panel-fix-information')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const invalidEl = root.querySelector('.review-editable.is-invalid');
+        if (invalidEl) {
+          invalidEl.focus();
+          try {
+            const range = document.createRange();
+            range.selectNodeContents(invalidEl);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          } catch (_) {}
+        } else {
+          expandSourceCard();
+        }
+      });
+
+      root.getElementById('panel-confirm-zero-cod')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (globalThis.parsedDataStore) {
+          globalThis.parsedDataStore.codAmount = 0;
+          globalThis.parsedDataStore.codExplicitZero = true;
+          const revCod = root.getElementById('rev-cod');
+          if (revCod) revCod.textContent = '0 đ';
+          updateOrderReadinessBadge(globalThis.parsedDataStore);
+          if (typeof onFieldEditHandler === 'function') {
+            Promise.resolve(onFieldEditHandler('codAmount', 0))
+              .finally(() => updateOrderReadinessBadge(globalThis.parsedDataStore));
+          }
+          if (typeof showVnpostToast === 'function') {
+            showVnpostToast('✓ Đã xác nhận đơn 0đ (Khách chuyển khoản trước / Đơn quà tặng)!', 'success');
+          }
+        }
+      });
+
+      root.getElementById('panel-open-source-edit')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        expandSourceCard();
       });
 
       const normalizeCustomerLookup = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -1281,7 +1399,7 @@
         const targetId = is2Level ? 'rev-suggest-2level' : 'rev-suggest-clean';
         const targetEl = root.getElementById(targetId);
         const text = targetEl ? targetEl.textContent.trim() : '';
-        if (text && typeof onAiAddressClickHandler === 'function') {
+        if (text && text !== '---' && !text.startsWith('Đang ') && !text.startsWith('Chưa đủ ') && typeof onAiAddressClickHandler === 'function') {
           onAiAddressClickHandler(text);
           if (btnSwitchClean && btnSwitch2Level) {
             btnSwitchClean.classList.toggle('active', !is2Level);
@@ -1558,7 +1676,9 @@
           orderCode: d.orderCode || d.order_code || '',
           codAmount: Number(d.codAmount || d.cod_amount || d.cod) || 0,
           goodsName: d.goodsName || d.goods_name || d.productItem || d.defaultGoodsName || '',
-          weightGrams: Number(d.weightGrams || d.weight) || 200,
+          weightGrams: Number(d.weightGrams || d.weight) >= 10 ? Number(d.weightGrams || d.weight) : (Number(d.weightGrams || d.weight) ? Math.round(Number(d.weightGrams || d.weight) * 1000) : 200),
+          defaultWeightJt: d.defaultWeightJt ? Number(d.defaultWeightJt) : (Number(d.weightGrams || d.weight) >= 10 ? Number(d.weightGrams || d.weight) / 1000 : (Number(d.weightGrams || d.weight) || 0.2)),
+          weight: Number(d.weight || d.defaultWeightJt) || (Number(d.weightGrams) >= 10 ? Number(d.weightGrams) / 1000 : 0.2),
           notes: d.notes || '',
           collectFee: !!(d.collectFee || d.collect_fee),
           rawAddress: d.rawAddress || d.address || '',
@@ -1838,6 +1958,14 @@
           sourceCard.classList.remove('is-collapsed');
           sourceCard.setAttribute('aria-expanded', 'true');
         }
+        if (txtArea) {
+          txtArea.disabled = false;
+          txtArea.readOnly = false;
+        }
+        const btnParse = root.getElementById('btnParseOrder');
+        if (btnParse) btnParse.disabled = false;
+        const btnPaste = root.getElementById('btnPasteOrder');
+        if (btnPaste) btnPaste.disabled = false;
         const dupAlert = root.getElementById('panel-duplicate-alert');
         if (dupAlert) dupAlert.style.display = 'none';
         window.setTimeout(() => txtArea?.focus(), 0);
@@ -1927,11 +2055,64 @@
           }
         });
 
-        if (!response || !response.ok) {
-          throw new Error(response?.error || 'Gemini Vision không bóc tách được đơn hàng từ ảnh.');
+        let isSuccess = response && response.ok;
+        let data = response?.result || {};
+        let modelUsed = response?.model || 'Gemini Vision';
+
+        // Tự động thử dự phòng qua Google Vision OCR nếu Gemini Vision không thành công
+        if (!isSuccess) {
+          if (imgOcrStatusEl && imgOcrStatusText) {
+            imgOcrStatusText.textContent = '🔄 Đang chuyển sang nhận diện qua Google Vision OCR...';
+          }
+          const ocrResponse = await new Promise((resolve) => {
+            if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
+              chrome.runtime.sendMessage({
+                action: 'runVisionOcr',
+                imageBase64: base64Data,
+                token: session?.access_token || session?.shop_access_key,
+                shopKey: session?.shop_access_key,
+                shopId: session?.active_shop_id,
+                deviceId: session?.device_id,
+                customApiKey: customVisionKey
+              }, res => {
+                if (chrome.runtime.lastError) {
+                  resolve({ ok: false, error: chrome.runtime.lastError.message });
+                } else {
+                  resolve(res || { ok: false, error: 'Không nhận được phản hồi từ OCR' });
+                }
+              });
+            } else {
+              resolve({ ok: false, error: 'Extension runtime không khả dụng.' });
+            }
+          });
+
+          if (ocrResponse && ocrResponse.ok) {
+            const ocrResult = ocrResponse.result || ocrResponse.data || {};
+            const fullText = (ocrResult.fullTextAnnotation && ocrResult.fullTextAnnotation.text)
+              ? ocrResult.fullTextAnnotation.text
+              : (typeof ocrResult === 'string' ? ocrResult : (ocrResult.text || ''));
+
+            if (fullText && fullText.trim().length > 0) {
+              const parser = (typeof window !== 'undefined' && (window.OrderProcessor || globalThis.OrderProcessor)) || (typeof OrderProcessor !== 'undefined' ? OrderProcessor : null);
+              const parsedLocal = (parser && typeof parser.parse === 'function') ? parser.parse(fullText) : null;
+              if (parsedLocal && (parsedLocal.phone || parsedLocal.address || parsedLocal.name)) {
+                data = parsedLocal;
+                data.correctAddress = parsedLocal.address;
+                isSuccess = true;
+                modelUsed = 'Google Vision OCR';
+              }
+            }
+          }
         }
 
-        const data = response.result || {};
+        if (!isSuccess) {
+          const rawErr = response?.error || 'Gemini Vision không bóc tách được đơn hàng từ ảnh.';
+          const safeMessage = (rawErr.includes('message channel closed') || rawErr.includes('listener indicated') || rawErr.includes('TIMEOUT') || rawErr.includes('quá tải') || rawErr.includes('local/fallback'))
+            ? 'AI nhận diện ảnh đang quá tải hoặc tạm thời bận. Vui lòng copy dán nội dung chữ hoặc nhập thủ công.'
+            : rawErr;
+          throw new Error(safeMessage);
+        }
+
         const name = String(data.name || '').trim();
         const phone = String(data.phone || '').trim();
         const orderCode = String(data.orderCode || '').trim();
@@ -1957,6 +2138,22 @@
           txtArea.dispatchEvent(new Event('change', { bubbles: true }));
         }
 
+        let jtDefaultWeight = 0.2;
+        let vnpDefaultWeight = 200;
+        try {
+          if (typeof resolveJTDefaultWeight === 'function') {
+            jtDefaultWeight = await resolveJTDefaultWeight();
+          }
+        } catch (_) {}
+        try {
+          if (typeof resolveVNPostDefaultWeight === 'function') {
+            vnpDefaultWeight = await resolveVNPostDefaultWeight();
+          }
+        } catch (_) {}
+
+        const isJtPlatform = (typeof getCurrentPlatform === 'function' ? (getCurrentPlatform()?.id || getCurrentPlatform()) : '') === 'jt' ||
+                             (typeof window !== 'undefined' && window.location.hostname.includes('jtexpress.vn'));
+
         // Tạo đối tượng parsedDataStore
         const parsed = {
           name,
@@ -1966,6 +2163,10 @@
           address,
           productItem,
           extraNote,
+          defaultWeightJt: jtDefaultWeight,
+          defaultWeightVnpost: vnpDefaultWeight,
+          weight: isJtPlatform ? jtDefaultWeight : vnpDefaultWeight,
+          weightGrams: isJtPlatform ? Math.round(jtDefaultWeight * 1000) : vnpDefaultWeight,
           imageThumbnail: base64Data,
           rawText: textSummary,
           addressParts: { ward: '', district: '', province: '' }
@@ -1985,13 +2186,13 @@
         }
 
         if (imgOcrStatusEl && imgOcrStatusText) {
-          imgOcrStatusText.textContent = `✅ Bóc tách ảnh thành công (${response.model || 'Gemini Flash'})!`;
+          imgOcrStatusText.textContent = `✅ Bóc tách ảnh thành công (${modelUsed})!`;
           setTimeout(() => {
             if (imgOcrStatusEl) imgOcrStatusEl.style.display = 'none';
           }, 3500);
         }
 
-        showVnpostToast(`✨ Đã nhận diện đơn từ ảnh bằng ${response.model || 'Gemini Vision'}!`, 'success', 4000);
+        showVnpostToast(`✨ Đã nhận diện đơn từ ảnh bằng ${modelUsed}!`, 'success', 4000);
       }
 
       async function handlePastedImageFile(file) {
@@ -2007,6 +2208,8 @@
           }
           if (imgPreviewContainer) imgPreviewContainer.style.display = 'block';
           if (imgOcrStatusEl && imgOcrStatusText) {
+            const spinner = imgOcrStatusEl.querySelector('.spinner-inline');
+            if (spinner) spinner.textContent = '⌛';
             imgOcrStatusEl.style.display = 'flex';
             imgOcrStatusText.textContent = '🚀 Đang nhận diện chữ & bóc tách qua Gemini Vision...';
           }
@@ -2015,21 +2218,97 @@
           try {
             await runImageToOrder(base64Data);
           } catch (err) {
-            console.error('[Panel Image Parse] Error:', err);
-            if (imgOcrStatusEl && imgOcrStatusText) {
-              imgOcrStatusText.textContent = '⚠️ ' + (err.message || 'Lỗi bóc tách ảnh');
+            console.warn('[Panel Image Parse] Graceful Fallback:', err?.message || err);
+            let displayMsg = err.message || 'Lỗi bóc tách ảnh';
+            if (displayMsg.includes('hệ thống đã dùng kết quả local/fallback') || displayMsg.includes('quá tải') || displayMsg.includes('bận')) {
+              displayMsg = 'AI nhận diện ảnh đang quá tải hoặc tạm thời bận. Vui lòng copy dán nội dung chữ hoặc nhập thủ công.';
+            } else if (displayMsg.includes('message channel closed') || displayMsg.includes('listener indicated')) {
+              displayMsg = 'AI đang quá tải, hệ thống chưa nhận diện được ảnh này. Vui lòng thử lại hoặc nhập đơn thủ công.';
             }
-            showVnpostToast('❌ ' + (err.message || 'Lỗi bóc tách ảnh'), 'error', 5000);
+            if (imgOcrStatusEl && imgOcrStatusText) {
+              const spinner = imgOcrStatusEl.querySelector('.spinner-inline');
+              if (spinner) spinner.textContent = '⚠️';
+              imgOcrStatusText.textContent = displayMsg;
+            }
+            showVnpostToast(displayMsg, 'warning', 5000);
           }
         };
         reader.readAsDataURL(file);
+      }
+
+      async function handlePasteOrderClick() {
+        try {
+          // 1. Ưu tiên đọc văn bản từ clipboard trước (nhanh, 100% chính xác, không tốn AI quota)
+          let clipText = '';
+          if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+            try {
+              clipText = await navigator.clipboard.readText();
+            } catch (_) {}
+          }
+
+          if (clipText && clipText.trim().length > 0) {
+            if (txtArea) {
+              txtArea.disabled = false;
+              txtArea.readOnly = false;
+              txtArea.value = clipText.trim();
+              txtArea.dispatchEvent(new Event('input', { bubbles: true }));
+              txtArea.dispatchEvent(new Event('change', { bubbles: true }));
+              txtArea.focus();
+            }
+            showVnpostToast('📋 Đã dán nội dung đơn hàng!', 'success', 2000);
+
+            // Tự động kích hoạt bóc tách siêu tốc
+            if (typeof onParseHandler === 'function') {
+              await onParseHandler();
+            }
+            return;
+          }
+
+          // 2. Nếu clipboard không có văn bản (người dùng chụp màn hình hoặc copy ảnh thuần) -> bóc tách ảnh
+          if (navigator.clipboard && typeof navigator.clipboard.read === 'function') {
+            try {
+              const clipboardItems = await navigator.clipboard.read();
+              for (const item of clipboardItems) {
+                const imageType = item.types.find(t => t.startsWith('image/'));
+                if (imageType) {
+                  const blob = await item.getType(imageType);
+                  if (blob && typeof handlePastedImageFile === 'function') {
+                    await handlePastedImageFile(blob);
+                    return;
+                  }
+                }
+              }
+            } catch (_) {}
+          }
+
+          showVnpostToast('📋 Bộ nhớ tạm đang trống hoặc không có nội dung hợp lệ!', 'warning', 3000);
+          if (txtArea) {
+            txtArea.disabled = false;
+            txtArea.focus();
+          }
+        } catch (err) {
+          console.warn('[handlePasteOrderClick] Lỗi khi dán:', err);
+          if (txtArea) {
+            txtArea.disabled = false;
+            txtArea.focus();
+          }
+          showVnpostToast('⚠️ Không thể tự động đọc clipboard. Vui lòng bấm vào ô và nhấn phím Ctrl+V để dán.', 'info', 4000);
+        }
       }
 
       globalThis.resetSourceOrderCard = () => {
         sourceHasParsedData = false;
         setSourceDirty(false);
         clearPastedImagePreview();
-        if (txtArea) txtArea.value = '';
+        if (txtArea) {
+          txtArea.disabled = false;
+          txtArea.readOnly = false;
+          txtArea.value = '';
+        }
+        const btnParse = root.getElementById('btnParseOrder');
+        if (btnParse) btnParse.disabled = false;
+        const btnPaste = root.getElementById('btnPasteOrder');
+        if (btnPaste) btnPaste.disabled = false;
         lastSourcePreviewData = {};
         if (sourcePreviewAddress) sourcePreviewAddress.textContent = '---';
         expandSourceCard();
@@ -2056,8 +2335,57 @@
         }
       });
 
-      sourcePreview?.addEventListener('click', expandSourceCard);
+      window.addEventListener('autofill:carrier-submit-end', () => {
+        if (txtArea) {
+          txtArea.disabled = false;
+          txtArea.readOnly = false;
+        }
+        const btnParse = root.getElementById('btnParseOrder');
+        if (btnParse) btnParse.disabled = false;
+        const btnPaste = root.getElementById('btnPasteOrder');
+        if (btnPaste) btnPaste.disabled = false;
+      });
+
+      window.addEventListener('order-saved-db', () => {
+        if (txtArea) {
+          txtArea.disabled = false;
+          txtArea.readOnly = false;
+        }
+        const btnParse = root.getElementById('btnParseOrder');
+        if (btnParse) btnParse.disabled = false;
+        const btnPaste = root.getElementById('btnPasteOrder');
+        if (btnPaste) btnPaste.disabled = false;
+      });
+
+      sourcePreview?.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      sourcePreview?.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+      sourcePreview?.addEventListener('click', (e) => { e.stopPropagation(); expandSourceCard(); });
+      sourceEditBtn?.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      sourceEditBtn?.addEventListener('mousedown', (e) => { e.stopPropagation(); });
       sourceEditBtn?.addEventListener('click', (e) => { e.stopPropagation(); expandSourceCard(); });
+      sourceDirtyBadge?.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      sourceDirtyBadge?.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+      sourceDirtyBadge?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof onParseHandler === 'function') {
+          onParseHandler();
+        }
+      });
+
+      sourceCard?.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (txtArea && (txtArea.disabled || txtArea.readOnly)) {
+          txtArea.disabled = false;
+          txtArea.readOnly = false;
+        }
+      });
+      sourceCard?.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        if (txtArea && (txtArea.disabled || txtArea.readOnly)) {
+          txtArea.disabled = false;
+          txtArea.readOnly = false;
+        }
+      });
 
       const btnCloseDuplicateAlert = root.getElementById('btn-close-duplicate-alert');
       if (btnCloseDuplicateAlert) {
@@ -2070,8 +2398,9 @@
 
       document.addEventListener('pointerdown', (e) => {
         if (!sourceHasParsedData || sourceAutoParsing || sourceCard?.getAttribute('aria-expanded') !== 'true') return;
+        const hostEl = host || (typeof document !== 'undefined' ? document.getElementById('vnpost-autofill-shadow-host') : null);
         const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-        if (path.includes(sourceCard)) return;
+        if ((hostEl && (path.includes(hostEl) || e.target === hostEl)) || path.includes(sourceCard) || path.includes(panel)) return;
 
         if (!sourceIsDirty) {
           collapseSourceCard(lastSourcePreviewData);
@@ -2088,6 +2417,20 @@
         }, 0);
       }, true);
       if (txtArea) {
+        ['pointerdown', 'mousedown', 'click'].forEach(evtName => {
+          txtArea.addEventListener(evtName, (e) => {
+            e.stopPropagation();
+            if (txtArea.disabled || txtArea.readOnly) {
+              txtArea.disabled = false;
+              txtArea.readOnly = false;
+            }
+          });
+        });
+        ['keydown', 'keyup', 'keypress'].forEach(evtName => {
+          txtArea.addEventListener(evtName, (e) => {
+            e.stopPropagation();
+          });
+        });
         txtArea.addEventListener('focus', () => {
           txtArea.style.borderColor = themeColor;
           txtArea.style.boxShadow = `0 0 0 3px ${themeColor}1a`;
@@ -2099,6 +2442,7 @@
         txtArea.addEventListener('keydown', (e) => {
           if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
+            e.stopPropagation();
             onParseHandler();
           }
         });
@@ -2110,6 +2454,17 @@
 
         // XỬ LÝ DÁN ẢNH (Ctrl+V) VÀO TEXTAREA
         txtArea.addEventListener('paste', (e) => {
+          // Nếu clipboard có text thì ưu tiên dán text bình thường, và tự động kích hoạt bóc tách
+          const plainText = e.clipboardData?.getData('text/plain');
+          if (plainText && plainText.trim().length > 0) {
+            window.setTimeout(() => {
+              if (typeof onParseHandler === 'function') {
+                onParseHandler();
+              }
+            }, 80);
+            return;
+          }
+
           const items = e.clipboardData?.items;
           if (items && items.length > 0) {
             for (let i = 0; i < items.length; i++) {
@@ -2170,6 +2525,10 @@
       // Hỗ trợ dán ảnh khi click trên toàn thẻ nhập nguồn
       sourceCard?.addEventListener('paste', (e) => {
         if (e.target !== txtArea) {
+          const plainText = e.clipboardData?.getData('text/plain');
+          if (plainText && plainText.trim().length > 0) {
+            return;
+          }
           const items = e.clipboardData?.items;
           if (items && items.length > 0) {
             for (let i = 0; i < items.length; i++) {
@@ -2198,7 +2557,20 @@
             let rawTextVal = el.textContent.trim();
             let parsedVal = rawTextVal;
             if (field === 'codAmount') {
-              parsedVal = parseInt(rawTextVal.replace(/\D/g, ''), 10) || 0;
+              const cleanedText = rawTextVal.toLowerCase().trim();
+              if (cleanedText === '0' || cleanedText === '0đ' || cleanedText === '0 đ' || cleanedText === '0k' || cleanedText === 'ck' || cleanedText === 'chuyển khoản' || cleanedText === 'mien phi' || cleanedText === 'miễn phí') {
+                parsedVal = 0;
+                if (globalThis.parsedDataStore) globalThis.parsedDataStore.codExplicitZero = true;
+                el.textContent = '0 đ';
+              } else {
+                parsedVal = parseInt(rawTextVal.replace(/\D/g, ''), 10) || 0;
+                if (parsedVal > 0) {
+                  if (globalThis.parsedDataStore) globalThis.parsedDataStore.codExplicitZero = false;
+                  el.textContent = parsedVal.toLocaleString('vi-VN') + ' đ';
+                } else {
+                  el.textContent = '0 đ';
+                }
+              }
             } else if (field === 'orderCode') {
               const currentPlat = typeof getCurrentPlatform === 'function' ? (getCurrentPlatform()?.id || getCurrentPlatform()) : 'vnpost';
               if (currentPlat === 'vnpost' && rawTextVal) {
@@ -2236,6 +2608,11 @@
           }
         };
         // Chỉ lưu và đồng bộ khi người dùng đã kết thúc chỉnh sửa (blur hoặc bấm Enter)
+        ['keydown', 'keyup', 'keypress'].forEach(evtName => {
+          el.addEventListener(evtName, (e) => {
+            e.stopPropagation();
+          });
+        });
         el.addEventListener('blur', triggerEdit);
         el.addEventListener('input', () => {
           // Cập nhật bộ nhớ đệm và badge tức thì để người dùng thấy trạng thái, KHÔNG kích hoạt tự động điền form
@@ -2244,7 +2621,16 @@
             let rawTextVal = el.textContent.trim();
             let parsedVal = rawTextVal;
             if (field === 'codAmount') {
-              parsedVal = parseInt(rawTextVal.replace(/\D/g, ''), 10) || 0;
+              const cleanedText = rawTextVal.toLowerCase().trim();
+              if (cleanedText === '0' || cleanedText === '0đ' || cleanedText === '0 đ' || cleanedText === '0k' || cleanedText === 'ck' || cleanedText === 'chuyển khoản' || cleanedText === 'mien phi' || cleanedText === 'miễn phí') {
+                parsedVal = 0;
+                globalThis.parsedDataStore.codExplicitZero = true;
+              } else {
+                parsedVal = parseInt(rawTextVal.replace(/\D/g, ''), 10) || 0;
+                if (parsedVal > 0) {
+                  globalThis.parsedDataStore.codExplicitZero = false;
+                }
+              }
             }
             globalThis.parsedDataStore[field] = parsedVal;
             updateOrderReadinessBadge(globalThis.parsedDataStore);
@@ -2412,7 +2798,7 @@
         }
       })();
 
-    } catch (e) { console.error(e); }
+    } catch (e) { console.warn('[Panel Init]', e); }
   }
 
   function makeElementDraggable(elmnt, dragAnchor) {
@@ -2622,12 +3008,17 @@
         : '⚠ Cần kiểm tra thông tin bắt buộc';
       setActionsEnabled(false);
       if (validationError) validationError.hidden = false;
+      const btnConfirmZero = getVnpostEl('panel-confirm-zero-cod');
+      if (btnConfirmZero) {
+        const needsZeroConfirm = !isCodValid && (Number(data.codAmount || 0) === 0 || codAudit?.status === 'NO_COD_WARNING');
+        btnConfirmZero.style.display = needsZeroConfirm ? 'inline-block' : 'none';
+      }
       if (checklist) checklist.innerHTML = requiredChecks.map(item => `<span class="${item.valid ? 'is-valid' : 'is-missing'}">${item.valid ? '✓' : '✕'} ${item.label}</span>`).join('');
       if (validationMessage) {
         if (codAudit && codAudit.status === 'CRITICAL_MISSING_COD') {
           validationMessage.textContent = `🚨 NGUY HIỂM: Đơn thô có COD ${codAudit.codRaw.toLocaleString('vi-VN')} đ nhưng form đang là 0đ!`;
         } else if (codAudit && codAudit.status === 'NO_COD_WARNING' && missingChecks.length === 1) {
-          validationMessage.textContent = '⚠️ Đơn hàng chưa có tiền COD. Vui lòng nhập số tiền hoặc xác nhận đơn 0đ.';
+          validationMessage.textContent = '⚠️ Đơn hàng chưa có tiền COD. Vui lòng nhập số tiền hoặc bấm "Xác nhận đơn 0đ".';
         } else {
           validationMessage.textContent = missingChecks.map(item => item.label).join(', ') + ' chưa được nhận diện.';
         }
@@ -2636,6 +3027,8 @@
     }
 
     if (validationError) validationError.hidden = true;
+    const btnConfirmZero = getVnpostEl('panel-confirm-zero-cod');
+    if (btnConfirmZero) btnConfirmZero.style.display = 'none';
     setActionsEnabled(true);
 
     if (isBlacklisted) {
@@ -2724,7 +3117,7 @@
         host.id = 'vnpost-autofill-shadow-host';
         document.body.appendChild(host);
       }
-      let root = (host && host.shadowRoot) ? host.shadowRoot : (host && host.attachShadow ? host.attachShadow({ mode: 'open' }) : null);
+      let root = getOrCreateShadowRoot(host);
       if (root && root.querySelector && !root.querySelector('#vnpost-shadow-style')) {
         const style = document.createElement('style');
         style.id = 'vnpost-shadow-style';
@@ -2749,13 +3142,6 @@
       const activePanelData = panelData || globalThis.parsedDataStore || globalThis.__AF_LAST_FILLED_ORDER__ || {};
 
       let currentOrderData = { ...activeCarrierData };
-
-      // Tự động ưu tiên đồng bộ số tiền COD từ Panel nếu trên form bưu điện đang là 0đ
-      const initCarrierCod = Number(currentOrderData.codAmount || 0);
-      const initPanelCod = Number(activePanelData.codAmount !== undefined ? activePanelData.codAmount : 0);
-      if (initCarrierCod === 0 && initPanelCod > 0 && !activePanelData.codExplicitZero) {
-        currentOrderData.codAmount = initPanelCod;
-      }
 
       let userConfirmedZero = Boolean(currentOrderData.codExplicitZero || activePanelData.codExplicitZero);
       let isEditingCod = false;
@@ -2783,6 +3169,20 @@
               canProceed: true,
               suggestedCod: null,
               codForm: amt,
+              codPanel: pAmt,
+              spelledOutWords: spelledWords,
+              hasPanelData: true
+            };
+          } else if (amt === 0 && pAmt > 0 && !activePanelData.codExplicitZero) {
+            return {
+              status: 'CRITICAL_MISSING_COD',
+              level: 'danger',
+              badge: `🚨 FORM CHƯA CÓ COD (${pAmt.toLocaleString('vi-VN')} đ)`,
+              title: 'FORM BƯU ĐIỆN CHƯA CÓ TIỀN COD',
+              message: `Trên Form Bưu Điện COD đang là 0đ (chưa nhập tiền hoặc chưa tick chọn COD). Trong khi Panel đang có ${pAmt.toLocaleString('vi-VN')} đ. Bấm nút đồng bộ bên dưới để nạp tiền vào form trước khi tạo đơn!`,
+              canProceed: userConfirmedZero,
+              suggestedCod: pAmt,
+              codForm: 0,
               codPanel: pAmt,
               spelledOutWords: spelledWords,
               hasPanelData: true
@@ -3542,6 +3942,10 @@
 
       const codeEl = getVnpostEl('rev-code');
       const isVnpost = (typeof getCurrentPlatform === 'function' ? (getCurrentPlatform()?.id || getCurrentPlatform()) : 'vnpost') === 'vnpost';
+      if (!data.orderCode || data.orderCode === '—' || data.orderCode === '-' || !data.orderCode.trim()) {
+        data.orderCode = 'LuaThuySinh';
+        data.hasRealOrderCode = false;
+      }
       if (codeEl) {
         let codeVal = data.orderCode ? data.orderCode.trim() : (isVnpost ? "LuaThuySinh" : "Lũa Thuỷ Sinh");
         if (isVnpost && codeVal) {
@@ -3563,11 +3967,11 @@
       const refDisclosure = getVnpostEl('address-reference-disclosure') || (typeof root !== 'undefined' && root?.querySelector?.('.address-reference-disclosure'));
       if (refDisclosure) {
         const is2Level = data.addressLevel === 2;
-        refDisclosure.style.display = is2Level ? 'none' : '';
+        refDisclosure.style.display = data.addressLevel === 2 ? 'none' : '';
         if (!is2Level) {
           refDisclosure.open = true;
           const refTitle = refDisclosure.querySelector('.address-reference-title');
-          if (refTitle) refTitle.textContent = '🎯 Gợi ý địa chỉ 2 cấp mới';
+          if (refTitle) refTitle.textContent = '📐 Gợi ý chuẩn hóa & quy đổi 2 cấp';
           const refStatus = refDisclosure.querySelector('.address-reference-status');
           if (refStatus) {
             refStatus.textContent = 'Bấm để áp dụng';
@@ -3576,13 +3980,13 @@
         }
       }
 
-      if (data.twoLevelAddress) {
-        const suggest2LevelEl = getVnpostEl('rev-suggest-2level');
-        if (suggest2LevelEl) suggest2LevelEl.textContent = data.twoLevelAddress;
+      const suggest2LevelEl = getVnpostEl('rev-suggest-2level');
+      if (suggest2LevelEl) {
+        suggest2LevelEl.textContent = data.twoLevelAddress || (data.addressLevel === 2 ? (data.address || '---') : '---');
       }
-      if (data.cleanAddress) {
-        const suggestCleanEl = getVnpostEl('rev-suggest-clean');
-        if (suggestCleanEl) suggestCleanEl.textContent = data.cleanAddress;
+      const suggestCleanEl = getVnpostEl('rev-suggest-clean');
+      if (suggestCleanEl) {
+        suggestCleanEl.textContent = data.cleanAddress || data.address || '---';
       }
 
       if (data.addressLevel) {
@@ -3722,10 +4126,29 @@
       const todayStr = new Date().toISOString().slice(0, 10);
       const todayLocale = new Date().toLocaleDateString('vi-VN');
 
+      // Nghiệp vụ: Một số hàng hóa không có mã (mặc định để LuaThuySinh để lên đơn).
+      // Nếu có mã thật mới báo trùng, còn không có mã thì để LuaThuySinh để lên đơn thôi, KHÔNG CẦN KIỂM TRA!
+      const isRealShopCode = (c) => {
+        if (!c || typeof c !== 'string') return false;
+        const tr = c.trim();
+        if (tr.length < 3 || tr.length > 30) return false;
+        if (!/\d/.test(tr)) return false; // Mã shop bắt buộc có chữ số
+        if (/^\d+$/.test(tr)) return false; // Không phải thuần số
+        const clean = tr.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\.\-_]/g, '').toLowerCase();
+        if (clean === 'luathuysinh' || clean === 'hanghoa') return false;
+        return true;
+      };
+
       const checkCode = String(data.orderCode || '').trim().toLowerCase();
       const cleanCheckCode = checkCode.replace(/[\s\.\-_]/g, '');
       const checkPhone = String(data.phone || '').replace(/\D/g, '');
       const checkName = String(data.name || '').trim().toLowerCase();
+
+      // NẾU ĐƠN KHÔNG CÓ MÃ THẬT -> KHÔNG CẦN KIỂM TRA TRÙNG!
+      if (!isRealShopCode(checkCode)) {
+        alertEl.style.display = 'none';
+        return null;
+      }
 
       let duplicateFound = null;
 
@@ -3739,31 +4162,13 @@
           continue;
         }
 
-        const rawDate = sub.submittedAt || sub.createdAt || sub.updatedAt || '';
-        let isToday = false;
-        let submittedDateStr = 'Hôm nay';
-        let submittedTimeStr = '';
-        if (rawDate) {
-          try {
-            const d = new Date(rawDate);
-            if (!isNaN(d.getTime())) {
-              const dStr = d.toISOString().slice(0, 10);
-              const dLocale = d.toLocaleDateString('vi-VN');
-              if (dStr === todayStr || dLocale === todayLocale) isToday = true;
-              submittedDateStr = isToday ? 'hôm nay' : `ngày ${d.toLocaleDateString('vi-VN')}`;
-              submittedTimeStr = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-            }
-          } catch (_) {}
-        } else {
-          isToday = true;
-          submittedDateStr = 'hôm nay';
-          submittedTimeStr = '';
-        }
-
         const subCode = String(sub.orderCode || sub.order_code || '').trim().toLowerCase();
         const cleanSubCode = subCode.replace(/[\s\.\-_]/g, '');
-        const subPhone = String(sub.phone || '').replace(/\D/g, '');
-        const subName = String(sub.name || sub.customer_name || '').trim().toLowerCase();
+
+        // Bỏ qua nếu đơn trong lịch sử không có mã thật
+        if (!isRealShopCode(subCode)) {
+          continue;
+        }
 
         // Nếu cả đơn hiện tại và đơn trong lịch sử đều có mã đơn:
         // Khách mua 2 cây khác nhau trong ngày -> 2 mã đơn khác nhau -> KHÔNG cảnh báo trùng!
@@ -3777,14 +4182,33 @@
           (checkCode && checkCode !== '—' && checkCode !== '-' && subCode && checkCode === subCode) ||
           (cleanCheckCode && cleanCheckCode !== '—' && cleanCheckCode !== '-' && cleanSubCode && cleanCheckCode === cleanSubCode)
         );
-        const matchPhone = Boolean(checkPhone && checkPhone.length >= 9 && subPhone && checkPhone === subPhone);
-        const matchCustomer = Boolean(checkPhone && checkName && checkPhone === subPhone && checkName === subName);
 
-        if (matchCode || ((matchPhone || matchCustomer) && isToday)) {
+        if (matchCode) {
+          const rawDate = sub.submittedAt || sub.createdAt || sub.updatedAt || '';
+          let isToday = false;
+          let submittedDateStr = 'Hôm nay';
+          let submittedTimeStr = '';
+          if (rawDate) {
+            try {
+              const d = new Date(rawDate);
+              if (!isNaN(d.getTime())) {
+                const dStr = d.toISOString().slice(0, 10);
+                const dLocale = d.toLocaleDateString('vi-VN');
+                if (dStr === todayStr || dLocale === todayLocale) isToday = true;
+                submittedDateStr = isToday ? 'hôm nay' : `ngày ${d.toLocaleDateString('vi-VN')}`;
+                submittedTimeStr = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+              }
+            } catch (_) {}
+          } else {
+            isToday = true;
+            submittedDateStr = 'hôm nay';
+            submittedTimeStr = '';
+          }
+
           duplicateFound = {
             order: sub,
-            matchCode,
-            matchPhone,
+            matchCode: true,
+            matchPhone: false,
             isToday,
             trackingCode: sub.trackingCode || sub.tracking_code || '',
             carrierAccount: sub.carrierAccount || sub.carrier_account || '',
@@ -3860,6 +4284,7 @@
 
   globalThis.getVnpostPanelRoot = getVnpostPanelRoot;
   globalThis.getVnpostEl = getVnpostEl;
+  globalThis.resetPanelShadowRoot = resetPanelShadowRoot;
   globalThis.createInputPanel = createInputPanel;
   globalThis.showPanelSkeleton = showPanelSkeleton;
   globalThis.displayParsedData = displayParsedData;
@@ -3873,7 +4298,9 @@
       let host = document.getElementById('vnpost-autofill-shadow-host');
       const existingPanel = host ? getVnpostEl('vnpost-autofill-panel') : null;
       if (existingPanel && existingPanel.dataset && existingPanel.dataset.panelType === 'login') {
-        return; // Đã có panel login
+        if (existingPanel.isConnected && host && host.isConnected) {
+          return; // Đã có panel login và đang hiển thị
+        }
       }
       if (!host) {
         host = document.createElement('div');
@@ -3881,7 +4308,7 @@
         document.body.appendChild(host);
       }
 
-      const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+      const root = getOrCreateShadowRoot(host);
       const oldPanel = root.querySelector('#vnpost-autofill-panel');
       if (oldPanel) oldPanel.remove();
       const oldDockTab = root.querySelector('#vnpost-dock-toggle-tab');
@@ -4416,7 +4843,7 @@
             host.id = 'vnpost-autofill-shadow-host';
             document.body.appendChild(host);
           }
-          const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+          const root = getOrCreateShadowRoot(host);
           root.innerHTML = `
             <div style="position:fixed;bottom:20px;right:20px;z-index:2147483647;background:#0f172a;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 10px 25px rgba(0,0,0,0.3);font-family:sans-serif;font-size:13px;display:flex;align-items:center;gap:12px;border:1px solid #334155;">
               <span>🔄 Extension Auto Fill Order vừa được tải lại. Vui lòng bấm để tải lại trang:</span>
@@ -4446,7 +4873,7 @@
         document.body.appendChild(host);
       }
 
-      const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+      const root = getOrCreateShadowRoot(host);
       const oldPanel = root.querySelector('#vnpost-autofill-panel');
       if (oldPanel) oldPanel.remove();
       const oldDockTab = root.querySelector('#vnpost-dock-toggle-tab');
@@ -4591,5 +5018,6 @@
   globalThis.createDeviceLimitExceededPanel = createDeviceLimitExceededPanel;
   globalThis.showOrderApprovalModal = showOrderApprovalModal;
   globalThis.displayParsedData = displayParsedData;
+  globalThis.resetPanelShadowRoot = resetPanelShadowRoot;
 })();
 

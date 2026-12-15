@@ -10106,6 +10106,10 @@
     "Quảng Tân"
   ],
   "Tỉnh Lâm Đồng|Thành phố Đà Lạt": [
+    "Phường Xuân Hương",
+    "Phường Cam Ly",
+    "Phường Lâm Viên",
+    "Phường Lang Biang",
     "Phường 7",
     "Phường 8",
     "Phường 12",
@@ -13229,12 +13233,51 @@
     }
   }
 
+  const CUSTOM_DISTRICT_ALIASES = {
+    "Thành phố Hồ Chí Minh": {
+      "Thành phố Thủ Đức": [
+        "quận 2", "quan 2", "q2", "q 2", "q.2", "q. 2",
+        "quận 9", "quan 9", "q9", "q 9", "q.9", "q. 9",
+        "quận thủ đức", "quan thu duc", "q thủ đức", "q.thủ đức",
+        "tduc", "t duc", "tđức", "t đức"
+      ],
+      "Quận Bình Tân": [
+        "btan", "b tân", "qbtan", "q btan", "binh tan"
+      ],
+      "Quận Bình Thạnh": [
+        "bthanh", "b thanh", "qbthanh", "q bthanh", "binh thanh"
+      ],
+      "Huyện Bình Chánh": [
+        "bchanh", "b chanh", "hchanh", "h chanh", "binh chanh"
+      ],
+      "Quận Tân Bình": [
+        "tbinh", "t binh", "qtbinh", "q tbinh", "tan binh"
+      ],
+      "Quận Tân Phú": [
+        "tphu", "t phu", "qtphu", "q tphu", "tan phu"
+      ],
+      "Huyện Nhà Bè": [
+        "nhabe", "nbe", "n bè"
+      ],
+      "Huyện Củ Chi": [
+        "cchi", "c chi"
+      ],
+      "Huyện Hóc Môn": [
+        "hocmon", "hmon"
+      ]
+    }
+  };
+
   const districts = {};
   for (const [prov, distList] of Object.entries(RAW_DISTRICTS)) {
-    districts[prov] = distList.map(name => ({
-      name,
-      aliases: generateDistrictAliases(name)
-    }));
+    districts[prov] = distList.map(name => {
+      const custom = (CUSTOM_DISTRICT_ALIASES[prov] && CUSTOM_DISTRICT_ALIASES[prov][name]) || [];
+      const generated = generateDistrictAliases(name);
+      return {
+        name,
+        aliases: Array.from(new Set([...custom, ...generated]))
+      };
+    });
   }
 
   const ADM_DB = {

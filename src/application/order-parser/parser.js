@@ -7,7 +7,8 @@ const OrderProcessor = {
     if (!text) return 0;
     let s = text.toLowerCase().replace(/\s+/g, '');
 
-    s = s.replace(/^(?:cod|tiền|tien|thu\s*hộ|thuho|thu\s*ho|tiềncod|tienco|tiềnthu|tienthu)[:\-\s]*/i, '');
+    s = s.replace(/^(?:(?:(?:tổng|tong)(?:tiền|tien|cộng|cong|thu)?))?(?:cod|tiền|tien|thu\s*hộ|thuho|thu\s*ho|tiềncod|tienco|tiềnthu|tienthu)(?:tổng|tong|là|la|hết|het)?[:\-\s]*/iu, '');
+    s = s.replace(/^(?:(?:tổng|tong)(?:tiền|tien|cộng|cong|thu)?|tổng|tong)[:\-\s]*/iu, '');
 
     // 1. Dạng Triệu (vd: "1.8tr", "1tr8", "1tr800", "2.5tr", "2tr500k")
     let normalized = s.replace(/,/g, '.');
@@ -86,11 +87,14 @@ const OrderProcessor = {
       const raw = String(line || '').trim();
       if (!raw) return { found: false, amount: 0 };
 
-      if (/^(?:(?:cod|thu\s*hộ|thu\s*ho|tiền\s*cod|tien\s*cod|tiền\s*thu\s*hộ|tien\s*thu\s*ho|tiền\s*thu|tien\s*thu|tiền|tien)\s*[:\-\s]*)?0\s*(?:k|đ|d|vnd|đồng|dong|[^\d\s])?$/iu.test(raw)) {
+      const codPrefixSource = '(?:(?:(?:tổng\\s*(?:tiền|cộng|thu)?|tong\\s*(?:tien|cong|thu)?)\\s*)?(?:cod|thu\\s*hộ|thu\\s*ho|tiền\\s*cod|tien\\s*cod|tiền\\s*thu\\s*hộ|tien\\s*thu\\s*ho|tiền\\s*thu|tien\\s*thu|tiền|tien)\\s*(?:tổng\\s*(?:cộng)?|tong\\s*(?:cong)?|là|la|hết|het)?|(?<!\\p{L})(?:tổng\\s*(?:tiền|cộng|thu)?|tong\\s*(?:tien|cong|thu)?))';
+      const zeroRegex = new RegExp(`^(?:${codPrefixSource}\\s*[:\\-\\s]*)?0\\s*(?:k|đ|d|vnd|đồng|dong|[^\d\\s])?$`, 'iu');
+      if (zeroRegex.test(raw)) {
         return { found: true, amount: 0, explicitZero: true };
       }
 
-      const match = raw.match(/(?:cod|thu\s*hộ|thu\s*ho|tiền\s*cod|tien\s*cod|tiền\s*thu\s*hộ|tien\s*thu\s*ho|tiền\s*thu|tien\s*thu|tiền|tien)\s*[:\-\s]*([0-9][0-9.,\s]*(?:triệu|trieu|tr)[0-9.,\s]*(?:k|nghìn|ngàn|ngan|đ|d|vnd|đồng|dong)?|[0-9][0-9.,\s]*(?:k|nghìn|ngàn|ngan|đ|d|vnd|đồng|dong)|[0-9][0-9.,\s]*[a-zA-Z]+|[0-9][0-9.,]*)/iu);
+      const codValueSource = '([0-9][0-9.,\\s]*(?:triệu|trieu|tr)[0-9.,\\s]*(?:k|nghìn|ngàn|ngan|đ|d|vnd|đồng|dong)?|[0-9][0-9.,\\s]*(?:k|nghìn|ngàn|ngan|đ|d|vnd|đồng|dong)|[0-9][0-9.,\\s]*[a-zA-Z]+|[0-9][0-9.,]*)';
+      const match = raw.match(new RegExp(`${codPrefixSource}\\s*[:\\-\\s]*${codValueSource}`, 'iu'));
       if (match && match[1]) {
         const amount = OrderProcessor.parseCOD(match[1]) || 0;
         return { found: true, amount, explicitZero: amount === 0 };
@@ -115,8 +119,10 @@ const OrderProcessor = {
     },
 
     stripCODNoteFromAddress(address) {
+      const codPrefixSource = '(?:(?:(?:tổng\\s*(?:tiền|cộng|thu)?|tong\\s*(?:tien|cong|thu)?)\\s*)?(?:cod|thu\\s*hộ|thu\\s*ho|tiền\\s*cod|tien\\s*cod|tiền\\s*thu\\s*hộ|tien\\s*thu\\s*ho|tiền\\s*thu|tien\\s*thu|tiền|tien)\\s*(?:tổng\\s*(?:cộng)?|tong\\s*(?:cong)?|là|la|hết|het)?|(?<!\\p{L})(?:tổng\\s*(?:tiền|cộng|thu)?|tong\\s*(?:tien|cong|thu)?))';
+      const codPattern = new RegExp(`(?:[,;\\-\\s]*)?${codPrefixSource}\\s*[:\\-\\s]*(?:[0-9][0-9.,\\s]*(?:triệu|trieu|tr)[0-9.,\\s]*(?:k|nghìn|ngàn|ngan|đ|d|vnd|đồng|dong)?|[0-9][0-9.,\\s]*(?:k|nghìn|ngàn|ngan|đ|d|vnd|đồng|dong)|[0-9][0-9.,\\s]*[a-zA-Z]+|[0-9][0-9.,]*)\\s*$`, 'iu');
       return String(address || '')
-        .replace(/(?:[,;\-\s]*)?(?:cod|thu\s*hộ|thu\s*ho|tiền\s*cod|tien\s*cod|tiền\s*thu\s*hộ|tien\s*thu\s*ho|tiền\s*thu|tien\s*thu|tiền|tien)\s*[:\-\s]*(?:[0-9][0-9.,\s]*(?:triệu|trieu|tr)[0-9.,\s]*(?:k|nghìn|ngàn|ngan|đ|d|vnd|đồng|dong)?|[0-9][0-9.,\s]*(?:k|nghìn|ngàn|ngan|đ|d|vnd|đồng|dong)|[0-9][0-9.,\s]*[a-zA-Z]+|[0-9][0-9.,]*)\s*$/iu, '')
+        .replace(codPattern, '')
         .trim();
     },
 
@@ -279,7 +285,7 @@ const OrderProcessor = {
         }
 
         // 4. Khớp với carrier account (tài khoản bưu điện đang đăng nhập) hoặc tên shop
-        if (carrierAccNorm && low === carrierAccNorm && i > 0) {
+        if (((carrierAccNorm && low === carrierAccNorm) || (shopNameNorm && low === shopNameNorm)) && i > 0) {
           splitIndex = i;
           senderIsAtBottom = true;
           break;
@@ -340,11 +346,27 @@ const OrderProcessor = {
       // Không tìm thấy khối người gửi rõ ràng: lọc các dòng đơn lẻ khớp tên shop/tài khoản
       const filteredReceiverLines = [];
       const extractedSenderLines = [];
-      lines.forEach(l => {
+      lines.forEach((l, idx) => {
         const low = l.toLowerCase().trim();
-        if (carrierAccNorm && (low === carrierAccNorm || low.includes(carrierAccNorm)) && !receiverHeaderKeywords.test(low)) {
-          extractedSenderLines.push(l);
-        } else if (shopNameNorm && (low === shopNameNorm) && !receiverHeaderKeywords.test(low)) {
+        const hasSenderHeader = senderHeaderKeywords.test(low);
+        const isReceiverHeader = receiverHeaderKeywords.test(low);
+
+        if (isReceiverHeader) {
+          filteredReceiverLines.push(l);
+          return;
+        }
+
+        // Dòng đầu tiên (idx === 0) không có nhãn người gửi rõ ràng -> luôn giữ lại cho người nhận
+        if (idx === 0 && !hasSenderHeader) {
+          filteredReceiverLines.push(l);
+          return;
+        }
+
+        // Chỉ lọc nếu có nhãn người gửi rõ ràng hoặc khớp chính xác 100% tên shop / tài khoản carrier (không dùng includes lỏng lẻo)
+        const isExactCarrier = carrierAccNorm && carrierAccNorm.length >= 2 && low === carrierAccNorm;
+        const isExactShop = shopNameNorm && shopNameNorm.length >= 2 && low === shopNameNorm;
+
+        if (hasSenderHeader || isExactCarrier || isExactShop) {
           extractedSenderLines.push(l);
         } else {
           filteredReceiverLines.push(l);
@@ -531,10 +553,10 @@ const OrderProcessor = {
 
     extractName(lines, phones, rawText) {
       // Từ điển Họ phổ biến ở Việt Nam
-      const vnSurnames = /^(nguyễn|trần|lê|phạm|huỳnh|hoàng|vũ|võ|đặng|bùi|đỗ|hồ|ngô|dương|lý|đào|đinh|đoàn|mai|trịnh|thái|phan|cao|vương|lại|trương|lâm|phùng|hà|tạ|quách|lương|châu|chu|triệu|lưu|tống|tăng|diệp|nguyen|tran|le|pham|huynh|hoang|vu|vo|dang|bui|do|ho|ngo|duong|ly|dao|dinh|doan|mai|trinh|thai|phan|cao|vuong|lai|truong|lam|phung|ha|ta|quach|luong|chau|chu|trieu|luu|tong|tang|diep)\b/iu;
+      const vnSurnames = /^(nguyễn|trần|lê|phạm|huỳnh|hoàng|vũ|võ|đặng|bùi|đỗ|hồ|ngô|dương|lý|đào|đinh|đoàn|mai|trịnh|thái|phan|cao|vương|lại|trương|lâm|phùng|hà|tạ|quách|lương|châu|chu|triệu|lưu|tống|tăng|diệp|thành|tô|hứa|la|tiêu|nông|doãn|nguyen|tran|le|pham|huynh|hoang|vu|vo|dang|bui|do|ho|ngo|duong|ly|dao|dinh|doan|mai|trinh|thai|phan|cao|vuong|lai|truong|lam|phung|ha|ta|quach|luong|chau|chu|trieu|luu|tong|tang|diep|thanh|to|hua|la|tieu|nong|doan)\b/iu;
       
       // Từ khóa giao tiếp / câu hội thoại không phải Tên (dùng unicode lookaround (?<!\p{L}) để không dính chữ 'ạ' trong họ Phạm, Tạ, Hạ...)
-      const chatterKeywords = /(?:freeship|free\s*ship|bao\s*ship|ship|cho\s*mình|gửi\s*cho|cho\s*xin|check\s*inbox|tư\s*vấn|tách\s*ko|hàng\s*dễ\s*vỡ|xem\s*hàng|đã\s*chuyển\s*khoản|chuyển\s*khoản|giao\s*giờ|(?<!\p{L})(?:nhé|nha|ạ|dạ|shop|ơi)(?!\p{L})|\bfb\b|facebook|zalo|tiktok|instagram)/iu;
+      const chatterKeywords = /(?:freeship|free\s*ship|bao\s*ship|ship|cho\s*mình|gửi\s*cho|cho\s*xin|check\s*inbox|tư\s*vấn|tách\s*ko|hàng\s*dễ\s*vỡ|xem\s*hàng|đã\s*chuyển\s*khoản|chuyển\s*khoản|giao\s*giờ|(?<!\p{L})(?:nhé|nha|ạ|dạ|shop|ơi|hì|he|hihi|hehe)(?!\p{L})|vẫn\s*(?:địa\s*chỉ|đ\/c|dc|như\s*cũ|cũ)|địa\s*chỉ\s*(?:này|cũ|như\s*cũ)|như\s*cũ|\bfb\b|facebook|zalo|tiktok|instagram)/iu;
 
       let candidateName = "";
 
@@ -574,26 +596,6 @@ const OrderProcessor = {
         }
       }
 
-      // Bước 1.1: Ưu tiên dòng tên ngắn nằm sát ngay trên dòng SĐT (vd: "Tuấn vandijk\n0372662492")
-      if (phones.length > 0) {
-        for (let i = 0; i < lines.length; i++) {
-          const l = lines[i];
-          if (phones.some(p => l.replace(/\D/g, '').includes(p.replace(/\D/g, '')))) {
-            if (i > 0) {
-              let prev = lines[i - 1].trim();
-              prev = prev.replace(/^(?:(?:tên\s*)?người\s*nhận|tên\s*khách|tên|khách|anh|chị|em|c\/|a\/|đ\/c)[:\s\-•]*/iu, '').trim();
-              prev = prev.replace(/\t+/g, ' ').replace(/\s+/g, ' ');
-              prev = prev.split(/[\(\[]/)[0].trim();
-              const isAddrOrCode = /\d/.test(prev) || /(?:ấp|thôn|xóm|xã|huyện|tỉnh|quận|phường|đường|phố|ngõ|ngách|số\s*nhà|cầu|kho|chung\s*cư|tòa|e\d+[\.-]|cod|tiền|hà\s*nội|hcm|đà\s*nẵng|cần\s*thơ)/i.test(prev);
-              const isPhoneOrLabel = /^(?:sđt|sdt|đt|dt|tel|phone|lh|liên\s*hệ|mobile|cod|tiền|cước|người\s*nhận|tên\s*khách|khách|địa\s*chỉ|đc|đ\/c)[:\s\-•]*$/iu.test(prev);
-              if (!isAddrOrCode && !isPhoneOrLabel && prev.length >= 2 && prev.length <= 35 && !chatterKeywords.test(prev)) {
-                return prev;
-              }
-            }
-          }
-        }
-      }
-
       // Bước 1.5: Tìm dòng chứa tên kèm Nick/Acc Facebook (vd: "lại văn vũ ( acc kim sa tùng )", "vu quang anh ( acc diem huong )", "đạt lưu ) acc diem huong )")
       for (const l of lines) {
         const trimmed = l.trim();
@@ -611,6 +613,26 @@ const OrderProcessor = {
           const isAddress = /(?:ấp|thôn|xóm|xã|huyện|tỉnh|quận|phường|đường|phố|ngõ|ngách|số\s*nhà|tdp|kp|khu|vinhomes|city|chung\s*cư|tòa|toà)/i.test(clean);
           if (clean.length >= 2 && clean.length <= 45 && !isAddress && !chatterKeywords.test(clean)) {
             return clean;
+          }
+        }
+      }
+
+      // Bước 1.1: Ưu tiên dòng tên ngắn nằm sát ngay trên dòng SĐT (vd: "Tuấn vandijk\n0372662492")
+      if (phones.length > 0) {
+        for (let i = 0; i < lines.length; i++) {
+          const l = lines[i];
+          if (phones.some(p => l.replace(/\D/g, '').includes(p.replace(/\D/g, '')))) {
+            if (i > 0) {
+              let prev = lines[i - 1].trim();
+              prev = prev.replace(/^(?:(?:tên\s*)?người\s*nhận|tên\s*khách|tên|khách|anh|chị|em|c\/|a\/|đ\/c)[:\s\-•]*/iu, '').trim();
+              prev = prev.replace(/\t+/g, ' ').replace(/\s+/g, ' ');
+              prev = prev.split(/[\(\[]/)[0].trim().replace(/^[-\|\:\s\.\,\/]+|[-\|\:\s\.\,\/]+$/g, '').trim();
+              const isAddrOrCode = /\d/.test(prev) || /(?:ấp|thôn|xóm|xã|huyện|tỉnh|quận|phường|đường|phố|ngõ|ngách|số\s*nhà|cầu|kho|chung\s*cư|tòa|e\d+[\.-]|cod|tiền|hà\s*nội|hcm|đà\s*nẵng|cần\s*thơ)/i.test(prev);
+              const isPhoneOrLabel = /^(?:sđt|sdt|đt|dt|tel|phone|lh|liên\s*hệ|mobile|cod|tiền|cước|người\s*nhận|tên\s*khách|khách|địa\s*chỉ|đc|đ\/c)[:\s\-•]*$/iu.test(prev);
+              if (!isAddrOrCode && !isPhoneOrLabel && prev.length >= 2 && prev.length <= 35 && !chatterKeywords.test(prev)) {
+                return prev;
+              }
+            }
           }
         }
       }
@@ -665,7 +687,7 @@ const OrderProcessor = {
           phones.forEach(p => { clean = clean.replace(p, ''); });
           clean = clean.replace(/(?:sđt|sdt|đt|dt|tel|phone|lh|liên\s*hệ)[:\-\s]*/i, '').trim();
           clean = clean.replace(/^(ship|gửi|chuyển|cho|xin|khách|tên)[:\s]*/i, '').trim();
-          clean = clean.replace(/^[-\|\:\s\.\,\/]+|[-\|\:\s\.\,\/]+$/g, '').trim();
+          clean = clean.replace(/^[-\|\:\s\.\,\/\(\[]+|[-\|\:\s\.\,\/\)\]]+$/g, '').trim();
 
           const isAddress = /thôn|xóm|xã|huyện|tỉnh|quận|phường|đường|phố|ngõ|ngách|số\s*nhà|tdp|cụm|tổ|khu|vinhomes|ocean\s*park|chung\s*cư|tòa|toà|kđt/i.test(clean);
           const isCodOrCode = /cod|tiền|thu\s*hộ|mã/i.test(clean);
@@ -742,7 +764,7 @@ const OrderProcessor = {
 
       // 2. Đánh giá Tên Người Nhận (Tối đa 25 điểm)
       const name = String(result.name || '').trim();
-      const vnSurnames = /^(nguyễn|trần|lê|phạm|huỳnh|hoàng|vũ|võ|đặng|bùi|đỗ|hồ|ngô|dương|lý|đào|đinh|đoàn|mai|trịnh|thái|phan|cao|vương|lại|trương|lâm|phùng|hà|tạ|quách|lương|châu|chu|triệu|lưu|tống|tăng|diệp)\b/iu;
+      const vnSurnames = /^(nguyễn|trần|lê|phạm|huỳnh|hoàng|vũ|võ|đặng|bùi|đỗ|hồ|ngô|dương|lý|đào|đinh|đoàn|mai|trịnh|thái|phan|cao|vương|lại|trương|lâm|phùng|hà|tạ|quách|lương|châu|chu|triệu|lưu|tống|tăng|diệp|thành|tô|hứa|la|tiêu|nông|doãn)\b/iu;
       if (name && name !== 'không tìm thấy') {
         score += 15;
         signals.push('Tên: ' + name);
@@ -797,9 +819,13 @@ const OrderProcessor = {
       }
 
       // 5. Điểm trừ nếu có dấu hiệu mâu thuẫn / trùng người gửi
-      if (context.carrierAccount && name.toLowerCase().includes(context.carrierAccount.toLowerCase())) {
-        score = Math.max(0, score - 30);
-        warnings.push('CẢNH BÁO: Tên người nhận trùng với tài khoản bưu điện gửi hàng!');
+      if (context.carrierAccount) {
+        const cleanCarrier = String(context.carrierAccount).trim().toLowerCase();
+        const cleanName = name.trim().toLowerCase();
+        if (cleanCarrier.length >= 3 && cleanName === cleanCarrier) {
+          score = Math.max(0, score - 30);
+          warnings.push('CẢNH BÁO: Tên người nhận trùng với tài khoản bưu điện gửi hàng!');
+        }
       }
 
       score = Math.max(0, Math.min(100, score));
@@ -903,6 +929,11 @@ const OrderProcessor = {
       lines.forEach(l => {
         const low = l.toLowerCase();
 
+        // Bỏ qua dòng giao tiếp / chat (vd: "Vẫn địa chỉ này a hì", "vẫn đ/c cũ nhé", "địa chỉ cũ nha")
+        if (/^(?:vẫn\s*(?:địa\s*chỉ|đ\/c|đc|dc|như\s*cũ|cũ)|gửi\s*(?:lại\s*)?địa\s*chỉ\s*cũ|địa\s*chỉ\s*(?:này|cũ)\b)/i.test(l.trim())) {
+          return;
+        }
+
         // Bỏ qua dòng nếu dòng bắt đầu bằng nhãn Người nhận / Tên khách
         if (/^(?:người\s*nhận|tên\s*khách|khách\s*hàng|họ\s*tên|tên\s*người\s*nhận)[:\s\-•]/i.test(l) && !/(?:địa\s*chỉ|đ\/c|đc|dc)/i.test(l)) {
           return;
@@ -934,9 +965,10 @@ const OrderProcessor = {
           return;
         }
 
-        // Bỏ qua dòng nếu là dòng tên mạng xã hội (vd: "quan tran ( acc kim sa tùng )")
-        if (/[\(\[]\s*(?:acc|fb|nick|page|facebook|nhựt|lũa|bonsai|shop)[^)\]]*[)\]]?/i.test(l) ||
-            /\)\s*(?:acc|fb|nick|page|facebook|nhựt|lũa|bonsai|shop)[^)\]]*[)\]]?/i.test(l)) {
+        // Bỏ qua dòng nếu là dòng tên mạng xã hội (vd: "quan tran ( acc kim sa tùng )") và không chứa địa chỉ
+        if ((/[\(\[]\s*(?:acc|fb|nick|page|facebook|nhựt|lũa|bonsai|shop)[^)\]]*[)\]]?/i.test(l) ||
+            /\)\s*(?:acc|fb|nick|page|facebook|nhựt|lũa|bonsai|shop)[^)\]]*[)\]]?/i.test(l)) &&
+            !/(?:ấp|thôn|xóm|xã|huyện|tỉnh|quận|phường|đường|phố|ngõ|ngách|số\s*nhà|tổ|kp|tp|thành\s*phố|thị\s*xã)/i.test(l)) {
           return;
         }
 
@@ -968,7 +1000,7 @@ const OrderProcessor = {
 
         if (isAddressLine) {
           let ca = l;
-          const addressLabelMatch = l.match(/^(?:[\s\-\–•]*)(?:địa\s*chỉ\s*chi\s*tiết|địa\s*chỉ\s*nhận\s*hàng|địa\s*chỉ|đ\/c|đc|dc|address|chi\s*tiết)[:\s\-•]+\s*(.*)/i);
+          const addressLabelMatch = l.match(/(?:^|[\s\-\–•,:;])(?:địa\s*chỉ\s*chi\s*tiết|địa\s*chỉ\s*nhận\s*hàng|địa\s*chỉ|đ\/c|đc|dc|address|chi\s*tiết)\s*[:\s\-•]+\s*(.*)/i);
           if (addressLabelMatch && addressLabelMatch[1]) {
             ca = addressLabelMatch[1].trim();
           } else {
@@ -1003,7 +1035,7 @@ const OrderProcessor = {
           ca = OrderProcessor.stripCODNoteFromAddress(ca);
           ca = ca.replace(/\s+/g, ' ').trim();
           // Xóa các đuôi hội thoại thừa (e nhé, em nha, v.v.)
-          ca = ca.replace(/\s+(?:e\s+nhé|em\s+nhé|e\s+nha|em\s+nha|nhé\s+e|nhé\s+em|nha\s+e|nha\s+em|nhé|nha(?!\s+(?:trang|xá|mần|bè|nam|bắc|tây|đông|trung))|nghe|nhé\s+bạn|nhé\s+shop|nhé\s+ad|nhé\s+anh|nhé\s+chị|ạ|dạ)\s*$/iu, '').trim();
+          ca = ca.replace(/(?:\s+|[,\.\-\u2013\u2022]\s*)(?<!\p{L})(?:(?:giao|ship|gửi)\s+(?:nhanh|gấp|cho\s+em|cho\s+mình|e|em)\s+)?(?:e\s+nhé|em\s+nhé|e\s+nha|em\s+nha|nhé\s+e|nhé\s+em|nha\s+e|nha\s+em|nhé|nha(?!\s+(?:trang|xá|mần|bè|nam|bắc|tây|đông|trung))|nghe|ơi|nhé\s+bạn|nhé\s+shop|nhé\s+ad|nhé\s+anh|nhé\s+chị|nhé\s+ạ|nha\s+ạ|(?:cảm|cám)\s*ơn|ạ\s*$|dạ\s*$)(?!\p{L}).*$/giu, '').trim();
           // Xóa các ghi chú trong ngoặc ở đuôi địa chỉ
           ca = ca.replace(/\s*\(\s*(?:địa\s*chỉ\s*)?(?:sau\s*)?(?:sáp\s*nhập|xác\s*nhập|cũ|mới|giao\s*giờ\s*hành\s*chính)[^)]*\)\s*$/i, '').trim();
           ca = ca.replace(/^[-\s\.\,\/]+|[-\s\.\,\/]+$/g, '').trim();
@@ -1025,7 +1057,7 @@ const OrderProcessor = {
           ca = ca.replace(/(?:\+84|84|0)(?:[\s\.\-]?\d){9,10}\b/g, '');
           phones.forEach(p => { ca = ca.replace(p, ''); });
           ca = ca.replace(/[\s\.\,\-\–•]*(?:sđt|sdt|đt|dt|tel|phone|lh|liên\s*hệ|zalo|hotline)[:\s\-•]*$/gi, '').trim();
-          ca = ca.replace(/\s+(?:e\s+nhé|em\s+nhé|e\s+nha|em\s+nha|nhé\s+e|nhé\s+em|nha\s+e|nha\s+em|nhé|nha(?!\s+(?:trang|xá|mần|bè|nam|bắc|tây|đông|trung))|nghe|ơi|nhé\s+bạn|nhé\s+shop|nhé\s+ad|nhé\s+anh|nhé\s+chị|ạ|dạ)(?!\p{L}).*$/iu, '').trim();
+          ca = ca.replace(/(?:\s+|[,\.\-\u2013\u2022]\s*)(?<!\p{L})(?:(?:giao|ship|gửi)\s+(?:nhanh|gấp|cho\s+em|cho\s+mình|e|em)\s+)?(?:e\s+nhé|em\s+nhé|e\s+nha|em\s+nha|nhé\s+e|nhé\s+em|nha\s+e|nha\s+em|nhé|nha(?!\s+(?:trang|xá|mần|bè|nam|bắc|tây|đông|trung))|nghe|ơi|nhé\s+bạn|nhé\s+shop|nhé\s+ad|nhé\s+anh|nhé\s+chị|nhé\s+ạ|nha\s+ạ|(?:cảm|cám)\s*ơn|ạ\s*$|dạ\s*$)(?!\p{L}).*$/giu, '').trim();
           ca = ca.replace(/\s*\(\s*(?:địa\s*chỉ\s*)?(?:sau\s*)?(?:sáp\s*nhập|xác\s*nhập|cũ|mới|giao\s*giờ\s*hành\s*chính)[^)]*\)\s*$/i, '').trim();
           ca = ca.replace(/^[-\s\.\,\/]+|[-\s\.\,\/]+$/g, '').trim();
 
@@ -1039,7 +1071,10 @@ const OrderProcessor = {
           // Bắt ghi chú trong ngoặc (vd: "(Giao giờ hành chính)")
           const parenMatch = l.match(/\(([^)]+)\)/);
           if (parenMatch && !extraNote) {
-            extraNote = parenMatch[1].trim();
+            const pVal = parenMatch[1].trim();
+            if (!name || pVal.toLowerCase() !== name.toLowerCase()) {
+              extraNote = pVal;
+            }
           }
         }
       });
@@ -1048,8 +1083,11 @@ const OrderProcessor = {
         for (const l of lines) {
           const parenMatch = l.match(/\(([^)]+)\)/);
           if (parenMatch && parenMatch[1]) {
-            extraNote = parenMatch[1].trim();
-            break;
+            const pVal = parenMatch[1].trim();
+            if (!name || pVal.toLowerCase() !== name.toLowerCase()) {
+              extraNote = pVal;
+              break;
+            }
           }
         }
       }
@@ -1064,7 +1102,7 @@ const OrderProcessor = {
         }
       }
 
-      const vnSurnamesList = /^(nguyễn|trần|lê|phạm|huỳnh|hoàng|vũ|võ|đặng|bùi|đỗ|hồ|ngô|dương|lý|đào|đinh|đoàn|mai|trịnh|thái|phan|cao|vương|lại|trương|lâm|phùng|hà|tạ|quách|lương|châu|chu|triệu|lưu|tống|tăng|diệp)\b/iu;
+      const vnSurnamesList = /^(nguyễn|trần|lê|phạm|huỳnh|hoàng|vũ|võ|đặng|bùi|đỗ|hồ|ngô|dương|lý|đào|đinh|đoàn|mai|trịnh|thái|phan|cao|vương|lại|trương|lâm|phùng|hà|tạ|quách|lương|châu|chu|triệu|lưu|tống|tăng|diệp|thành|tô|hứa|la|tiêu|nông|doãn)\b/iu;
       allLines.forEach(l => {
         const trimmed = l.trim().replace(/^(?:anh|chị|em|c\/|a\/|đ\/c|khách)\s+/iu, '').trim();
         if (!trimmed || trimmed === name || (address && address.toLowerCase().includes(trimmed.toLowerCase()))) return;
@@ -1080,6 +1118,10 @@ const OrderProcessor = {
           }
         }
       });
+
+      if (extraNote && name && extraNote.toLowerCase() === name.toLowerCase()) {
+        extraNote = '';
+      }
 
       if (!address) address = "không tìm thấy";
       if (phone) phone = phone.replace(/\s+/g, '');

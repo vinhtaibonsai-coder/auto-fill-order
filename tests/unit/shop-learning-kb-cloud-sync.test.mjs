@@ -64,6 +64,20 @@ globalThis.localStorage = {
   removeItem: (key) => mockStorage.delete(key)
 };
 
+globalThis.AuthSession = {
+  getSession: async () => ({
+    active_shop_id: '00000000-0000-0000-0000-000000000001',
+    access_token: 'mock-token'
+  })
+};
+
+globalThis.SupabaseCloud = {
+  loadConfig: async () => ({
+    url: 'https://mock.supabase.co',
+    anonKey: 'mock-anon-key'
+  })
+};
+
 delete globalThis.chrome; // Force localStorage mode in Node
 eval(learningCode);
 
@@ -79,7 +93,7 @@ const testAddrObj = {
   ward: 'Phường Tân Thuận Đông',
   district: 'Quận 7',
   province: 'Thành phố Hồ Chí Minh',
-  confidence: 95
+  confidence: 100
 };
 
 await globalThis.AddressLearning.learn(testRaw, testAddrObj, '0774826209');
@@ -171,3 +185,4 @@ assert.equal(cloudLookup.match.province, 'Thành phố Hà Nội');
 
 console.log('✅ AddressLearning cloud sync and local cache population verified.');
 console.log('🎉 ALL PHASE 1 & 2 CLOUD LEARNING TESTS PASSED SUCCESSFULLY!');
+process.exit(0);

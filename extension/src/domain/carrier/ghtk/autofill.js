@@ -24,6 +24,27 @@
   }
 
   const GHTKAdapter = {
+    async prepare() {
+      return true;
+    },
+
+    async fill(name, phone, address, orderCode, codAmount, collectFee) {
+      const store = globalThis.parsedDataStore || {};
+      const orderData = {
+        name: name || '',
+        phone: phone || '',
+        address: address || '',
+        orderCode: orderCode || '',
+        codAmount: Number(codAmount) || 0,
+        collectFee: Boolean(collectFee),
+        productItem: store.productItem || '',
+        defaultGoodsName: store.defaultGoodsName || '',
+        weightGrams: store.weightGrams || store.defaultWeightVnpost || store.weight || 200,
+        notes: store.extraNote || 'Cho xem hàng, không thử'
+      };
+      return this.fillForm(orderData);
+    },
+
     async fillForm(orderData) {
       if (!orderData || typeof document === 'undefined') return;
       const selectors = globalThis.GHTK_SELECTORS || {};
