@@ -1736,6 +1736,15 @@
       return text.includes('đăng đơn') || text.includes('lưu và đăng');
     }
 
+    // Đối với riêng Viettel Post: chỉ bắt nút tạo đơn trên trang /order/ (tránh bắt nhầm nút Đăng nhập / Xác nhận modal khác)
+    if (platId === 'viettel') {
+      const path = (typeof window !== 'undefined' && window.location && window.location.pathname) ? window.location.pathname.toLowerCase() : '';
+      if (!path.includes('/order/')) return false;
+      if (text.includes('gửi ngay')) return true;
+      if (btn.closest && btn.closest('#confirmCreateOrder') && text.includes('xác nhận')) return true;
+      return false;
+    }
+
     const keywords = ['tạo đơn', 'đăng đơn', 'lưu đơn', 'gửi đơn', 'tạo bưu gửi', 'lưu bưu gửi', 'tạo mới', 'xác nhận', 'hoàn tất', 'lên đơn', 'tạo vận đơn', 'lưu vận đơn'];
     return keywords.some(kw => text.includes(kw));
   }
@@ -2080,10 +2089,14 @@
         if (platId === 'vnpost') {
           const isCreateOrderForm = form.id === 'form-create-order' || (form.querySelector && form.querySelector('#create_order, .ant-pro-footer-bar'));
           if (!isCreateOrderForm) return;
+        } else {
+          // Không bao giờ chặn form đăng nhập / mật khẩu hoặc form tìm kiếm
+          if (form.querySelector && form.querySelector('input[type="password"]')) return;
         }
 
-        const submitBtn = form.querySelector ? form.querySelector('button[type="submit"], input[type="submit"], button.ant-btn-primary, button.el-button--primary, #create_order') : null;
+        const submitBtn = ev.submitter || (form.querySelector ? form.querySelector('button[type="submit"], input[type="submit"], button.ant-btn-primary, button.el-button--primary, #create_order') : null);
         if (submitBtn && submitBtn.dataset && submitBtn.dataset.afApproved === 'true') return;
+        if (platId !== 'vnpost' && (!submitBtn || !isCarrierSubmitButton(submitBtn, platId))) return;
 
         ev.preventDefault();
         ev.stopPropagation();

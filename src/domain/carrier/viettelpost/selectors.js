@@ -4,6 +4,8 @@
   const VIETTELPOST_SELECTORS = {
     phoneLabels: [/Số điện thoại/i, /SĐT/i, /Điện thoại nhận/i, /Phone/i],
     phoneFallbacks: [
+      '#phoneNo',
+      'input[formcontrolname="phoneNo"]',
       '#receiverPhone',
       'input[name*="receiverPhone" i]',
       'input[name*="phone" i]',
@@ -13,6 +15,8 @@
     ],
     nameLabels: [/Tên người nhận/i, /Họ tên/i, /Họ và tên/i, /Người nhận/i],
     nameFallbacks: [
+      '#fullName',
+      'input[formcontrolname="fullName"]',
       '#receiverName',
       'input[name*="receiverName" i]',
       'input[name*="name" i]',
@@ -22,6 +26,8 @@
     ],
     addressLabels: [/Địa chỉ chi tiết/i, /Địa chỉ nhận/i, /Số nhà/i, /Đường\/Phố/i],
     addressFallbacks: [
+      '#autoAddress',
+      'input[formcontrolname="autoAddress"]',
       '#receiverAddress',
       'input[name*="receiverAddress" i]',
       'input[placeholder*="Địa chỉ chi tiết" i]',
@@ -31,6 +37,8 @@
     ],
     codLabels: [/Tiền thu hộ/i, /COD/i, /Thu hộ/i],
     codInputFallbacks: [
+      '#cod',
+      'input[formcontrolname="cod"]',
       '#collectionMoney',
       'input[name*="cod" i]',
       'input[name*="collection" i]',
@@ -38,6 +46,8 @@
       'input[placeholder*="COD" i]'
     ],
     goodsNameFallbacks: [
+      '#productName',
+      'input[formcontrolname="PRODUCT_NAME"]',
       '#orderName',
       'input[name*="orderName" i]',
       'input[name*="productName" i]',
@@ -45,18 +55,28 @@
       'input[placeholder*="Tên sản phẩm" i]'
     ],
     weightFallbacks: [
+      '#productWeight',
+      'input[formcontrolname="PRODUCT_WEIGHT"]',
       '#weight',
       'input[name*="weight" i]',
       'input[placeholder*="Trọng lượng" i]',
       'input[placeholder*="Khối lượng" i]'
     ],
     noteFallbacks: [
+      '#otherYeuCauGiao',
+      'textarea[formcontrolname="otherYeuCauGiao"]',
       '#note',
       'textarea[name*="note" i]',
       'textarea[placeholder*="Ghi chú" i]',
       'input[placeholder*="Ghi chú" i]'
     ],
+    orderNoFallbacks: [
+      '#orderNo',
+      'input[formcontrolname="orderNo"]'
+    ],
     accountSelectors: [
+      '.vtp-header-username-text .bold',
+      '.vtp-header-user-name .bold',
       '.user-profile .name',
       '.header-user-name',
       '.user-info__name',

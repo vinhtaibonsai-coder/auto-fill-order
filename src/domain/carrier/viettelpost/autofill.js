@@ -65,6 +65,12 @@
       // 7. Ghi chú
       const noteEl = findElement(selectors.noteFallbacks);
       if (noteEl) setInputValue(noteEl, noteText);
+
+      // 8. Mã đơn hàng tự tạo (nếu có)
+      if (orderData.orderCode) {
+        const orderNoEl = findElement(selectors.orderNoFallbacks);
+        if (orderNoEl) setInputValue(orderNoEl, String(orderData.orderCode));
+      }
     }
   };
 

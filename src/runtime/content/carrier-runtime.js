@@ -13,7 +13,7 @@
     if (url.includes('jtexpress.vn') && (url.includes('ordercreate') || url.includes('order/create') || url.includes('web/order/create') || url.includes('order-create'))) return PLATFORMS.jt;
     if (url.includes('ghn.vn')) return PLATFORMS.ghn;
     if (url.includes('ghtk.vn')) return PLATFORMS.ghtk;
-    if (url.includes('viettelpost.vn')) return PLATFORMS.viettel;
+    if (url.includes('viettelpost.vn/order/tao-don-le')) return PLATFORMS.viettel;
     return null;
   }
 
