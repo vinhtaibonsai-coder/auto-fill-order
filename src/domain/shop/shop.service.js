@@ -193,12 +193,17 @@ const ShopService = {
               if (cloudJtWeight && cloudJtWeight !== 0.2 && (pkgWeight === 500 || pkgWeightKg === 0.5 || !pkgWeight)) {
                 pkgWeightKg = cloudJtWeight;
               }
-              const vnpWeight = (cloudVnpWeight && cloudVnpWeight !== 200 && (pkgWeight === 500 || pkgWeight === 200 || !pkgWeight))
+              const hasCustomPkg = pkgWeight > 0 && pkgWeight !== 500 && pkgWeight !== 200;
+              const vnpWeight = (cloudVnpWeight && cloudVnpWeight !== 200 && !hasCustomPkg)
                 ? cloudVnpWeight
-                : (pkgWeight >= 10 ? pkgWeight : Math.round(pkgWeight * 1000));
-              const effectivePkgGram = (cloudJtWeight && cloudJtWeight !== 0.2 && (pkgWeight === 500 || !pkgWeight))
+                : (hasCustomPkg
+                    ? (pkgWeight >= 10 ? pkgWeight : Math.round(pkgWeight * 1000))
+                    : (cloudJtWeight && cloudJtWeight !== 0.2 && cloudJtWeight !== 0.5
+                        ? Math.round(cloudJtWeight * 1000)
+                        : (pkgWeight >= 10 ? pkgWeight : Math.round(pkgWeight * 1000))));
+              const effectivePkgGram = (cloudJtWeight && cloudJtWeight !== 0.2 && !hasCustomPkg)
                 ? Math.round(cloudJtWeight * 1000)
-                : (pkgWeight || vnpWeight);
+                : (vnpWeight || pkgWeight);
 
               if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
                 chrome.storage.local.set({

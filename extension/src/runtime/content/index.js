@@ -1173,7 +1173,7 @@
       if (localResult.phone) {
         cleanRaw = cleanRaw.replace(localResult.phone, '');
       }
-      cleanRaw = cleanRaw.replace(/(?:\+84|84|0)(?:[\s\.\-]?\d){9,10}\b/g, '');
+      cleanRaw = cleanRaw.replace(/(?<!\d)(?:\+84|84|0)(?:[^\S\r\n\.\-]?[1-9])(?:[^\S\r\n\.\-]?\d){8,9}(?!\d)/g, '');
       cleanRaw = cleanRaw.replace(/sđt|sdt|đt|dt|tel|phone|lh|liên hệ\s*\d{0,11}\s*/gi, '');
       cleanRaw = cleanRaw.replace(/^(?:gửi\s+)?(?:ship\s+)?(?:cho\s+mình|cho\s+em|cho\s+tôi|cho\s+khách)?\s*(?:đến|về|tới)?\s*(?:địa\s*chỉ)?\s*[:\s\-•]*/gi, '');
       cleanRaw = cleanRaw.replace(/địa chỉ\s*:?\s*/gi, '');
@@ -1247,12 +1247,24 @@
         if ((!defWeightVnpost || Number(defWeightVnpost) <= 0 || Number(defWeightVnpost) === 200 || Number(defWeightVnpost) === 500) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 200 && Number(defPkgWeight) !== 500) {
           const numPkg = Number(defPkgWeight);
           defWeightVnpost = numPkg >= 10 ? numPkg : numPkg * 1000;
+        } else if ((!defWeightVnpost || Number(defWeightVnpost) <= 0 || Number(defWeightVnpost) === 200) && defWeightJt && Number(defWeightJt) > 0 && Number(defWeightJt) !== 0.2 && Number(defWeightJt) !== 0.5) {
+          const numJt = Number(defWeightJt);
+          defWeightVnpost = numJt >= 10 ? numJt : Math.round(numJt * 1000);
+        } else if ((!defWeightVnpost || Number(defWeightVnpost) <= 0 || Number(defWeightVnpost) === 200) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 200) {
+          const numPkg = Number(defPkgWeight);
+          defWeightVnpost = numPkg >= 10 ? numPkg : numPkg * 1000;
         } else if ((!defWeightVnpost || Number(defWeightVnpost) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
           const numPkg = Number(defPkgWeight);
           defWeightVnpost = numPkg >= 10 ? numPkg : numPkg * 1000;
         }
 
         if ((!defWeightJt || Number(defWeightJt) <= 0 || Number(defWeightJt) === 0.2 || Number(defWeightJt) === 0.5) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 500 && Number(defPkgWeight) !== 200) {
+          const numPkg = Number(defPkgWeight);
+          defWeightJt = numPkg >= 10 ? (numPkg / 1000) : numPkg;
+        } else if ((!defWeightJt || Number(defWeightJt) <= 0 || Number(defWeightJt) === 0.2) && defWeightVnpost && Number(defWeightVnpost) > 0 && Number(defWeightVnpost) !== 200 && Number(defWeightVnpost) !== 500) {
+          const numVnp = Number(defWeightVnpost);
+          defWeightJt = numVnp >= 10 ? (numVnp / 1000) : numVnp;
+        } else if ((!defWeightJt || Number(defWeightJt) <= 0 || Number(defWeightJt) === 0.2) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 200) {
           const numPkg = Number(defPkgWeight);
           defWeightJt = numPkg >= 10 ? (numPkg / 1000) : numPkg;
         } else if ((!defWeightJt || Number(defWeightJt) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
@@ -1270,7 +1282,12 @@
           localResult.defaultWeightJt = Number(defWeightJt);
         }
 
-        if (isJtPlatform) {
+        if (localResult.hasExplicitWeight && Number(localResult.parsedWeightGrams) > 0) {
+          const expGrams = Number(localResult.parsedWeightGrams);
+          localResult.explicitWeightGrams = expGrams;
+          localResult.weightGrams = expGrams;
+          localResult.weight = isJtPlatform ? Number((expGrams / 1000).toFixed(3)) : expGrams;
+        } else if (isJtPlatform) {
           const jtWeight = (localResult.defaultWeightJt && Number(localResult.defaultWeightJt) > 0)
             ? Number(localResult.defaultWeightJt)
             : (localResult.defaultWeightVnpost ? (localResult.defaultWeightVnpost >= 10 ? localResult.defaultWeightVnpost / 1000 : localResult.defaultWeightVnpost) : 0.2);
@@ -2124,13 +2141,12 @@
       return text.includes('đăng đơn') || text.includes('lưu và đăng');
     }
 
-    // Đối với riêng Viettel Post: chỉ bắt nút tạo đơn trên trang /order/ (tránh bắt nhầm nút Đăng nhập / Xác nhận modal khác)
+    // Đối với riêng Viettel Post: chỉ bắt nút "Gửi ngay" trên trang /order/
+    // Không chặn nút "Xác nhận" trong modal #confirmCreateOrder của Viettel để tránh mở Bảng Xét Duyệt lần 2 sau khi đã bấm Gửi ngay
     if (platId === 'viettel') {
       const path = (typeof window !== 'undefined' && window.location && window.location.pathname) ? window.location.pathname.toLowerCase() : '';
       if (!path.includes('/order/')) return false;
-      if (text.includes('gửi ngay')) return true;
-      if (btn.closest && btn.closest('#confirmCreateOrder') && text.includes('xác nhận')) return true;
-      return false;
+      return text.includes('gửi ngay');
     }
 
     const keywords = ['tạo đơn', 'đăng đơn', 'lưu đơn', 'gửi đơn', 'tạo bưu gửi', 'lưu bưu gửi', 'tạo mới', 'xác nhận', 'hoàn tất', 'lên đơn', 'tạo vận đơn', 'lưu vận đơn'];
@@ -3235,8 +3251,8 @@
         codAmount,
         collectFee,
         platform: targetPlatform,
-        weight: globalThis.parsedDataStore?.weight || globalThis.parsedDataStore?.weightGrams || globalThis.parsedDataStore?.defaultWeightVnpost || 200,
-        weightGrams: globalThis.parsedDataStore?.weightGrams || globalThis.parsedDataStore?.defaultWeightVnpost || 200,
+        weight: globalThis.parsedDataStore?.explicitWeightGrams || globalThis.parsedDataStore?.weight || globalThis.parsedDataStore?.weightGrams || globalThis.parsedDataStore?.defaultWeightVnpost || 200,
+        weightGrams: globalThis.parsedDataStore?.explicitWeightGrams || globalThis.parsedDataStore?.weightGrams || globalThis.parsedDataStore?.defaultWeightVnpost || 200,
         defaultWeightVnpost: globalThis.parsedDataStore?.defaultWeightVnpost || 200,
         productItem: globalThis.parsedDataStore?.productItem || globalThis.parsedDataStore?.defaultGoodsName || '',
         extraNote: globalThis.parsedDataStore?.extraNote || '',
@@ -3459,7 +3475,17 @@
           }
           if (noteEl) safeSetDomInput(noteEl, goodsText);
         } else if (platId === 'viettel') {
-          let codeEl = document.querySelector('#orderNo, input[formcontrolname="orderNo"]');
+          const orderNoFallbacks = globalThis.VIETTELPOST_SELECTORS?.orderNoFallbacks || [
+            '#orderNo',
+            'input[formcontrolname="orderNo"]',
+            'input[formcontrolname="orderReference"]',
+            'input[placeholder*="Nhập mã đơn hàng tự tạo" i]'
+          ];
+          let codeEl = null;
+          for (const sel of orderNoFallbacks) {
+            const el = document.querySelector(sel);
+            if (el && !el.closest('#vnpost-autofill-shadow-host')) { codeEl = el; break; }
+          }
           if (codeEl) safeSetDomInput(codeEl, cleanCode);
 
           let contentEl = document.querySelector('#otherYeuCauGiao, textarea[formcontrolname="otherYeuCauGiao"], textarea[placeholder*="Ghi chú" i]');
@@ -5325,7 +5351,16 @@
         const addrEl = pickFirst(vtpSel.addressFallbacks || ['#autoAddress', 'input[formcontrolname="autoAddress"]']);
         const codEl = pickFirst(vtpSel.codInputFallbacks || ['#cod', 'input[formcontrolname="cod"]']);
         const goodsEl = pickFirst(vtpSel.goodsNameFallbacks || ['#productName', 'input[formcontrolname="PRODUCT_NAME"]']);
-        const weightEl = pickFirst(vtpSel.weightFallbacks || ['#productWeight', 'input[formcontrolname="PRODUCT_WEIGHT"]']);
+        let weightEl = null;
+        for (const wSel of (vtpSel.weightFallbacks || ['#productWeight', 'input[formcontrolname="PRODUCT_WEIGHT"]'])) {
+          const cands = Array.from(document.querySelectorAll(wSel));
+          const foundW = cands.find(el => {
+            if (!el || el.readOnly || el.disabled || el.closest('#vnpost-autofill-shadow-host') || isSenderElement(el)) return false;
+            const hint = ((el.placeholder || '') + ' ' + (el.name || '') + ' ' + (el.id || '')).toLowerCase();
+            return !/quy\s*đổi|exchange|converted|dimension/i.test(hint);
+          });
+          if (foundW) { weightEl = foundW; break; }
+        }
         const noteEl = pickFirst(vtpSel.noteFallbacks || ['#otherYeuCauGiao', 'textarea[formcontrolname="otherYeuCauGiao"]']);
         const orderNoEl = pickFirst(vtpSel.orderNoFallbacks || ['#orderNo', 'input[formcontrolname="orderNo"]']);
 
@@ -5343,18 +5378,40 @@
           codAmount = parseInt(String(codEl.value).replace(/\D/g, ''), 10) || 0;
         }
 
-        const vtpRadios = Array.from(document.querySelectorAll('label, .custom-control-label, .mat-radio-label, .ant-radio-wrapper, .radio'));
+        let vtpPayerScope = document;
+        const vtpHeadings = Array.from(document.querySelectorAll('label, h1, h2, h3, h4, h5, h6, strong, b, p, div, span'));
+        for (const hEl of vtpHeadings) {
+          if (hEl.closest && hEl.closest('#vnpost-autofill-shadow-host')) continue;
+          const hTxt = (hEl.innerText || hEl.textContent || '').trim().toLowerCase();
+          if (hTxt && hTxt.length <= 40 && /^người\s*trả\s*cước\b/i.test(hTxt)) {
+            let pNode = hEl.parentElement;
+            for (let depth = 0; depth < 4 && pNode; depth++) {
+              if (pNode.querySelectorAll && pNode.querySelectorAll('input[type="radio"]').length >= 2) {
+                vtpPayerScope = pNode;
+                break;
+              }
+              pNode = pNode.parentElement;
+            }
+            if (vtpPayerScope !== document) break;
+          }
+        }
+        const vtpRadios = Array.from(vtpPayerScope.querySelectorAll('label, .custom-control-label, .form-check-label, .mat-radio-label, .ant-radio-wrapper, .radio'));
         for (const rw of vtpRadios) {
           if (rw.closest && rw.closest('#vnpost-autofill-shadow-host')) continue;
           const txt = (rw.innerText || rw.textContent || '').trim().toLowerCase();
           if (!txt || txt.length > 60) continue;
-          const radio = rw.querySelector?.('input[type="radio"]') || (rw.htmlFor ? document.getElementById(rw.htmlFor) : null);
-          const isChecked = (radio && radio.checked) || rw.classList.contains('ant-radio-wrapper-checked') || rw.classList.contains('mat-radio-checked');
+          const wrapper = rw.closest ? rw.closest('.custom-control, .custom-radio, .form-check, .radio, mat-radio-button, .mat-radio-button, .ant-radio-wrapper') : null;
+          const radio = rw.querySelector?.('input[type="radio"]') ||
+                        (rw.htmlFor ? document.getElementById(rw.htmlFor) : null) ||
+                        wrapper?.querySelector?.('input[type="radio"]') ||
+                        rw.parentElement?.querySelector?.('input[type="radio"]');
+          if (!radio) continue;
+          const isChecked = Boolean(radio.checked) || rw.classList.contains('ant-radio-wrapper-checked') || rw.classList.contains('mat-radio-checked');
           if (isChecked) {
-            if (/người\s*nhận\s*trả|người\s*nhận\s*thanh\s*toán/i.test(txt)) {
+            if (/^người\s*nhận(?:\s*trả|\s*thanh\s*toán)?$|^khách\s*trả$/i.test(txt) || (vtpPayerScope !== document && txt.includes('người nhận') && !txt.includes('người gửi'))) {
               collectFee = true;
               break;
-            } else if (/người\s*gửi\s*trả|người\s*gửi\s*thanh\s*toán/i.test(txt)) {
+            } else if (/^người\s*gửi(?:\s*trả|\s*thanh\s*toán)?$|^shop\s*trả$/i.test(txt) || (vtpPayerScope !== document && txt.includes('người gửi') && !txt.includes('người nhận'))) {
               collectFee = false;
               break;
             }
@@ -5418,6 +5475,7 @@
 
         const platform = getCurrentPlatform();
         if (!platform) return;
+        const platId = typeof platform === 'object' ? (platform.id || '') : String(platform || '');
 
         // Cào thông tin đơn từ form trang
         const data = scrapeOrderFromDOM(platform);
@@ -5519,13 +5577,13 @@
 
           const draftId = parsed?.id || data.id || null;
 
-          // Trích xuất thông tin Người gửi (Tài khoản VNPost được lên đơn)
+          // Trích xuất thông tin Người gửi (chỉ đọc từ VNPost khi đang ở trang VNPost)
           let vnpostSenderInfo = null;
-          if (globalThis.VNPOST_SELECTORS && typeof globalThis.VNPOST_SELECTORS.getSenderInfo === 'function') {
+          if (platId === 'vnpost' && globalThis.VNPOST_SELECTORS && typeof globalThis.VNPOST_SELECTORS.getSenderInfo === 'function') {
             vnpostSenderInfo = globalThis.VNPOST_SELECTORS.getSenderInfo();
           }
 
-          const capturedSenderName = payload?.senderName || vnpostSenderInfo?.name || data.carrierAccount || detectCarrierAccount(platform) || '';
+          const capturedSenderName = payload?.senderName || vnpostSenderInfo?.name || data.carrierAccount || detectCarrierAccount(platId) || '';
           const capturedSenderPhone = payload?.senderPhone || vnpostSenderInfo?.phone || '';
           const capturedSenderAddress = payload?.senderAddress || vnpostSenderInfo?.address || '';
 
@@ -5536,8 +5594,8 @@
             orderCode: orderCode || '',
             codAmount: data.codAmount !== undefined && data.codAmount > 0 ? data.codAmount : 0,
             collectFee: data.collectFee || false,
-            platform: platform || '',
-            carrierAccount: capturedSenderName || data.carrierAccount || detectCarrierAccount(platform) || '',
+            platform: platId || '',
+            carrierAccount: capturedSenderName || data.carrierAccount || detectCarrierAccount(platId) || '',
             senderName: capturedSenderName || '',
             senderPhone: capturedSenderPhone || '',
             senderAddress: capturedSenderAddress || '',
@@ -5551,7 +5609,7 @@
             source_device_id: deviceId
           };
 
-          // Tự động lưu thông tin tài khoản VNPost người gửi vào storage để trang in sử dụng
+          // Tự động lưu thông tin tài khoản người gửi theo đúng hãng vận chuyển vào storage
           if (capturedSenderName && typeof chrome !== 'undefined' && chrome.storage?.local) {
             chrome.storage.local.get(['carrier_accounts'], (accRes) => {
               const accounts = accRes?.carrier_accounts || {};
@@ -5560,15 +5618,18 @@
                 name: capturedSenderName,
                 phone: capturedSenderPhone || existing.phone || '',
                 address: capturedSenderAddress || existing.address || '',
-                carrier: 'vnpost',
+                carrier: platId || existing.carrier || 'vnpost',
                 updatedAt: Date.now()
               };
               accounts[capturedSenderName] = updated;
-              chrome.storage.local.set({
+              const accPayload = {
                 carrier_account: capturedSenderName,
-                carrier_accounts: accounts,
-                last_vnpost_sender_info: updated
-              });
+                carrier_accounts: accounts
+              };
+              if (platId === 'vnpost') {
+                accPayload.last_vnpost_sender_info = updated;
+              }
+              chrome.storage.local.set(accPayload);
             });
           }
 
@@ -5581,8 +5642,8 @@
               showVnpostToast(`📦 Đã bắt đơn (${sourceText})! Mã vận đơn: ${trackingCode}`, 'success');
             } else {
               showVnpostToast(`✅ Đã ghi nhận đơn (${sourceText})! Đang chờ mã vận đơn...`, 'success');
-              if (platform === 'vnpost') {
-                startTrackingCodeMonitor(draftId || submittedOrder.id, platform);
+              if (platId === 'vnpost' || platId === 'viettel') {
+                startTrackingCodeMonitor(draftId || submittedOrder.id, platId, null, submittedOrder);
               }
             }
             invalidateActiveAiSession('ORDER_SUBMITTED_INTERCEPTOR');

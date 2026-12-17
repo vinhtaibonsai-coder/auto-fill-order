@@ -54,11 +54,17 @@
       'input[placeholder*="Tên hàng hóa" i]',
       'input[placeholder*="Tên sản phẩm" i]'
     ],
+    weightLabels: [/Trọng lượng/i, /Khối lượng/i],
     weightFallbacks: [
       '#productWeight',
       'input[formcontrolname="PRODUCT_WEIGHT"]',
+      'input[formcontrolname="productWeight"]',
+      'input[formcontrolname="weight"]',
       '#weight',
+      'input[name*="productWeight" i]',
       'input[name*="weight" i]',
+      'input[placeholder*="Nhập trọng lượng" i]',
+      'input[placeholder*="Nhập khối lượng" i]',
       'input[placeholder*="Trọng lượng" i]',
       'input[placeholder*="Khối lượng" i]'
     ],
@@ -70,9 +76,15 @@
       'textarea[placeholder*="Ghi chú" i]',
       'input[placeholder*="Ghi chú" i]'
     ],
+    orderNoLabels: [/Mã đơn hàng/i],
     orderNoFallbacks: [
       '#orderNo',
-      'input[formcontrolname="orderNo"]'
+      'input[formcontrolname="orderNo"]',
+      'input[formcontrolname="orderReference"]',
+      'input[formcontrolname="ORDER_REFERENCE"]',
+      'input[placeholder*="Nhập mã đơn hàng tự tạo" i]',
+      'input[placeholder*="mã đơn hàng tự tạo" i]',
+      'input[placeholder*="Nhập mã đơn hàng" i]'
     ],
     accountSelectors: [
       '.vtp-header-username-text .bold',

@@ -27,6 +27,20 @@ assert.match(supabase, /platform:\s*SupabaseCloud\._normalizeCarrierCode\(o\.pla
 
 assert.match(storage, /function normalizeCarrierCode/, 'Local storage must normalize carrier codes');
 assert.match(storage, /order\.platform = normalizeCarrierCode\(order\.platform \|\| order\.carrier \|\| order\.carrier_id\)/, 'Local saves must normalize carrier codes');
+assert.match(storage, /key\.includes\('viettel'\).*return 'viettel'/, 'Local storage must canonicalize viettel');
+assert.match(storage, /key\.includes\('ghtk'\).*return 'ghtk'/, 'Local storage must canonicalize ghtk');
+assert.match(supabase, /key\.includes\('viettel'\).*return 'viettel'/, 'Supabase client must canonicalize viettel');
+assert.match(supabase, /key\.includes\('ghtk'\).*return 'ghtk'/, 'Supabase client must canonicalize ghtk');
+
+const indexApp = readSource('src/ui/index/App.jsx');
+const indexStyles = readSource('src/ui/index/index-styles.css');
+const journeyDrawer = readSource('src/ui/options/components/CarrierJourneyDrawer.jsx');
+assert.match(indexApp, /normalizeWorkspaceCarrier/, 'Mobile workspace must normalize all carriers (VNPOST, J&T, Viettel Post, GHTK)');
+assert.match(indexApp, /return 'VIETTEL POST'/, 'Mobile workspace must classify viettel as VIETTEL POST');
+assert.match(indexApp, /return 'GHTK'/, 'Mobile workspace must classify ghtk as GHTK');
+assert.match(indexApp, /key: 'viettel', label: 'Viettel Post'/, 'Mobile workspace must provide Viettel Post filter');
+assert.match(indexStyles, /\.carrier-viettel/, 'Mobile workspace CSS must style .carrier-viettel');
+assert.match(journeyDrawer, /isViettel\s*=[\s\S]*isVnpost\s*=[\s\S]*!isViettel/, 'CarrierJourneyDrawer must not treat Viettel Post orders as VNPost');
 
 assert.match(pkg.scripts.test, /carrier-platform-normalization\.test\.mjs/, 'Main test script must include carrier normalization coverage');
 

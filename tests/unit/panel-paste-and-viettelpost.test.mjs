@@ -169,4 +169,143 @@ await interceptorSandbox.window.fetch('https://api.viettelpost.vn/api/order/crea
 await new Promise(r => setTimeout(r, 10));
 assert.equal(postedPhoneTest.length, 0, 'Interceptor must reject 10-digit phone numbers starting with 0');
 
+// 7. ViettelPostAdapter: Nguoi tra cuoc radio ("Nguoi gui" vs "Nguoi nhan"), Ma don hang placeholder, and never touching delivery time / service
+let headerClicked = false;
+const senderRadio = {
+  id: 'payer-sender',
+  tagName: 'INPUT',
+  type: 'radio',
+  disabled: false,
+  checked: true,
+  events: [],
+  closest() { return null; },
+  dispatchEvent(ev) { this.events.push(ev.type); },
+  click() {
+    senderRadio.checked = true;
+    receiverRadio.checked = false;
+  }
+};
+const receiverRadio = {
+  id: 'payer-receiver',
+  tagName: 'INPUT',
+  type: 'radio',
+  disabled: false,
+  checked: false,
+  events: [],
+  closest() { return null; },
+  dispatchEvent(ev) { this.events.push(ev.type); },
+  click() {
+    receiverRadio.checked = true;
+    senderRadio.checked = false;
+  }
+};
+const senderLabel = {
+  tagName: 'LABEL',
+  htmlFor: 'payer-sender',
+  innerText: 'Người gửi',
+  classList: { contains: () => false },
+  closest() { return null; },
+  click() { senderRadio.click(); }
+};
+const receiverLabel = {
+  tagName: 'LABEL',
+  htmlFor: 'payer-receiver',
+  innerText: 'Người nhận',
+  classList: { contains: () => false },
+  closest() { return null; },
+  click() { receiverRadio.click(); }
+};
+const topSectionHeader = {
+  tagName: 'SPAN',
+  innerText: 'NGƯỜI NHẬN',
+  classList: { contains: () => false },
+  closest() { return null; },
+  click() { headerClicked = true; }
+};
+const payerHeading = {
+  tagName: 'DIV',
+  innerText: 'NGƯỜI TRẢ CƯỚC',
+  closest() { return null; }
+};
+const payerContainer = {
+  querySelectorAll(sel) {
+    if (sel === 'input[type="radio"]') return [senderRadio, receiverRadio];
+    if (sel.includes('label')) return [senderLabel, receiverLabel];
+    return [];
+  }
+};
+payerHeading.parentElement = payerContainer;
+senderLabel.parentElement = { querySelector: (s) => (s === 'input[type="radio"]' ? senderRadio : null) };
+receiverLabel.parentElement = { querySelector: (s) => (s === 'input[type="radio"]' ? receiverRadio : null) };
+
+const vtpDeliveryTime = { value: 'Cả ngày' };
+const vtpService = { value: 'VCN' };
+const orderNoPlaceholderInput = makeInput('customOrderRef');
+const vtpDomMap = {
+  '#phoneNo': makeInput('phoneNo'),
+  '#fullName': makeInput('fullName'),
+  '#autoAddress': makeInput('autoAddress'),
+  '#cod': makeInput('cod'),
+  '#productName': makeInput('productName'),
+  '#productWeight': makeInput('productWeight'),
+  '#otherYeuCauGiao': makeInput('otherYeuCauGiao'),
+  'input[placeholder*="Nhập mã đơn hàng tự tạo" i]': orderNoPlaceholderInput
+};
+const payerSandbox = {
+  Event: class Event { constructor(type) { this.type = type; } },
+  setTimeout: () => 0,
+  document: {
+    getElementById: (id) => (id === 'payer-sender' ? senderRadio : id === 'payer-receiver' ? receiverRadio : null),
+    querySelector: (sel) => vtpDomMap[sel] || null,
+    querySelectorAll: (sel) => {
+      if (sel.includes('h1')) return [topSectionHeader, payerHeading];
+      if (sel.includes('label')) return [topSectionHeader, senderLabel, receiverLabel];
+      return [];
+    }
+  }
+};
+payerSandbox.globalThis = payerSandbox;
+vm.runInNewContext(viettelSelectors, payerSandbox);
+vm.runInNewContext(viettelAutofill, payerSandbox);
+
+await payerSandbox.ViettelPostAdapter.fill('Võ Mai Trinh', '0931811818', '193 Đường 30/4, Phú Quốc', 'LuaThuySinh', 4160000, true);
+assert.equal(receiverRadio.checked, true, 'collectFee=true must check "Người nhận" radio on Viettel Post');
+assert.equal(senderRadio.checked, false, 'collectFee=true must uncheck "Người gửi" radio');
+assert.equal(headerClicked, false, 'Must never click top-level NGƯỜI NHẬN section header');
+assert.equal(orderNoPlaceholderInput.value, 'LuaThuySinh', 'Must fill placeholder order reference input');
+assert.equal(vtpDeliveryTime.value, 'Cả ngày', 'Must not modify Thời gian hẹn giao');
+assert.equal(vtpService.value, 'VCN', 'Must not modify Chọn dịch vụ');
+
+await payerSandbox.ViettelPostAdapter.fill('Võ Mai Trinh', '0931811818', '193 Đường 30/4, Phú Quốc', 'LuaThuySinh', 4160000, false);
+assert.equal(senderRadio.checked, true, 'collectFee=false must check "Người gửi" radio on Viettel Post');
+assert.equal(receiverRadio.checked, false, 'collectFee=false must uncheck "Người nhận" radio');
+
+// 8. Viettel Post submit interception must only hook "Gửi ngay", never the secondary "Xác nhận" modal button
+assert.ok(
+  !contentIndex.includes("btn.closest('#confirmCreateOrder') && text.includes('xác nhận')"),
+  'content/index.js must not intercept Viettel Post secondary modal confirm button'
+);
+const submitFnMatch = contentIndex.match(/function isCarrierSubmitButton\(el, platform\) \{[\s\S]*?\n  \}/);
+assert.ok(submitFnMatch, 'isCarrierSubmitButton must exist in content/index.js');
+const submitSandbox = {
+  window: { location: { pathname: '/order/tao-don-le' } },
+  getCurrentPlatform: () => ({ id: 'viettel' }),
+  isVnpostSubmitButton: () => false
+};
+submitSandbox.globalThis = submitSandbox;
+vm.runInNewContext(submitFnMatch[0], submitSandbox);
+const makeVtpBtn = (label, inConfirmModal = false) => ({
+  nodeType: 1,
+  tagName: 'BUTTON',
+  textContent: label,
+  getAttribute: () => null,
+  closest: (sel) => (sel === '#confirmCreateOrder' && inConfirmModal ? {} : null)
+});
+assert.equal(submitSandbox.isCarrierSubmitButton(makeVtpBtn('Gửi ngay'), 'viettel'), true, 'Must intercept "Gửi ngay" on /order/');
+assert.equal(submitSandbox.isCarrierSubmitButton(makeVtpBtn('Xác nhận', true), 'viettel'), false, 'Must NOT intercept modal "Xác nhận" in #confirmCreateOrder');
+assert.equal(submitSandbox.isCarrierSubmitButton(makeVtpBtn('Xác nhận', false), 'viettel'), false, 'Must NOT intercept standalone "Xác nhận" on Viettel Post');
+assert.equal(submitSandbox.isCarrierSubmitButton(makeVtpBtn('Quay lại', true), 'viettel'), false);
+assert.equal(submitSandbox.isCarrierSubmitButton(makeVtpBtn('Lưu nháp'), 'viettel'), false);
+assert.equal(submitSandbox.isCarrierSubmitButton(makeVtpBtn('Làm mới'), 'viettel'), false);
+
 console.log('✅ Panel paste button and Viettel Post end-to-end tests passed!');

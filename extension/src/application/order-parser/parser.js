@@ -135,6 +135,66 @@ const OrderProcessor = {
       return /(?:^|[\s,;])0\s*(?:đ|d|vnd|đồng|dong|[^\d\s])(?=\s+(?:vnpost|j\s*&?\s*t|jt|[A-Z]{2}\d{9,13}VN|C[A-Z0-9]{8,13}VN|\d{1,4}\/))/iu.test(String(text || ''));
     },
 
+    extractWeightGrams(text, lines = []) {
+      const rawText = String(text || '');
+      const lineList = (Array.isArray(lines) && lines.length > 0)
+        ? lines.map(l => String(l || '').trim()).filter(Boolean)
+        : rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      const addressPrefixGuard = /(?:số\s*nhà|số|ngõ|ngách|hẻm|kiệt|tầng|lầu|phòng|p\.|lô|tổ|kp|khu\s*phố|đường|phố)\s*$/iu;
+      const addrLineHint = /(?:địa\s*chỉ|đ\/c|đc|nhận\s*tại|phường|xã|quận|huyện|tỉnh|tp\.|thành\s*phố|ấp|thôn|xóm)/i;
+
+      const scanLine = (line) => {
+        if (!line) return 0;
+        // Bỏ SĐT & biểu thức COD tiền mặt để tránh nhiễu
+        const cleaned = line
+          .replace(/(?:\+84|84|0)(?:[\s.\-]?\d){9,10}\b/g, ' ')
+          .replace(/(?:cod|thu\s*hộ|tiền\s*thu|chỉ\s*thu|cước)\s*[:\-\s]*[0-9][0-9.,\s]*(?:triệu|trieu|tr|k|nghìn|ngàn|ngan|đ|d|vnd|đồng)?/giu, ' ');
+
+        const kgRe = /(?<![\p{L}\d\/])(\d+(?:[.,]\d+)?)\s*(?:kg|kí|ký)(?!\p{L})/giu;
+        for (const m of cleaned.matchAll(kgRe)) {
+          const num = parseFloat(m[1].replace(',', '.'));
+          if (Number.isFinite(num) && num > 0 && num <= 500) {
+            return Math.round(num * 1000);
+          }
+        }
+
+        const explicitGramRe = /(?<![\p{L}\d\/])(\d+(?:[.,]\d+)?)\s*(?:gram|gr)(?!\p{L})/giu;
+        for (const m of cleaned.matchAll(explicitGramRe)) {
+          const num = parseFloat(m[1].replace(',', '.'));
+          if (Number.isFinite(num) && num >= 1 && num <= 500000) {
+            return Math.round(num);
+          }
+        }
+
+        const bareGramRe = /(?<![\p{L}\d\/])(\d+(?:[.,]\d+)?)\s*g(?![\p{L}\/])/giu;
+        for (const m of cleaned.matchAll(bareGramRe)) {
+          const idx = m.index ?? 0;
+          const prefix = cleaned.slice(Math.max(0, idx - 20), idx);
+          if (addressPrefixGuard.test(prefix)) continue;
+          const num = parseFloat(m[1].replace(',', '.'));
+          if (Number.isFinite(num) && num >= 10 && num <= 500000) {
+            return Math.round(num);
+          }
+        }
+
+        return 0;
+      };
+
+      const nonAddrLines = lineList.filter(l => !addrLineHint.test(l));
+      for (const l of nonAddrLines) {
+        const w = scanLine(l);
+        if (w > 0) return { found: true, weightGrams: w };
+      }
+
+      for (const l of lineList) {
+        const w = scanLine(l);
+        if (w > 0) return { found: true, weightGrams: w };
+      }
+
+      return { found: false, weightGrams: 0 };
+    },
+
     extractPhoneNumbers(text) {
       if (!text) return [];
       const normalized = text.replace(/[\u00A0]/g, ' ');
@@ -150,7 +210,7 @@ const OrderProcessor = {
         }
       };
 
-      const phoneRegex = /(?:\(\+84\)|\+84|\(084\)|084|0)(?:\s*[\.\-]?\s*\d){9,10}(?!\d)/g;
+      const phoneRegex = /(?<!\d)(?:\(\+84\)|\+84|\(084\)|084|0)(?:[^\S\r\n]*[\.\-]?[^\S\r\n]*[1-9])(?:[^\S\r\n]*[\.\-]?[^\S\r\n]*\d){8,9}(?!\d)/g;
       let match;
       while ((match = phoneRegex.exec(normalized)) !== null) {
         const matchedStr = match[0];
@@ -228,8 +288,8 @@ const OrderProcessor = {
       const lines = s.split(/\r?\n/).filter(l => l.trim().length > 0);
       if (lines.length <= 2) {
         s = s.replace(/;\s*/g, '\n');
-        s = s.replace(/(?:^|\s+)(?:sđt|sdt|đt|dt|tel|phone|lh)[:\s]*((?:\(\+84\)|\+84|\(084\)|084|0)(?:\s*[\.\-]?\s*\d){9,10}\b)/gi, '\nSđt:$1\n');
-        s = s.replace(/(?:^|\s+)((?:\(\+84\)|\+84|\(084\)|084|0)(?:\s*[\.\-]?\s*\d){9,10}\b)/g, '\n$1\n');
+        s = s.replace(/(?:^|\s+)(?:sđt|sdt|đt|dt|tel|phone|lh)[:\s]*((?<!\d)(?:\(\+84\)|\+84|\(084\)|084|0)(?:[^\S\r\n]*[\.\-]?[^\S\r\n]*[1-9])(?:[^\S\r\n]*[\.\-]?[^\S\r\n]*\d){8,9}(?!\d))/gi, '\nSđt:$1\n');
+        s = s.replace(/(?:^|\s+)((?<!\d)(?:\(\+84\)|\+84|\(084\)|084|0)(?:[^\S\r\n]*[\.\-]?[^\S\r\n]*[1-9])(?:[^\S\r\n]*[\.\-]?[^\S\r\n]*\d){8,9}(?!\d))/g, '\n$1\n');
         s = s.replace(/(?:^|\s+)(địa chỉ|đ\/c|dc|address)[:\s]/gi, '\n$1: ');
         s = s.replace(/(?:^|\s+)(khách hàng|người nhận|tên khách|tên kh|khách|tên)[:\s]/gi, '\n$1: ');
         s = s.replace(/(?:^|\s+)(cod|tiền|thu hộ|tiền cod)[:\s]/gi, '\n$1: ');
@@ -947,7 +1007,7 @@ const OrderProcessor = {
         phones.forEach(p => {
           tempLine = tempLine.replace(p.toLowerCase().trim(), '');
         });
-        tempLine = tempLine.replace(/(?:\+84|84|0)(?:[\s\.\-]?\d){9,10}\b/g, '');
+        tempLine = tempLine.replace(/(?<!\d)(?:\+84|84|0)(?:[^\S\r\n\.\-]?[1-9])(?:[^\S\r\n\.\-]?\d){8,9}(?!\d)/g, '');
         tempLine = tempLine.replace(/^(?:sđt|sdt|đt|dt|tel|phone|lh|liên\s*hệ|người\s*nhận|tên\s*khách|khách\s*hàng|tên|họ\s*tên|kh)[:\s\-•,]+/i, '').trim();
         tempLine = tempLine.replace(/^(?:anh|chị|em|c\/|a\/|bác|chú|cô)\s+/iu, '').trim();
         tempLine = tempLine.replace(/^[-\|\:\s\.\,\/]+|[-\|\:\s\.\,\/]+$/g, '').trim();
@@ -990,6 +1050,12 @@ const OrderProcessor = {
           l.split(/\s+/).length >= 2
         );
 
+        // Bỏ qua dòng COD thuần (vd: "Cod 14.160k+ cước( lô quay lựa quay)") nếu không chứa nhãn địa chỉ hay đơn vị hành chính thực sự
+        if (/^(?:cod|thu\s*hộ|tiền\s*cod|tiền\s*thu\s*hộ)\b/i.test(cleanTrimmed) &&
+            !/(?:địa\s*chỉ|đ\/c|đc|dc|address|phường|xã|quận|huyện|tỉnh|tp\.|thành\s*phố|đường|thôn|ấp|xóm)/i.test(l)) {
+          return;
+        }
+
         const isAddressLine = (
           /(?:địa\s*chỉ(?:\s*chi\s*tiết)?|đ\/c|đc|dc|address)[\s:;\-–•]/i.test(l) ||
           /(?<!\p{L})(?:ấp|thôn|xóm|xã|huyện|tỉnh|quận|phường|đường|phố|ngõ|ngách|số\s*nhà|tdp|khu\s*phố|kp|tổ|đội|buôn|bản|cụm|chung\s*cư|tòa\s*nhà|tòa|toà|khu\s*đô\s*thị|kđt|vinhomes|city|smart\s*city|dự\s*án|building|block|lô|căn\s*hộ|apartment|villa|duong|phuong|quan|huyen|tinh|tp|thanh\s*pho|ap|thon|xom|xa|so\s*nha)(?!\p{L})/iu.test(l) ||
@@ -1007,7 +1073,7 @@ const OrderProcessor = {
             ca = ca.replace(/^(?:địa\s*chỉ\s*chi\s*tiết|địa\s*chỉ\s*nhận\s*hàng|địa\s*chỉ|đ\/c|đc|dc|sđt|sdt|đt|dt|tel|phone|lh|liên\s*hệ|chi\s*tiết)\s*:?\s*/gi, '').trim();
           }
           ca = ca.replace(/^(?:shop\s+ơi|bạn\s+ơi|ad\s+ơi|ơi|dạ|ạ)?\s*(?:gửi\s+cho\s+(?:mình|em|tôi)|gửi|ship|giao|chuyển)?\s*(?:cho\s+(?:mình|em|tôi|khách))?\s*(?:đến|về|tới)?\s*(?:địa\s*chỉ\s*)?[:\s\-•]*/gi, '').trim();
-          ca = ca.replace(/(?:\(\+84\)|\+84|\(084\)|084|0)(?:[\s\.\-]?\d){9,10}\b/g, '');
+          ca = ca.replace(/(?<!\d)(?:\(\+84\)|\+84|\(084\)|084|0)(?:[^\S\r\n\.\-]?[1-9])(?:[^\S\r\n\.\-]?\d){8,9}(?!\d)/g, '');
           phones.forEach(p => { ca = ca.replace(p, ''); });
           ca = ca.replace(/[\s\.\,\-\–•]*(?:sđt|sdt|đt|dt|tel|phone|lh|liên\s*hệ|zalo|hotline)[:\s\-•]*$/gi, '').trim();
           ca = ca.replace(/\s+(?:anh|chị|em|c\/|a\/|đ\/c|khách)\s+[a-zA-ZÀ-ỹ]{2,20}\s*$/iu, '').trim();
@@ -1127,6 +1193,7 @@ const OrderProcessor = {
       if (phone) phone = phone.replace(/\s+/g, '');
       const codFound = codAmount > 0 || codExplicitZero;
       const orderCodes = orderCode ? orderCode.split(', ').map(c => c.trim()).filter(Boolean) : [];
+      const weightInfo = OrderProcessor.extractWeightGrams(rawInputText, lines);
 
       const result = {
         name,
@@ -1141,6 +1208,9 @@ const OrderProcessor = {
         extraNote,
         codExplicitZero,
         codFound,
+        parsedWeightGrams: weightInfo.found ? weightInfo.weightGrams : 0,
+        explicitWeightGrams: weightInfo.found ? weightInfo.weightGrams : 0,
+        hasExplicitWeight: Boolean(weightInfo.found),
         rawText: rawInputText,
         senderInfo: disambiguation.senderInfo
       };

@@ -33,10 +33,46 @@ const normalizeTracking = value => normalizeCode(value).replace(/\s+/g, '');
 const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
 const num = new Intl.NumberFormat('vi-VN');
 
+const normalizeCarrierKey = value => {
+  if (!value) return '';
+  if (typeof value === 'object') {
+    return normalizeCarrierKey(
+      value.id || value.ID || value.code || value.carrier_id || value.carrierId ||
+      value.title || value.TITLE || value.name || value.label || ''
+    );
+  }
+  const raw = String(value).trim();
+  if (!raw) return '';
+  if (raw.startsWith('{')) {
+    try {
+      return normalizeCarrierKey(JSON.parse(raw));
+    } catch (_) {}
+  }
+  return raw;
+};
+
+const normalizeWorkspaceCarrier = value => {
+  const key = normalizeCarrierKey(value).toLowerCase().replace(/\s+/g, '');
+  if (key === 'jt' || key.includes('j&t') || key.includes('jtexpress')) return 'J&T';
+  if (key.includes('viettel') || key === 'vtp') return 'VIETTEL POST';
+  if (key.includes('ghtk') || key.includes('giaohangtietkiem')) return 'GHTK';
+  if (!key || key.includes('vnpost') || key.includes('vietnampost') || key.includes('buudien')) return 'VNPOST';
+  return normalizeCarrierKey(value).toUpperCase();
+};
+
+const getCarrierBadgeClass = carrier => {
+  if (carrier === 'J&T') return 'carrier-jt';
+  if (carrier === 'VIETTEL POST') return 'carrier-viettel';
+  if (carrier === 'GHTK') return 'carrier-ghtk';
+  return 'carrier-vnpost';
+};
+
 const CARRIERS = [
   { key: 'all', label: 'Tất cả' },
   { key: 'vnpost', label: 'VNPost' },
   { key: 'jt', label: 'J&T Express' },
+  { key: 'viettel', label: 'Viettel Post' },
+  { key: 'ghtk', label: 'GHTK' },
   { key: 'submitted', label: 'Đã gửi' },
   { key: 'draft', label: 'Nháp' }
 ];
@@ -156,7 +192,7 @@ function BottomNavButton({ active, onClick, icon: Icon, label, badgeCount }) {
 
 function OrderCard({ order, copiedKey, onCopy, onOpenJourney }) {
   const phone = normalizePhone(order.phone);
-  const isJt = order.carrier === 'J&T';
+  const badgeClass = getCarrierBadgeClass(order.carrier);
 
   return (
     <div className="order-card pwa-card" style={{ padding: '14px', display: 'grid', gap: '8px' }}>
@@ -221,7 +257,7 @@ function OrderCard({ order, copiedKey, onCopy, onOpenJourney }) {
         <div className="tracking-card tracking-highlight-box">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0, flex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-              <span className={`carrier-badge ${isJt ? 'carrier-jt' : 'carrier-vnpost'}`}>
+              <span className={`carrier-badge ${badgeClass}`}>
                 {order.carrier}
               </span>
               {order.carrierAccount && order.carrierAccount !== 'Mặc định' && (
@@ -283,7 +319,7 @@ function OrderCard({ order, copiedKey, onCopy, onOpenJourney }) {
         </div>
       ) : (
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', color: 'var(--text-subtle)', fontStyle: 'italic', padding: '6px 0' }}>
-          <span className={`carrier-badge ${isJt ? 'carrier-jt' : 'carrier-vnpost'}`}>
+          <span className={`carrier-badge ${badgeClass}`}>
             {order.carrier}
           </span>
           {order.carrierAccount && order.carrierAccount !== 'Mặc định' && (
@@ -551,8 +587,7 @@ export default function App() {
         ...(Array.isArray(submitted) ? submitted : []).map(s => {
           const val = Number(s.cod_amount ?? s.codAmount) || 0;
           totalCod += val;
-          const rawCarrier = String(s.platform || 'VNPOST').toUpperCase();
-          const carrier = rawCarrier.includes('J&T') || rawCarrier.includes('JT') ? 'J&T' : 'VNPOST';
+          const carrier = normalizeWorkspaceCarrier(s.platform || s.carrier || s.carrier_id || 'VNPOST');
 
           return {
             id: s.id || submittedIdentityKey(s),
@@ -570,8 +605,7 @@ export default function App() {
           };
         }),
         ...(Array.isArray(activeDraftOrders) ? activeDraftOrders : []).map(o => {
-          const rawCarrier = String(o.platform || 'VNPOST').toUpperCase();
-          const carrier = rawCarrier.includes('J&T') || rawCarrier.includes('JT') ? 'J&T' : 'VNPOST';
+          const carrier = normalizeWorkspaceCarrier(o.platform || o.carrier || o.carrier_id || 'VNPOST');
 
           return {
             id: o.id,
@@ -895,6 +929,8 @@ export default function App() {
       // 1. Lọc theo trạng thái / nhà vận chuyển
       if (carrierFilter === 'vnpost' && o.carrier !== 'VNPOST') return false;
       if (carrierFilter === 'jt' && o.carrier !== 'J&T') return false;
+      if (carrierFilter === 'viettel' && o.carrier !== 'VIETTEL POST') return false;
+      if (carrierFilter === 'ghtk' && o.carrier !== 'GHTK') return false;
       if (carrierFilter === 'submitted' && o.tag !== 'Đã gửi') return false;
       if (carrierFilter === 'draft' && o.tag !== 'Nháp') return false;
 
@@ -930,6 +966,8 @@ export default function App() {
       all: dateScopedOrders.length,
       vnpost: dateScopedOrders.filter(o => o.carrier === 'VNPOST').length,
       jt: dateScopedOrders.filter(o => o.carrier === 'J&T').length,
+      viettel: dateScopedOrders.filter(o => o.carrier === 'VIETTEL POST').length,
+      ghtk: dateScopedOrders.filter(o => o.carrier === 'GHTK').length,
       submitted: dateScopedOrders.filter(o => o.tag === 'Đã gửi').length,
       draft: dateScopedOrders.filter(o => o.tag === 'Nháp').length,
     };

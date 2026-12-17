@@ -232,6 +232,8 @@
     const key = raw.toLowerCase().replace(/\s+/g, '');
     if (key.includes('vnpost') || key.includes('vietnampost') || key.includes('buudien')) return 'vnpost';
     if (key === 'jt' || key.includes('j&t') || key.includes('jtexpress')) return 'jt';
+    if (key.includes('viettel') || key === 'vtp') return 'viettel';
+    if (key.includes('ghtk') || key.includes('giaohangtietkiem')) return 'ghtk';
     return raw;
   };
 

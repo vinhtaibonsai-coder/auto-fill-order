@@ -286,17 +286,31 @@ export default function GlobalOrders() {
 
                       {/* Platform */}
                       <td style={{ padding: '12px 16px' }}>
-                        <span style={{
-                          display: 'inline-block',
-                          padding: '3px 8px',
-                          borderRadius: 6,
-                          fontSize: 11,
-                          fontWeight: 700,
-                          background: order.platform?.toUpperCase().includes('VNPOST') ? '#eff6ff' : '#fff7ed',
-                          color: order.platform?.toUpperCase().includes('VNPOST') ? '#1d4ed8' : '#c2410c'
-                        }}>
-                          {order.platform || 'Chưa xác định'}
-                        </span>
+                        {(() => {
+                          const pUp = String(order.platform || '').toUpperCase();
+                          const badge = pUp.includes('VIETTEL') || pUp === 'VTP'
+                            ? { label: 'Viettel Post', bg: '#fef2f2', color: '#dc2626' }
+                            : pUp.includes('GHTK')
+                              ? { label: 'GHTK', bg: '#f0fdf4', color: '#15803d' }
+                              : pUp.includes('VNPOST')
+                                ? { label: 'VNPost', bg: '#eff6ff', color: '#1d4ed8' }
+                                : pUp.includes('JT') || pUp.includes('J&T')
+                                  ? { label: 'J&T Express', bg: '#fff7ed', color: '#c2410c' }
+                                  : { label: order.platform || 'Chưa xác định', bg: '#f1f5f9', color: '#475569' };
+                          return (
+                            <span style={{
+                              display: 'inline-block',
+                              padding: '3px 8px',
+                              borderRadius: 6,
+                              fontSize: 11,
+                              fontWeight: 700,
+                              background: badge.bg,
+                              color: badge.color
+                            }}>
+                              {badge.label}
+                            </span>
+                          );
+                        })()}
                       </td>
 
                       {/* COD Amount */}

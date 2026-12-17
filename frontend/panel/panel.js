@@ -1676,9 +1676,14 @@
           orderCode: d.orderCode || d.order_code || '',
           codAmount: Number(d.codAmount || d.cod_amount || d.cod) || 0,
           goodsName: d.goodsName || d.goods_name || d.productItem || d.defaultGoodsName || '',
-          weightGrams: Number(d.weightGrams || d.weight) >= 10 ? Number(d.weightGrams || d.weight) : (Number(d.weightGrams || d.weight) ? Math.round(Number(d.weightGrams || d.weight) * 1000) : 200),
-          defaultWeightJt: d.defaultWeightJt ? Number(d.defaultWeightJt) : (Number(d.weightGrams || d.weight) >= 10 ? Number(d.weightGrams || d.weight) / 1000 : (Number(d.weightGrams || d.weight) || 0.2)),
-          weight: Number(d.weight || d.defaultWeightJt) || (Number(d.weightGrams) >= 10 ? Number(d.weightGrams) / 1000 : 0.2),
+          ...(Number(d.weightGrams || d.weight) > 0
+            ? {
+                weightGrams: Number(d.weightGrams || d.weight) >= 10 ? Number(d.weightGrams || d.weight) : Math.round(Number(d.weightGrams || d.weight) * 1000),
+                defaultWeightJt: d.defaultWeightJt ? Number(d.defaultWeightJt) : (Number(d.weightGrams || d.weight) >= 10 ? Number(d.weightGrams || d.weight) / 1000 : Number(d.weightGrams || d.weight)),
+                weight: Number(d.weight || d.defaultWeightJt) || (Number(d.weightGrams) >= 10 ? Number(d.weightGrams) / 1000 : Number(d.weightGrams)),
+                ...(d.explicitWeightGrams ? { explicitWeightGrams: Number(d.explicitWeightGrams), hasExplicitWeight: true } : {})
+              }
+            : {}),
           notes: d.notes || '',
           collectFee: !!(d.collectFee || d.collect_fee),
           rawAddress: d.rawAddress || d.address || '',
@@ -2154,6 +2159,16 @@
         const isJtPlatform = (typeof getCurrentPlatform === 'function' ? (getCurrentPlatform()?.id || getCurrentPlatform()) : '') === 'jt' ||
                              (typeof window !== 'undefined' && window.location.hostname.includes('jtexpress.vn'));
 
+        let ocrExplicitGrams = 0;
+        if (typeof globalThis.OrderProcessor?.extractWeightGrams === 'function') {
+          const wCheck = globalThis.OrderProcessor.extractWeightGrams([productItem, extraNote, textSummary].filter(Boolean).join('\n'));
+          if (wCheck?.found && wCheck.weightGrams > 0) ocrExplicitGrams = wCheck.weightGrams;
+        }
+        if (ocrExplicitGrams > 0) {
+          jtDefaultWeight = Number((ocrExplicitGrams / 1000).toFixed(3));
+          vnpDefaultWeight = ocrExplicitGrams;
+        }
+
         // Tạo đối tượng parsedDataStore
         const parsed = {
           name,
@@ -2165,6 +2180,8 @@
           extraNote,
           defaultWeightJt: jtDefaultWeight,
           defaultWeightVnpost: vnpDefaultWeight,
+          explicitWeightGrams: ocrExplicitGrams,
+          hasExplicitWeight: ocrExplicitGrams > 0,
           weight: isJtPlatform ? jtDefaultWeight : vnpDefaultWeight,
           weightGrams: isJtPlatform ? Math.round(jtDefaultWeight * 1000) : vnpDefaultWeight,
           imageThumbnail: base64Data,

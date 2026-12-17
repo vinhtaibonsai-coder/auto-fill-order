@@ -312,59 +312,110 @@
     }
   }
 
+  function normalizeWeightToGrams(val) {
+    if (val === undefined || val === null || val === '') return null;
+    const num = Number(val);
+    if (!Number.isFinite(num) || num <= 0) return null;
+    return num >= 10 ? Math.round(num) : Math.round(num * 1000);
+  }
+
   async function resolveVNPostDefaultWeight(store = {}) {
-    const inMemoryWeight = Number(store.defaultWeightVnpost);
-    if (Number.isFinite(inMemoryWeight) && inMemoryWeight > 0) return inMemoryWeight;
+    const explicitWeight = Number(store.explicitWeightGrams);
+    if (Number.isFinite(explicitWeight) && explicitWeight > 0) return Math.round(explicitWeight);
+
+    const rawInMem = store.defaultWeightVnpost ?? store.weightGrams ?? (store.weight && Number(store.weight) > 0 ? store.weight : undefined);
+    const inMemoryWeight = normalizeWeightToGrams(rawInMem);
+    if (inMemoryWeight && (store.hasExplicitWeight || (inMemoryWeight !== 200 && inMemoryWeight !== 500))) {
+      return inMemoryWeight;
+    }
+
+    let ordWeight = null;
+    let ordKgGrams = null;
+    let legWeight = null;
+    let pkgStored = null;
 
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-      const stored = await new Promise(resolve => {
+      const ordRes = await new Promise(resolve => {
         chrome.storage.local.get(['order_default_settings', 'default_weight_vnpost'], result => {
-          if (chrome.runtime?.lastError) return resolve(undefined);
-          const val = result?.order_default_settings?.defaultWeight !== undefined 
-            ? result.order_default_settings.defaultWeight 
-            : (result?.order_default_settings?.default_weight_vnpost !== undefined 
-                ? result.order_default_settings.default_weight_vnpost 
-                : result?.default_weight_vnpost);
-          resolve(val);
+          if (chrome.runtime?.lastError) return resolve({});
+          resolve(result || {});
         });
       });
-      const storedWeight = Number(stored);
-      if (Number.isFinite(storedWeight) && storedWeight > 0) return storedWeight;
 
-      const pkgStored = await new Promise(resolve => {
+      const rawOrdWeight = ordRes?.order_default_settings?.defaultWeight !== undefined
+        ? ordRes.order_default_settings.defaultWeight
+        : (ordRes?.order_default_settings?.default_weight_vnpost !== undefined
+            ? ordRes.order_default_settings.default_weight_vnpost
+            : undefined);
+      ordWeight = normalizeWeightToGrams(rawOrdWeight);
+      ordKgGrams = normalizeWeightToGrams(ordRes?.order_default_settings?.defaultWeightKg);
+      legWeight = normalizeWeightToGrams(ordRes?.default_weight_vnpost);
+
+      if (ordWeight && ordWeight !== 200 && ordWeight !== 500) return ordWeight;
+
+      const pkgRes = await new Promise(resolve => {
         chrome.storage.local.get(['default_package_weight', 'activeShop'], res => {
           if (chrome.runtime?.lastError) return resolve(undefined);
-          if (res?.default_package_weight && Number(res.default_package_weight) > 0) return resolve(Number(res.default_package_weight));
-          if (res?.activeShop?.default_package_weight && Number(res.activeShop.default_package_weight) > 0) return resolve(Number(res.activeShop.default_package_weight));
+          if (res?.default_package_weight && Number(res.default_package_weight) > 0) {
+            return resolve(normalizeWeightToGrams(res.default_package_weight));
+          }
+          if (res?.activeShop?.default_package_weight && Number(res.activeShop.default_package_weight) > 0) {
+            return resolve(normalizeWeightToGrams(res.activeShop.default_package_weight));
+          }
           resolve(undefined);
         });
       });
-      if (pkgStored) return pkgStored;
+      pkgStored = normalizeWeightToGrams(pkgRes);
+
+      if (pkgStored && pkgStored !== 200 && pkgStored !== 500) return pkgStored;
+      if (ordKgGrams && ordKgGrams !== 200 && ordKgGrams !== 500) return ordKgGrams;
+      if (legWeight && legWeight !== 200 && legWeight !== 500) return legWeight;
     }
 
+    let shopPkgWeight = null;
     try {
       if (typeof OrderStorage !== 'undefined' && typeof OrderStorage.getActiveShop === 'function') {
         const activeShop = await OrderStorage.getActiveShop().catch(() => null);
         if (activeShop?.default_package_weight && Number(activeShop.default_package_weight) > 0) {
-          return Number(activeShop.default_package_weight);
+          shopPkgWeight = normalizeWeightToGrams(activeShop.default_package_weight);
+          if (shopPkgWeight && shopPkgWeight !== 200 && shopPkgWeight !== 500) return shopPkgWeight;
         }
       }
     } catch (_) {}
 
+    if (ordWeight) return ordWeight;
+    if (legWeight) return legWeight;
+    if (pkgStored) return pkgStored;
+    if (ordKgGrams) return ordKgGrams;
+    if (shopPkgWeight) return shopPkgWeight;
+
     try {
       const rawPkg = localStorage.getItem('default_package_weight');
-      if (rawPkg && Number(rawPkg) > 0) return Number(rawPkg);
+      const localPkg = normalizeWeightToGrams(rawPkg);
+      if (localPkg && localPkg !== 200 && localPkg !== 500) return localPkg;
 
       const raw = localStorage.getItem('order_default_settings');
+      let localOrd = null;
+      let localOrdKg = null;
       if (raw) {
         const obj = JSON.parse(raw);
-        if (obj.defaultWeight && Number(obj.defaultWeight) > 0) return Number(obj.defaultWeight);
-        if (obj.default_weight_vnpost && Number(obj.default_weight_vnpost) > 0) return Number(obj.default_weight_vnpost);
+        localOrd = normalizeWeightToGrams(obj.defaultWeight || obj.default_weight_vnpost);
+        if (localOrd && localOrd !== 200 && localOrd !== 500) return localOrd;
+        localOrdKg = normalizeWeightToGrams(obj.defaultWeightKg);
+        if (localOrdKg && localOrdKg !== 200 && localOrdKg !== 500) return localOrdKg;
       }
+
       const rawLeg = localStorage.getItem('default_weight_vnpost');
-      if (rawLeg && Number(rawLeg) > 0) return Number(rawLeg);
+      const localLeg = normalizeWeightToGrams(rawLeg);
+      if (localLeg && localLeg !== 200 && localLeg !== 500) return localLeg;
+
+      if (localOrd) return localOrd;
+      if (localLeg) return localLeg;
+      if (localPkg) return localPkg;
+      if (localOrdKg) return localOrdKg;
     } catch (_) {}
 
+    if (inMemoryWeight) return inMemoryWeight;
     return 200;
   }
 
@@ -695,8 +746,8 @@
         return true;
       }
 
-      const defaultWeightVnpost = (store.defaultWeightVnpost !== undefined && Number(store.defaultWeightVnpost) > 0) 
-        ? Number(store.defaultWeightVnpost) 
+      const defaultWeightVnpost = (store.explicitWeightGrams && Number(store.explicitWeightGrams) > 0)
+        ? Number(store.explicitWeightGrams)
         : await resolveVNPostDefaultWeight(store);
 
       // 1. Điền tức thì
@@ -753,6 +804,7 @@
 
   };
 
+  globalThis.resolveVNPostDefaultWeight = resolveVNPostDefaultWeight;
   globalThis.setVNPostShipFee = setVNPostShipFee;
   globalThis.VNPostAdapter = VNPostAdapter;
 })();

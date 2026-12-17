@@ -19,7 +19,10 @@ export default function CarrierJourneyDrawer({
   const trackingCode = order?.tracking_code || order?.trackingCode || order?.itemCode || '';
   const orderCode = order?.order_code || order?.orderCode || '';
   const carrier = String(order?.carrier || order?.platform || 'VNPOST').toUpperCase();
-  const isVnpost = carrier.includes('VNPOST') || (!carrier.includes('J&T') && !carrier.includes('JT'));
+  const isJt = carrier === 'JT' || carrier.includes('J&T') || carrier.includes('JT');
+  const isViettel = carrier.includes('VIETTEL') || carrier === 'VTP';
+  const isGhtk = carrier.includes('GHTK') || carrier.includes('GIAOHANGTIETKIEM');
+  const isVnpost = carrier.includes('VNPOST') || (!isJt && !isViettel && !isGhtk);
 
   const handleCopy = async (text, key) => {
     if (!text) return;
@@ -97,13 +100,20 @@ export default function CarrierJourneyDrawer({
     }
   }
 
-  // Tra cứu công khai trực tiếp trên cổng định vị chính thức vietnampost.vn (không cần login)
+  // Tra cứu công khai trực tiếp trên cổng định vị chính thức của hãng vận chuyển
   const handleOpenPublicTracking = async () => {
     const code = trackingCode || orderCode;
     if (code) {
       await copyToClipboard(String(code).trim());
     }
-    const publicUrl = `https://vietnampost.vn/vi/ca-nhan/chuyen-phat/chuyen-phat-trong-nuoc#!?tab=tra-cuu-hanh-trinh`;
+    let publicUrl = `https://vietnampost.vn/vi/ca-nhan/chuyen-phat/chuyen-phat-trong-nuoc#!?tab=tra-cuu-hanh-trinh`;
+    if (isViettel && code) {
+      publicUrl = `https://viettelpost.vn/tra-cuu-hanh-trinh-don/?order=${encodeURIComponent(code)}`;
+    } else if (isGhtk && code) {
+      publicUrl = `https://khachhang.ghtk.vn/tra-cuu-don-hang?code=${encodeURIComponent(code)}`;
+    } else if (isJt && code) {
+      publicUrl = `https://jtexpress.vn/vi/tracking?billcode=${encodeURIComponent(code)}`;
+    }
     if (typeof chrome !== 'undefined' && chrome.tabs?.create) {
       chrome.tabs.create({ url: publicUrl });
     } else {

@@ -158,17 +158,27 @@
   }
 
   async function resolveJTDefaultWeight(store = {}) {
+    const explicitGrams = Number(store.explicitWeightGrams);
+    if (Number.isFinite(explicitGrams) && explicitGrams > 0) {
+      return Number((explicitGrams / 1000).toFixed(3));
+    }
+
     // 1. Dữ liệu trong bộ nhớ (store từ panel/đơn hàng đang xử lý)
+    let inMemoryFallback = null;
     const rawInMem = store.defaultWeightJt ?? store.defaultWeightKg ?? (store.weight && Number(store.weight) > 0 ? store.weight : undefined);
     if (rawInMem !== undefined) {
       const inMemoryWeight = Number(rawInMem);
       if (Number.isFinite(inMemoryWeight) && inMemoryWeight > 0) {
-        return inMemoryWeight >= 50 ? (inMemoryWeight / 1000) : inMemoryWeight;
+        const normalized = inMemoryWeight >= 50 ? (inMemoryWeight / 1000) : inMemoryWeight;
+        if (store.hasExplicitWeight || (normalized !== 0.2 && normalized !== 0.5)) return normalized;
+        inMemoryFallback = normalized;
       }
     }
     if (store.weightGrams && Number(store.weightGrams) > 0) {
       const numGrams = Number(store.weightGrams);
-      return numGrams >= 50 ? (numGrams / 1000) : numGrams;
+      const normalized = numGrams >= 50 ? (numGrams / 1000) : numGrams;
+      if (store.hasExplicitWeight || (normalized !== 0.2 && normalized !== 0.5)) return normalized;
+      if (!inMemoryFallback) inMemoryFallback = normalized;
     }
 
     // Helper chuẩn hóa khối lượng: >= 10 là gram -> đổi sang kg; < 10 là kg
@@ -248,7 +258,7 @@
       if (legKg && legKg > 0) return legKg;
     } catch (_) {}
 
-    return 0.2;
+    return inMemoryFallback || 0.2;
   }
 
   const JTAdapter = {

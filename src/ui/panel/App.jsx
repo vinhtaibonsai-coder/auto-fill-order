@@ -197,7 +197,8 @@ export default function App() {
 
     const handleSubmitStart = (e) => {
       setIsSubmitting(true);
-      const plat = e?.detail?.platform === 'jt' ? 'J&T Express' : 'VNPost';
+      const pId = e?.detail?.platform;
+      const plat = pId === 'jt' ? 'J&T Express' : pId === 'viettel' ? 'Viettel Post' : pId === 'ghtk' ? 'GHTK' : 'VNPost';
       setSubmittingNotice(`Đang gửi đơn lên ${plat}...`);
     };
 
@@ -712,12 +713,24 @@ export default function App() {
         if ((!defaultWeightVnpost || Number(defaultWeightVnpost) <= 0 || Number(defaultWeightVnpost) === 200 || Number(defaultWeightVnpost) === 500) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 200 && Number(defPkgWeight) !== 500) {
           const numPkg = Number(defPkgWeight);
           defaultWeightVnpost = numPkg >= 10 ? numPkg : numPkg * 1000;
+        } else if ((!defaultWeightVnpost || Number(defaultWeightVnpost) <= 0 || Number(defaultWeightVnpost) === 200) && defaultWeightJt && Number(defaultWeightJt) > 0 && Number(defaultWeightJt) !== 0.2 && Number(defaultWeightJt) !== 0.5) {
+          const numJt = Number(defaultWeightJt);
+          defaultWeightVnpost = numJt >= 10 ? numJt : Math.round(numJt * 1000);
+        } else if ((!defaultWeightVnpost || Number(defaultWeightVnpost) <= 0 || Number(defaultWeightVnpost) === 200) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 200) {
+          const numPkg = Number(defPkgWeight);
+          defaultWeightVnpost = numPkg >= 10 ? numPkg : numPkg * 1000;
         } else if ((!defaultWeightVnpost || Number(defaultWeightVnpost) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
           const numPkg = Number(defPkgWeight);
           defaultWeightVnpost = numPkg >= 10 ? numPkg : numPkg * 1000;
         }
 
         if ((!defaultWeightJt || Number(defaultWeightJt) <= 0 || Number(defaultWeightJt) === 0.2 || Number(defaultWeightJt) === 0.5) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 500 && Number(defPkgWeight) !== 200) {
+          const numPkg = Number(defPkgWeight);
+          defaultWeightJt = numPkg >= 10 ? (numPkg / 1000) : numPkg;
+        } else if ((!defaultWeightJt || Number(defaultWeightJt) <= 0 || Number(defaultWeightJt) === 0.2) && defaultWeightVnpost && Number(defaultWeightVnpost) > 0 && Number(defaultWeightVnpost) !== 200 && Number(defaultWeightVnpost) !== 500) {
+          const numVnp = Number(defaultWeightVnpost);
+          defaultWeightJt = numVnp >= 10 ? (numVnp / 1000) : numVnp;
+        } else if ((!defaultWeightJt || Number(defaultWeightJt) <= 0 || Number(defaultWeightJt) === 0.2) && defPkgWeight && Number(defPkgWeight) > 0 && Number(defPkgWeight) !== 200) {
           const numPkg = Number(defPkgWeight);
           defaultWeightJt = numPkg >= 10 ? (numPkg / 1000) : numPkg;
         } else if ((!defaultWeightJt || Number(defaultWeightJt) <= 0) && defPkgWeight && Number(defPkgWeight) > 0) {
@@ -734,8 +747,13 @@ export default function App() {
     });
 
     const isJtPlatform = typeof window !== 'undefined' && window.location.href.includes('jtexpress.vn');
-    const currentWeight = isJtPlatform ? defaults.defaultWeightJt : defaults.defaultWeightVnpost;
-    const currentWeightGrams = isJtPlatform ? Math.round(defaults.defaultWeightJt * 1000) : defaults.defaultWeightVnpost;
+    const explicitGrams = Number(finalData.explicitWeightGrams || 0);
+    const currentWeight = explicitGrams > 0
+      ? (isJtPlatform ? Number((explicitGrams / 1000).toFixed(3)) : explicitGrams)
+      : (isJtPlatform ? defaults.defaultWeightJt : defaults.defaultWeightVnpost);
+    const currentWeightGrams = explicitGrams > 0
+      ? explicitGrams
+      : (isJtPlatform ? Math.round(defaults.defaultWeightJt * 1000) : defaults.defaultWeightVnpost);
 
     // Gán dữ liệu vào global store để các adapter carrier đọc
     globalThis.parsedDataStore = {
@@ -750,13 +768,22 @@ export default function App() {
       defaultGoodsName: defaults.defaultGoodsName,
       defaultWeightVnpost: defaults.defaultWeightVnpost,
       defaultWeightJt: defaults.defaultWeightJt,
+      explicitWeightGrams: explicitGrams,
+      hasExplicitWeight: explicitGrams > 0,
       weight: currentWeight,
       weightGrams: currentWeightGrams,
       id: finalData.id
     };
 
     if (typeof globalThis.afTriggerFillForm === 'function') {
-      const platform = typeof window !== 'undefined' && window.location.href.includes('vnpost') ? 'vnpost' : 'jt';
+      const href = typeof window !== 'undefined' ? window.location.href : '';
+      const platform = href.includes('viettelpost.vn')
+        ? 'viettel'
+        : href.includes('giaohangtietkiem.vn') || href.includes('ghtk.vn')
+          ? 'ghtk'
+          : href.includes('vnpost')
+            ? 'vnpost'
+            : 'jt';
       globalThis.afTriggerFillForm(platform);
     } else {
       if (window.VNPostAdapter && typeof window.VNPostAdapter.fill === 'function') {

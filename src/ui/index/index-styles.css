@@ -272,6 +272,20 @@ input, select, textarea {
   border: 1px solid var(--jt-border);
 }
 
+.carrier-pill.viettel,
+.carrier-viettel {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.carrier-pill.ghtk,
+.carrier-ghtk {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
 /* Quick Phone Call & Copy Buttons */
 .phone-action-btn {
   display: inline-flex;

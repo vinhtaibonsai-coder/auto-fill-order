@@ -46,17 +46,17 @@ const getCarrierInfo = (trackingCode, order) => {
   const code = String(trackingCode || order?.order_code || '').trim().toUpperCase();
   const carrier = String(order?.platform || order?.carrier || order?.carrier_code || '').toUpperCase();
   
+  if (carrier.includes('VIETTEL') || carrier === 'VTP' || code.startsWith('VT')) {
+    return { name: 'ViettelPost', bg: '#fef2f2', color: '#dc2626', border: '#fecaca' };
+  }
+  if (carrier.includes('GHTK') || carrier.includes('GIAOHANGTIETKIEM')) {
+    return { name: 'GHTK', bg: '#f0fdf4', color: '#15803d', border: '#bbf7d0' };
+  }
   if (carrier.includes('VNPOST') || code.endsWith('VN') || /^[ECRP][A-Z0-9]{8,11}VN$/.test(code)) {
     return { name: 'VNPost', bg: '#fef3c7', color: '#b45309', border: '#fde68a' };
   }
   if (carrier.includes('JT') || carrier.includes('J&T') || /^\d{12}$/.test(code) || code.startsWith('84')) {
     return { name: 'J&T Express', bg: '#fee2e2', color: '#dc2626', border: '#fecaca' };
-  }
-  if (carrier.includes('VIETTEL') || code.startsWith('VT')) {
-    return { name: 'ViettelPost', bg: '#ecfdf5', color: '#047857', border: '#a7f3d0' };
-  }
-  if (carrier.includes('GHTK')) {
-    return { name: 'GHTK', bg: '#f0fdf4', color: '#15803d', border: '#86efac' };
   }
   return { name: carrier || 'Bưu cục', bg: '#f1f5f9', color: '#475569', border: '#e2e8f0' };
 };

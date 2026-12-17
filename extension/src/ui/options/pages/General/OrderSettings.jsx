@@ -31,14 +31,20 @@ export default function OrderSettings() {
   const syncToStorage = async (data, nextBlacklist) => {
     try {
       const bl = nextBlacklist !== undefined ? nextBlacklist : (blacklistRef.current || []);
-      const weightGram = Number(data.defaultWeight) || (data.defaultWeightKg ? Math.round(Number(data.defaultWeightKg) * 1000) : 200);
-      const weightKg = Number(data.defaultWeightKg) || (data.defaultWeight ? (Number(data.defaultWeight) >= 10 ? Number(data.defaultWeight) / 1000 : Number(data.defaultWeight)) : 0.2);
+      const rawGram = Number(data.defaultWeight) || 0;
+      const rawKg = Number(data.defaultWeightKg) || 0;
+      const weightGram = (rawGram > 0 && (rawGram !== 200 || !rawKg || rawKg === 0.2))
+        ? rawGram
+        : (rawKg > 0 ? Math.round(rawKg * 1000) : 200);
+      const weightKg = (rawKg > 0 && (rawKg !== 0.2 || !rawGram || rawGram === 200))
+        ? rawKg
+        : (rawGram >= 10 ? Number((rawGram / 1000).toFixed(3)) : (rawGram > 0 ? rawGram : 0.2));
       if (typeof chrome !== 'undefined' && chrome.storage?.local) {
         await chrome.storage.local.set({
           order_default_settings: data,
           default_goods_name: data.defaultItemName,
-          default_weight_vnpost: data.defaultWeight || weightGram,
-          default_weight_jt: data.defaultWeightKg || weightKg,
+          default_weight_vnpost: weightGram,
+          default_weight_jt: weightKg,
           default_package_weight: weightGram,
           draft_queue_enabled: data.showDraftQueue ?? true,
           blacklistPhones: bl
@@ -47,8 +53,8 @@ export default function OrderSettings() {
       try {
         localStorage.setItem('order_default_settings', JSON.stringify(data));
         localStorage.setItem('default_goods_name', data.defaultItemName || '');
-        localStorage.setItem('default_weight_vnpost', String(data.defaultWeight || weightGram));
-        localStorage.setItem('default_weight_jt', String(data.defaultWeightKg || weightKg));
+        localStorage.setItem('default_weight_vnpost', String(weightGram));
+        localStorage.setItem('default_weight_jt', String(weightKg));
         localStorage.setItem('default_package_weight', String(weightGram));
         localStorage.setItem('draft_queue_enabled', String(data.showDraftQueue ?? true));
         localStorage.setItem('blacklistPhones', JSON.stringify(bl));
@@ -238,7 +244,11 @@ export default function OrderSettings() {
           }
         } catch (_) {}
 
-        const syncPackageWeight = Number(settings.defaultWeight) || (settings.defaultWeightKg ? Math.round(Number(settings.defaultWeightKg) * 1000) : 200);
+        const rawGram = Number(settings.defaultWeight) || 0;
+        const rawKg = Number(settings.defaultWeightKg) || 0;
+        const syncPackageWeight = (rawGram > 0 && (rawGram !== 200 || !rawKg || rawKg === 0.2))
+          ? rawGram
+          : (rawKg > 0 ? Math.round(rawKg * 1000) : 200);
 
         // Luôn đồng bộ default_package_weight lên bảng shops để ShopService và các adapter carrier đồng nhất
         try {

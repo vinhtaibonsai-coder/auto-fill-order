@@ -88,7 +88,7 @@ export async function parseOrderText(rawText, options = {}) {
       address: addrVal,
       orderCode: String(parsed.orderCode || '').trim(),
       codAmount: codVal,
-      weight: options.defaultWeight || 200,
+      weight: (parsed.explicitWeightGrams > 0 ? parsed.explicitWeightGrams : (options.defaultWeight || 200)),
       notes: String(parsed.extraNote || parsed.notes || '').trim()
     },
     confidence: {
