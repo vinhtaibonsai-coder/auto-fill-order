@@ -4,7 +4,16 @@ import {
   LogOut, ExternalLink, Check, Clock, AlertCircle, Package, User, ArrowRight, Menu, Zap
 } from 'lucide-react';
 import { AuthService } from '../../../domain/auth/auth.service.esm.js';
+import { AuthSession } from '../../../domain/auth/auth.session.esm.js';
 import { OrderStorage } from '../../../application/storage.esm.js';
+import {
+  applyNotificationRealtimeEvent,
+  normalizeNotificationRow,
+  mergeNotificationList,
+  getUnreadNotificationCount,
+  getLevelMeta,
+  formatNotificationRelativeTime
+} from '../../../domain/notification/notification-stream.js';
 
 const removeVietnameseTones = (str) => {
   if (!str) return '';
@@ -63,6 +72,8 @@ export default function TopHeader({
   const [showNotifications, setShowNotifications] = useState(false);
   const [showAvatarMenu, setShowAvatarMenu] = useState(false);
   const [currentLang, setCurrentLang] = useState('VN');
+  const [liveNotifications, setLiveNotifications] = useState([]);
+  const [liveToast, setLiveToast] = useState(null);
 
   const searchWrapperRef = useRef(null);
   const notifRef = useRef(null);
@@ -102,6 +113,88 @@ export default function TopHeader({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // Ưu tiên 5: Tải thông báo thật từ Cloud & lắng nghe cập nhật real-time
+  useEffect(() => {
+    let active = true;
+
+    const loadLiveNotifications = async () => {
+      try {
+        const sess = await AuthSession.getSession();
+        const configRes = await globalThis.SupabaseCloud?.loadConfig?.();
+        if (!active || !configRes?.url || !sess?.active_shop_id || !sess?.access_token) return;
+        const res = await fetch(`${configRes.url}/rest/v1/rpc/system_get_notifications`, {
+          method: 'POST',
+          headers: {
+            apikey: configRes.anonKey,
+            Authorization: `Bearer ${sess.access_token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ p_shop_id: sess.active_shop_id })
+        });
+        if (!res.ok || !active) return;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          const normalized = data.map(normalizeNotificationRow).filter(Boolean);
+          setLiveNotifications(mergeNotificationList(normalized, []));
+        }
+      } catch (_) {}
+    };
+
+    loadLiveNotifications();
+
+    const handleNotificationsUpdated = (event) => {
+      const payload = event?.detail;
+      if (!payload) return;
+      if (String(payload.eventType || '').toUpperCase() === 'INSERT') {
+        const row = normalizeNotificationRow(payload.new);
+        if (row) {
+          setLiveToast({ id: row.id, title: row.title, content: row.content, level: row.level });
+          setTimeout(() => {
+            setLiveToast(current => (current && current.id === row.id ? null : current));
+          }, 6000);
+        }
+      }
+      setLiveNotifications(prev => applyNotificationRealtimeEvent(prev, payload));
+    };
+
+    window.addEventListener('notifications-updated', handleNotificationsUpdated);
+    const handleAuthChanged = () => { loadLiveNotifications(); };
+    if (typeof globalThis.AuthEvents?.on === 'function') {
+      globalThis.AuthEvents.on('AUTH_STATE_CHANGED', handleAuthChanged);
+    }
+    return () => {
+      active = false;
+      window.removeEventListener('notifications-updated', handleNotificationsUpdated);
+      if (typeof globalThis.AuthEvents?.off === 'function') {
+        globalThis.AuthEvents.off('AUTH_STATE_CHANGED', handleAuthChanged);
+      }
+    };
+  }, []);
+
+  const markLiveNotificationRead = async (notification) => {
+    if (!notification?.id) return;
+    setLiveNotifications(prev => prev.map(item => (
+      String(item.id) === String(notification.id) ? { ...item, is_read: true } : item
+    )));
+    try {
+      const sess = await AuthSession.getSession();
+      const configRes = await globalThis.SupabaseCloud?.loadConfig?.();
+      if (!configRes?.url || !sess?.access_token) return;
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(notification.id))) return;
+      await fetch(`${configRes.url}/rest/v1/rpc/mark_notification_read`, {
+        method: 'POST',
+        headers: {
+          apikey: configRes.anonKey,
+          Authorization: `Bearer ${sess.access_token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ p_notification_id: notification.id })
+      });
+    } catch (_) {}
+  };
+
+  const unreadLiveCount = getUnreadNotificationCount(liveNotifications);
 
   // Live search query execution
   useEffect(() => {
@@ -595,7 +688,22 @@ export default function TopHeader({
             title="Thông báo hệ thống"
           >
             <Bell size={18} className="action-icon" />
-            <span className="unread-dot" title="Trạng thái hệ thống trực tuyến"></span>
+            {unreadLiveCount > 0 ? (
+              <span
+                className="unread-count-badge"
+                title={`${unreadLiveCount} thông báo chưa đọc`}
+                style={{
+                  position: 'absolute', top: '-4px', right: '-4px', minWidth: '16px', height: '16px',
+                  padding: '0 4px', borderRadius: '999px', background: '#ef4444', color: '#ffffff',
+                  fontSize: '10px', fontWeight: 800, display: 'inline-flex', alignItems: 'center',
+                  justifyContent: 'center', lineHeight: 1
+                }}
+              >
+                {unreadLiveCount > 99 ? '99+' : unreadLiveCount}
+              </span>
+            ) : (
+              <span className="unread-dot" title="Trạng thái hệ thống trực tuyến"></span>
+            )}
           </button>
 
           {showNotifications && (
@@ -605,6 +713,35 @@ export default function TopHeader({
                 <span className="dropdown-badge">{isDbConnected ? 'Trực tuyến' : 'Cảnh báo'}</span>
               </div>
               <div className="notif-list">
+                {liveNotifications.slice(0, 8).map(n => {
+                  const levelMeta = getLevelMeta(n.level);
+                  const levelKey = String(n.level || '').toUpperCase();
+                  return (
+                    <button
+                      key={n.id}
+                      type="button"
+                      className={`notif-item ${n.is_read ? '' : 'unread'}`}
+                      onClick={() => {
+                        markLiveNotificationRead(n);
+                        if (onNavigate) onNavigate('notifications');
+                        setShowNotifications(false);
+                      }}
+                      style={{ width: '100%', textAlign: 'left', background: 'transparent', border: 'none', cursor: 'pointer' }}
+                    >
+                      <div className="notif-icon-box" style={{ background: levelMeta.bg, color: levelMeta.color }}>
+                        {levelKey === 'SUCCESS'
+                          ? <Check size={14} />
+                          : (['ERROR', 'CRITICAL', 'WARNING', 'WARN'].includes(levelKey) ? <AlertCircle size={14} /> : <Bell size={14} />)}
+                      </div>
+                      <div className="notif-content">
+                        <div className="notif-title" style={{ fontWeight: n.is_read ? 600 : 800 }}>{n.title}</div>
+                        <div className="notif-desc">{n.content}</div>
+                        <div className="notif-time">{formatNotificationRelativeTime(n.created_at)}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+
                 <div className={`notif-item ${isDbConnected ? '' : 'unread'}`}>
                   <div className={`notif-icon-box ${isDbConnected ? 'success' : 'danger'}`}>
                     {isDbConnected ? <Check size={14} /> : <AlertCircle size={14} />}
@@ -633,6 +770,19 @@ export default function TopHeader({
                   </div>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (onNavigate) onNavigate('notifications');
+                  setShowNotifications(false);
+                }}
+                style={{
+                  width: '100%', padding: '8px 12px', border: 'none', borderTop: '1px solid var(--border)',
+                  background: 'transparent', color: 'var(--primary)', fontWeight: 700, fontSize: '12px', cursor: 'pointer'
+                }}
+              >
+                Xem tất cả thông báo
+              </button>
             </div>
           )}
         </div>
@@ -734,6 +884,40 @@ export default function TopHeader({
           )}
         </div>
       </div>
+
+      {/* Ưu tiên 5: Toast nổi khi có thông báo real-time mới */}
+      {liveToast && (() => {
+        const meta = getLevelMeta(liveToast.level);
+        return (
+          <button
+            type="button"
+            role="status"
+            aria-live="polite"
+            onClick={() => {
+              if (onNavigate) onNavigate('notifications');
+              setLiveToast(null);
+            }}
+            style={{
+              position: 'fixed', top: '72px', right: '20px', zIndex: 12000, maxWidth: '340px',
+              display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '12px 14px',
+              borderRadius: '12px', border: `1px solid ${meta.color}33`, background: 'var(--card, #ffffff)',
+              boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)', cursor: 'pointer', textAlign: 'left'
+            }}
+          >
+            <span style={{
+              width: '28px', height: '28px', borderRadius: '8px', background: meta.bg, color: meta.color,
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+            }}>
+              <Bell size={15} />
+            </span>
+            <span style={{ display: 'grid', gap: '2px', minWidth: 0 }}>
+              <strong style={{ fontSize: '13px', color: 'var(--text-main, #0f172a)' }}>{liveToast.title}</strong>
+              <span style={{ fontSize: '12px', lineHeight: 1.4, color: 'var(--text-muted, #64748b)' }}>{liveToast.content}</span>
+              <span style={{ fontSize: '10.5px', fontWeight: 700, color: meta.color }}>{meta.label} · Bấm để xem</span>
+            </span>
+          </button>
+        );
+      })()}
     </header>
   );
 }

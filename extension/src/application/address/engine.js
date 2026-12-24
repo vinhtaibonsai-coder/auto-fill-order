@@ -1,8 +1,24 @@
 (() => {
+  // Tăng phiên bản khi logic bóc tách/chuẩn hóa thay đổi để bỏ qua cache local_pipeline cũ đã sai
+  const ADDRESS_PARSER_VERSION = 4;
+  if (typeof globalThis !== 'undefined') globalThis.ADDRESS_PARSER_VERSION = ADDRESS_PARSER_VERSION;
+
   const AddressEngine = {
     async process(rawAddress, phone = "") {
       if (!rawAddress || rawAddress === "không tìm thấy") {
         return { street: "", ward: "", district: "", province: "", confidence: 0, source: "none", fullAddress: "không tìm thấy" };
+      }
+
+      // 0. Đảm bảo dữ liệu hành chính 2 cấp mới (NEW_ADM_DB) đã tải xong trước khi bóc tách.
+      // Nếu panel/engine chạy khi fetch data-new.json chưa hoàn tất, parser sẽ fallback sang
+      // dữ liệu 3 cấp cũ và tách sai các xã/phường mới sáp nhập (vd: Đông Mỹ -> Xã Nam Phù).
+      if (typeof globalThis !== 'undefined' && !globalThis.NEW_ADM_DB && typeof globalThis.loadNewAdmDb === 'function') {
+        try {
+          await Promise.race([
+            globalThis.loadNewAdmDb(),
+            new Promise(resolve => setTimeout(resolve, 2000))
+          ]);
+        } catch (_) {}
       }
 
       // 1. Kiểm tra Address Knowledge Base (AKB) trước để đạt tốc độ tối đa (mili giây)
@@ -16,6 +32,11 @@
         } catch (_) {
           cached = null;
         }
+      }
+      // Cache tự động (local_pipeline) từ phiên bản parser cũ có thể chứa kết quả tách sai
+      // (vd: chưa có NEW_ADM_DB, lỗi dấu thanh). Bỏ qua để pipeline hiện tại bóc tách lại.
+      if (cached && cached.sourceType === 'local_pipeline' && cached.engineVersion !== ADDRESS_PARSER_VERSION) {
+        cached = null;
       }
       if (cached) {
         let match = cached.match;
@@ -97,7 +118,8 @@
       if (finalResult.confidence >= 85 && typeof AddressLearning !== 'undefined' && typeof AddressLearning.learn === 'function') {
         AddressLearning.learn(rawAddress, finalResult, phone, {
           sourceType: 'local_pipeline',
-          verified: false
+          verified: false,
+          engineVersion: ADDRESS_PARSER_VERSION
         }).catch(() => {});
       }
 

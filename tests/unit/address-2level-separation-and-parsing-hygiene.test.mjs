@@ -108,9 +108,12 @@ test('ward_merger.js và data-new.json đã dọn sạch mapping rác Quy Nhơn 
   assert.ok(!wmFile.includes('"Phường Đống Đa (Tỉnh Gia Lai)": { ward: "Phường Quy Nhơn", province: "Tỉnh Gia Lai" }'), 'Đã xóa mapping rác Đống Đa Gia Lai -> Quy Nhơn');
 
   const dataNew = JSON.parse(readFileSync(resolve('src/application/address/database/data-new.json'), 'utf8'));
+  // Sau sáp nhập 2025, mã tỉnh 52 thuộc Tỉnh Gia Lai (Bình Định được ghi nhận trong province_merged_with).
   const bdBits = dataNew.filter(e => e.province_code === '52');
-  assert.ok(bdBits.length > 0, 'Phải có các đơn vị cho tỉnh 52 (Bình Định)');
-  assert.ok(bdBits.every(e => e.province_name === 'Tỉnh Bình Định'), 'Tất cả các đơn vị mã 52 phải có province_name là Tỉnh Bình Định');
+  assert.ok(bdBits.length > 0, 'Phải có các đơn vị cho tỉnh 52 (Gia Lai)');
+  assert.ok(bdBits.every(e => e.province_name === 'Tỉnh Gia Lai'), 'Tất cả các đơn vị mã 52 phải có province_name là Tỉnh Gia Lai');
+  assert.ok(bdBits.some(e => (e.province_merged_with || []).includes('Bình Định')), 'Gia Lai phải ghi nhận đã nhận Bình Định');
+  assert.ok(!dataNew.some(e => e.province_name === 'Tỉnh Bình Định'), 'Không còn tỉnh Bình Định ma (ghost) trong data-new.json');
 });
 
 test('P705 là số phòng, không được nhận thành Phường 705 hoặc đổi Bồ Đề sang Việt Hưng', async () => {

@@ -1,9 +1,38 @@
 import React from 'react';
 
+const CHUNK_RELOAD_STORAGE_KEY = 'af_chunk_reload_at';
+const CHUNK_RELOAD_COOLDOWN_MS = 15000;
+
+function isChunkLoadError(error) {
+  const msg = error?.message || String(error || '');
+  return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError/i.test(msg);
+}
+
+function tryReloadForChunkError() {
+  if (typeof window === 'undefined' || typeof window.location?.reload !== 'function') return false;
+  try {
+    const lastReload = Number(window.sessionStorage?.getItem(CHUNK_RELOAD_STORAGE_KEY) || 0);
+    if (lastReload && (Date.now() - lastReload) < CHUNK_RELOAD_COOLDOWN_MS) {
+      return false;
+    }
+    window.sessionStorage?.setItem(CHUNK_RELOAD_STORAGE_KEY, String(Date.now()));
+  } catch (_) {}
+  window.location.reload();
+  return true;
+}
+
+if (typeof window !== 'undefined' && !window.__AF_VITE_PRELOAD_HANDLER__) {
+  window.__AF_VITE_PRELOAD_HANDLER__ = true;
+  window.addEventListener('vite:preloadError', (event) => {
+    event?.preventDefault?.();
+    tryReloadForChunkError();
+  });
+}
+
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, error: null, errorInfo: null };
+    this.state = { hasError: false, error: null, errorInfo: null, isReloadingChunk: false };
   }
 
   static getDerivedStateFromError(error) {
@@ -11,11 +40,32 @@ export default class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, errorInfo) {
+    if (isChunkLoadError(error) && tryReloadForChunkError()) {
+      this.setState({ errorInfo, isReloadingChunk: true });
+      return;
+    }
     console.error("UI Crash Caught by ErrorBoundary:", error, errorInfo);
     this.setState({ errorInfo });
   }
 
   render() {
+    if (this.state.hasError && this.state.isReloadingChunk) {
+      return (
+        <div style={{ padding: '24px', maxWidth: '600px', margin: '40px auto', background: '#eff6ff', color: '#1e3a8a', borderRadius: '12px', border: '1px solid #bfdbfe', fontFamily: 'sans-serif', textAlign: 'center' }}>
+          <h2 style={{ margin: '0 0 8px 0', fontSize: 17, fontWeight: 700 }}>Đang cập nhật phiên bản mới...</h2>
+          <p style={{ fontSize: '13.5px', margin: '0 0 14px 0', color: '#1e40af', lineHeight: 1.5 }}>
+            Tiện ích vừa được cập nhật — trang sẽ tự động tải lại để nạp giao diện mới nhất.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            style={{ background: '#2563eb', color: '#ffffff', border: 'none', padding: '8px 18px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: 13 }}
+          >
+            Tải lại ngay
+          </button>
+        </div>
+      );
+    }
+
     if (this.state.hasError) {
       const errorMsg = this.state.error?.message || String(this.state.error || 'Lỗi không xác định');
       const stack = this.state.error?.stack || '';

@@ -312,7 +312,7 @@ export default function OrderSettings() {
             )}
           </div>
           <p style={{ color: 'var(--text-muted)', margin: '4px 0 0 0', fontSize: 13 }}>
-            Thiết lập các thông số mặc định để tiện ích tự động điền nhanh chóng lên cổng VNPost và J&T Express.
+            Thiết lập các thông số mặc định để tiện ích tự động điền nhanh chóng lên cổng VNPost, Viettel Post, J&amp;T Express và GHTK.
           </p>
         </div>
 
@@ -401,6 +401,8 @@ export default function OrderSettings() {
                 >
                   <option value="vnpost">Vietnam Post (VNPost)</option>
                   <option value="jt">J&T Express</option>
+                  <option value="viettel">Viettel Post</option>
+                  <option value="ghtk">Giao Hàng Tiết Kiệm (GHTK)</option>
                 </select>
               </div>
 
@@ -419,7 +421,7 @@ export default function OrderSettings() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '6px' }}>
-                  Trọng Lượng VNPost (gram)
+                  Trọng Lượng VNPost / Viettel Post (gram)
                 </label>
                 <input
                   type="number"
@@ -432,7 +434,7 @@ export default function OrderSettings() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '6px' }}>
-                  Trọng Lượng J&T (kg)
+                  Trọng Lượng J&amp;T / GHTK (kg)
                 </label>
                 <input
                   type="number"
@@ -745,11 +747,11 @@ export default function OrderSettings() {
                 <strong style={{ color: 'var(--text-main)' }}>{settings.defaultItemName || 'Chưa đặt'}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Khối lượng VNPost:</span>
+                <span style={{ color: 'var(--text-muted)' }}>Khối lượng gram (VNPost/VTP):</span>
                 <strong>{settings.defaultWeight}g</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Khối lượng J&T:</span>
+                <span style={{ color: 'var(--text-muted)' }}>Khối lượng kg (J&amp;T/GHTK):</span>
                 <strong>{settings.defaultWeightKg}kg</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
@@ -775,7 +777,7 @@ export default function OrderSettings() {
                 <strong>Tên hàng hóa:</strong> Tự động điền nếu không trích xuất được mã đơn hoặc tên sản phẩm từ tin nhắn.
               </li>
               <li>
-                <strong>Trọng lượng:</strong> Điền chính xác gram cho VNPost và kg cho J&T Express.
+                <strong>Trọng lượng:</strong> Điền chính xác gram cho VNPost / Viettel Post và kg cho J&amp;T Express / GHTK.
               </li>
               <li>
                 <strong>Đồng bộ Cloud:</strong> Mọi máy trạm và nhân viên trong Shop sẽ tự động dùng chung cấu hình này.

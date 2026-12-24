@@ -86,6 +86,8 @@
         "src/domain/carrier/ghtk/selectors.js",
         "src/domain/carrier/ghtk/autofill.js",
         "src/domain/order/order.validator.js",
+        "src/domain/order/order-status.js",
+        "src/domain/customer/customer-suggestions.js",
         "src/domain/parser/bulk-parser.service.js",
         "src/application/order-parser/parser.js",
         "src/application/history/history.js",

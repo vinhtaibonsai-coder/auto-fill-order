@@ -290,6 +290,42 @@
     text-align: left;
 }
 .panel-account-trigger:hover { color: #10b981; }
+.panel-defaults-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 4px;
+    margin-top: 2px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.25);
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+.panel-defaults-summary {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+.panel-defaults-sync-btn {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.panel-defaults-sync-btn:hover { color: #10b981; border-color: #10b981; }
+.panel-defaults-sync-btn.is-spinning { opacity: 0.6; cursor: wait; }
 .context-separator { color: var(--text-muted); }
 .panel-account-menu {
     position: absolute;
@@ -1587,6 +1623,210 @@
     color: #4b5563;
 }
 
+/* ─── ƯU TIÊN 4: GỢI Ý ĐƠN LẶP LẠI & MẪU ĐỊA CHỈ ─────────────────────── */
+.customer-repeat-suggestions {
+    display: grid;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 9px;
+    background: rgba(56, 189, 248, 0.08);
+}
+.repeat-suggestions-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+}
+.repeat-tier-badge {
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #0c4a6e;
+    background: #bae6fd;
+    white-space: nowrap;
+}
+.repeat-suggestions-meta {
+    font-size: 9.5px;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+.repeat-reuse-latest-btn {
+    display: grid;
+    gap: 1px;
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    border-radius: 7px;
+    background: rgba(16, 185, 129, 0.14);
+    color: var(--text-primary);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+.repeat-reuse-latest-btn:hover {
+    background: rgba(16, 185, 129, 0.24);
+}
+.repeat-reuse-sub {
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+.repeat-chip-label {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.repeat-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.repeat-address-chip-wrap {
+    display: inline-flex;
+    align-items: stretch;
+    max-width: 100%;
+}
+.repeat-address-chip,
+.repeat-goods-chip {
+    max-width: 100%;
+    padding: 4px 7px;
+    border: 1px solid var(--border-panel);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 9.5px;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.repeat-address-chip:hover,
+.repeat-goods-chip:hover {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.08);
+}
+.repeat-address-save-btn {
+    margin-left: 3px;
+    padding: 0 5px;
+    border: 1px solid var(--border-panel);
+    border-radius: 6px;
+    background: transparent;
+    color: #f59e0b;
+    font-size: 11px;
+    cursor: pointer;
+}
+.repeat-address-save-btn:hover {
+    background: rgba(245, 158, 11, 0.15);
+}
+.order-status-badge {
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #0369a1;
+    background: rgba(14, 165, 233, 0.16);
+}
+
+.saved-address-templates-card {
+    display: grid;
+    gap: 7px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-panel);
+    border-radius: 10px;
+    background: var(--card-bg);
+}
+.saved-address-templates-card[hidden] { display: none !important; }
+.saved-address-templates-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+}
+.saved-address-add-btn {
+    padding: 4px 8px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--text-primary);
+    font-size: 9.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.saved-address-add-btn:hover {
+    background: rgba(56, 189, 248, 0.26);
+}
+.saved-address-templates-list {
+    display: grid;
+    gap: 5px;
+}
+.saved-address-templates-empty {
+    font-size: 9.5px;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+.saved-address-template-item {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+}
+.saved-address-template-apply {
+    flex: 1;
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+    padding: 5px 7px;
+    border: 1px solid var(--border-panel);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+}
+.saved-address-template-apply:hover {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.08);
+}
+.saved-address-template-label {
+    font-size: 10px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.saved-address-template-address {
+    font-size: 9px;
+    line-height: 1.35;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+.saved-address-template-delete {
+    flex-shrink: 0;
+    width: 26px;
+    border: 1px solid var(--border-panel);
+    border-radius: 6px;
+    background: transparent;
+    color: #ef4444;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+.saved-address-template-delete:hover {
+    background: rgba(239, 68, 68, 0.14);
+}
+#vnpost-autofill-panel.light-mode .repeat-tier-badge {
+    background: #e0f2fe;
+    color: #075985;
+}
+#vnpost-autofill-panel.light-mode .order-status-badge {
+    background: #e0f2fe;
+    color: #075985;
+}
+
 /* ADDRESS ENGINE CARD */
 .address-engine-card {
     background: transparent;
@@ -2347,6 +2587,10 @@
 #vnpost-autofill-panel.light-mode .panel-context-strip {
     background: #ffffff;
     border-color: #e2e8f0;
+}
+#vnpost-autofill-panel.light-mode .panel-defaults-strip {
+    border-top-color: #e2e8f0;
+    color: #475569;
 }
 #vnpost-autofill-panel.light-mode #vnpost-panel-header-text,
 #vnpost-autofill-panel.light-mode .brand-title {

@@ -2,10 +2,60 @@
   const normTone = (str) => {
     if (!str) return "";
     return String(str).normalize('NFC').toLowerCase()
-      .replace(/oà/g, 'òa').replace(/oá/g, 'óa').replace(/oả/g, 'ỏa').replace(/oã/g, 'õa').replace(/oạ/g, 'ọa')
-      .replace(/oè/g, 'òe').replace(/oé/g, 'óe').replace(/oẻ/g, 'ỏe').replace(/oẽ/g, 'õe').replace(/oẹ/g, 'ọe')
-      .replace(/uỳ/g, 'ùy').replace(/uý/g, 'úy').replace(/uỷ/g, 'ủy').replace(/uỹ/g, 'ũy').replace(/uỵ/g, 'ụy');
+      .replace(/oà(?!\p{L})/gu, 'òa').replace(/oá(?!\p{L})/gu, 'óa').replace(/oả(?!\p{L})/gu, 'ỏa')
+      .replace(/oã(?!\p{L})/gu, 'õa').replace(/oạ(?!\p{L})/gu, 'ọa')
+      .replace(/oè(?!\p{L})/gu, 'òe').replace(/oé(?!\p{L})/gu, 'óe').replace(/oẻ(?!\p{L})/gu, 'ỏe')
+      .replace(/oẽ(?!\p{L})/gu, 'õe').replace(/oẹ(?!\p{L})/gu, 'ọe')
+      .replace(/(?<!q)uỳ(?!\p{L})/gu, 'ùy').replace(/(?<!q)uý(?!\p{L})/gu, 'úy')
+      .replace(/(?<!q)uỷ(?!\p{L})/gu, 'ủy').replace(/(?<!q)uỹ(?!\p{L})/gu, 'ũy')
+      .replace(/(?<!q)uỵ(?!\p{L})/gu, 'ụy');
   };
+
+  const _foldKey = (str) => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
+  const _stripWardAdmin = (str) => String(str || '').replace(/^(phường|xã|thị trấn|thị xã|đặc khu|p\.|x\.)\s+/i, '').trim();
+  const _stripProvAdmin = (str) => String(str || '').replace(/^(tỉnh|thành phố|tp\.?|t\.?)\s+/i, '').trim();
+  // So khớp tên có/không dấu nháy, gạch nối, khoảng trắng: "Ea H Leo" ~ "Ea H'Leo", "Chân Mây - Lăng Cô" ~ "Chân Mây – Lăng Cô".
+  const compactNameKey = (str) => normTone(_stripWardAdmin(str)).replace(/[\s'’‘`.\-–—]/g, '');
+
+  function getSplitStreetIndex(newAdmDb) {
+    if (!newAdmDb || !newAdmDb.split_streets) return null;
+    if (newAdmDb._splitStreetIndex) return newAdmDb._splitStreetIndex;
+    const index = new Map();
+    for (const item of (newAdmDb.split_streets.old_wards || [])) {
+      const provKey = _foldKey(_stripProvAdmin(item.province));
+      const nameKey = _foldKey(_stripWardAdmin(item.old_name));
+      if (!provKey || !nameKey) continue;
+      const key = provKey + '|' + nameKey;
+      const streets = Object.entries(item.streets || {})
+        .map(([k, v]) => [String(k || '').toLowerCase(), String(v || '')])
+        .filter(([k, v]) => k.length >= 3 && v)
+        .sort((a, b) => b[0].length - a[0].length);
+      if (!index.has(key)) index.set(key, []);
+      index.get(key).push(...streets);
+    }
+    try { newAdmDb._splitStreetIndex = index; } catch (_) {}
+    return index;
+  }
+
+  // Xã cũ bị chia thành nhiều xã mới: nếu tên đường duy nhất khớp một đích thì trả mã xã mới,
+  // còn lại trả null để parser coi là mơ hồ và không đoán bừa.
+  function resolveSplitWardByStreet(newAdmDb, province, wardPart, streetText) {
+    if (!streetText) return null;
+    const index = getSplitStreetIndex(newAdmDb);
+    if (!index) return null;
+    const provKey = _foldKey(_stripProvAdmin(province));
+    const nameKey = _foldKey(_stripWardAdmin(wardPart));
+    const streets = index.get(provKey + '|' + nameKey);
+    if (!streets || !streets.length) return null;
+    const compact = _foldKey(streetText).replace(/[^a-z0-9]/g, '');
+    if (!compact) return null;
+    const matched = streets.filter(([k]) => compact.includes(k));
+    if (!matched.length) return null;
+    // Bỏ key ngắn bị phủ bởi key dài hơn (vd sanho1 nằm trong sanho10)
+    const filtered = matched.filter(([k]) => !matched.some(([k2]) => k2.length > k.length && k2.includes(k)));
+    const targets = [...new Set(filtered.map(([, code]) => code))];
+    return targets.length === 1 ? targets[0] : null;
+  }
 
   const AddressParser = {
     tryToSplitWithoutCommas(addressStr, alreadyNormalized = false) {
@@ -190,6 +240,45 @@
                   }
                 }
                 if (foundWard) break;
+              }
+              // Khách ghi tên xã/phường cũ (không kèm quận/huyện): tra duy nhất theo old_units -> đơn vị 2 cấp mới
+              if (!foundWard) {
+                const oldCandidates = [];
+                for (const nw of newWards) {
+                  for (const ou of (nw.old_units || [])) {
+                    const rawOld = String(ou || '');
+                    if (/phần còn lại/i.test(rawOld)) continue;
+                    const oldCore = normTone(rawOld.replace(/^(phường|xã|thị trấn|p\.|x\.)\s+/i, '').trim());
+                    if (!oldCore) continue;
+                    const oldStrip = _strip(oldCore);
+                    const matchEnd = sLow.endsWith(oldCore);
+                    const matchStrip = !matchEnd && sLowStrip.endsWith(oldStrip);
+                    if (!matchEnd && !matchStrip) continue;
+                    const mLen = matchEnd ? oldCore.length : oldStrip.length;
+                    const idx = s.length - mLen;
+                    if (!(idx === 0 || sLow[idx - 1] === ' ' || sLow[idx - 1] === ',')) continue;
+                    let startIndex = idx;
+                    const beforeClean = s.substring(0, idx).trimEnd().replace(/[,\s\-]+$/, '');
+                    const prefixMatch = beforeClean.match(/(?:(?:\b|\s+)(?:phường|phuong|xã|xa|thị\s*trấn|thi\s*tran|p\.?|x\.?|tt\.?)|(?:\b|\s+)[px])$/i);
+                    if (prefixMatch) startIndex = beforeClean.length - prefixMatch[0].length;
+                    // Ưu tiên tên đường cụ thể khi xã cũ bị chia thành nhiều xã mới
+                    const splitTargetCode = resolveSplitWardByStreet(newAdmDb, province, s.substring(startIndex), s.substring(0, startIndex));
+                    if (splitTargetCode) {
+                      const targetWard = newWards.find(w => w.code === splitTargetCode);
+                      if (targetWard) {
+                        foundWard = { name: targetWard.name, distName: '', index: startIndex, isTwoLevel: true };
+                        break;
+                      }
+                    }
+                    if (!oldCandidates.some(c => c.name === nw.name)) {
+                      oldCandidates.push({ name: nw.name, distName: '', index: startIndex, isTwoLevel: true });
+                    }
+                  }
+                  if (foundWard) break;
+                }
+                if (!foundWard && oldCandidates.length === 1) {
+                  foundWard = oldCandidates[0];
+                }
               }
             }
           }
@@ -393,6 +482,7 @@
 
           // 3.0. Ưu tiên kiểm tra Đơn vị Hành chính Cấp 2 mới (NEW_ADM_DB 2025 trực thuộc Tỉnh/TP)
           let found2LevelWard = null;
+          let matchedByOldUnit = false;
           let newAdmDb = null;
           if (typeof globalThis !== 'undefined' && globalThis.NEW_ADM_DB) newAdmDb = globalThis.NEW_ADM_DB;
           else if (typeof window !== 'undefined' && window.NEW_ADM_DB) newAdmDb = window.NEW_ADM_DB;
@@ -407,12 +497,45 @@
                 const nwClean = normTone(w.name.replace(/^(phường|xã|thị trấn|p\.|x\.)\s+/i, '').trim());
                 return nwClean === cleanPartLow || normTone(w.name) === cleanPartLow;
               });
+              if (!found2LevelWard) {
+                const compactPart = compactNameKey(part);
+                const compactMatches = newWards.filter(w => compactNameKey(w.name) === compactPart);
+                if (compactPart && compactMatches.length === 1) found2LevelWard = compactMatches[0];
+              }
+              // Xã cũ bị chia thành nhiều xã mới: ưu tiên tên đường để xác định đích cụ thể.
+              if (!found2LevelWard) {
+                const splitStreetText = parts.slice(0, currentIdx).join(' ');
+                const splitTargetCode = resolveSplitWardByStreet(newAdmDb, province, part, splitStreetText);
+                if (splitTargetCode) {
+                  const targetWard = newWards.find(w => w.code === splitTargetCode);
+                  if (targetWard) {
+                    found2LevelWard = targetWard;
+                    matchedByOldUnit = true;
+                  }
+                }
+              }
+              // Nếu khách ghi tên xã/phường cũ (chưa kịp cập nhật tên mới 2025, không kèm quận/huyện cũ),
+              // tra duy nhất theo old_units để quy đổi sang đơn vị 2 cấp mới.
+              // Ví dụ: "Số 36 Đồng Nội 1, Đông Mỹ, Hà Nội" -> Xã Nam Phù (Đông Mỹ nay thuộc Xã Nam Phù).
+              if (!found2LevelWard) {
+                const compactPart = compactNameKey(part);
+                const oldUnitMatches = newWards.filter(w => (w.old_units || []).some(o => {
+                  const rawOld = String(o || '');
+                  if (/phần còn lại/i.test(rawOld)) return false;
+                  const oldCore = normTone(rawOld.replace(/^(phường|xã|thị trấn|p\.|x\.)\s+/i, '').trim());
+                  return oldCore && (oldCore === cleanPartLow || (compactPart && compactNameKey(rawOld) === compactPart));
+                }));
+                if (oldUnitMatches.length === 1) {
+                  found2LevelWard = oldUnitMatches[0];
+                  matchedByOldUnit = true;
+                }
+              }
             }
           }
 
           if (found2LevelWard) {
             let assignedWard = found2LevelWard.name;
-            if (/^(?:phường|phuong|p\.)/i.test(part) && /^xã\s+/i.test(assignedWard)) {
+            if (!matchedByOldUnit && /^(?:phường|phuong|p\.)/i.test(part) && /^xã\s+/i.test(assignedWard)) {
               assignedWard = assignedWard.replace(/^xã\s+/i, 'Phường ');
             }
             ward = assignedWard;
@@ -560,10 +683,9 @@
               streetRemainder = cleanPart.substring(0, cleanPart.length - wFull.length).trim();
               streetRemainder = streetRemainder.replace(/[\s,]+(?:phường|phuong|xã|xa|thị trấn|thi tran|quận|quan|huyện|huyen|thị xã|thi xa|tỉnh|tinh|thành phố|thanh pho|tp\.?|q\.?|h\.?|p\.?|tx\.?)[\s,]*$/i, '').trim();
               break;
-            } else if (wClean.startsWith(pClean) || pClean.startsWith(wClean)) {
-              matchedWard = w;
-              break;
             }
+            // KHÔNG dùng so khớp tiền tố (startsWith): số nhà như "27/7A..." sẽ bị nhận nhầm là "Phường 2"
+            // và làm mất toàn bộ phần đường/phố.
           }
 
           if (!matchedWard) {
@@ -664,11 +786,8 @@
                 streetRemainder = cleanPart.substring(0, cleanPart.length - wFull.length).trim();
                 streetRemainder = streetRemainder.replace(/[\s,]+(?:phường|phuong|xã|xa|thị trấn|thi tran|quận|quan|huyện|huyen|thị xã|thi xa|tỉnh|tinh|thành phố|thanh pho|tp\.?|q\.?|h\.?|p\.?|tx\.?)[\s,]*$/i, '').trim();
                 break;
-              } else if (wClean.startsWith(pClean) || pClean.startsWith(wClean)) {
-                resolvedWard = w;
-                resolvedDist = dist.name;
-                break;
               }
+              // KHÔNG dùng startsWith để tránh nhận nhầm số nhà/đường thành tên phường/xã số.
             }
             if (resolvedWard) break;
           }

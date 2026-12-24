@@ -94,7 +94,10 @@ async function _autoSyncOrders() {
       
       if (hasChanges) {
         const merged = Array.from(localMap.values()).filter(o => !o.deleted_at);
-        await chrome.storage.local.set({ [draftKey]: merged, savedOrders: merged }).catch(() => {});
+        await chrome.storage.local.set({ [draftKey]: merged }).catch(() => {});
+        if (draftKey !== 'savedOrders') {
+          await chrome.storage.local.remove(['savedOrders']).catch(() => {});
+        }
         // Thông báo cập nhật
         chrome.tabs.query({}, tabs => {
           tabs.forEach(t => {
@@ -143,13 +146,15 @@ async function _autoSyncOrders() {
 
         const patchSub = {
           [submittedKey]: mergedSub,
-          [`submittedOrders_${shopId}`]: mergedSub,
-          submittedOrders: mergedSub
+          [`submittedOrders_${shopId}`]: mergedSub
         };
         if (userId) {
           patchSub[`submittedOrders_${userId}`] = mergedSub;
         }
         await chrome.storage.local.set(patchSub).catch(() => {});
+        if (submittedKey !== 'submittedOrders') {
+          await chrome.storage.local.remove(['submittedOrders']).catch(() => {});
+        }
         chrome.tabs.query({}, tabs => {
           tabs.forEach(t => {
             if (t.url && (t.url.includes('options.html') || t.url.startsWith('chrome-extension://'))) {
@@ -203,6 +208,62 @@ async function _autoSyncConfig() {
             });
           }
         }
+
+        // Đồng bộ order_defaults (Cấu hình mặc định đơn hàng) từ bảng shops / RPC xuống storage dùng chung cho panel
+        try {
+          const cfg = await SupabaseCloud.loadConfig().catch(() => null);
+          const sessRes = await chrome.storage.local.get(['vnpost_session']).catch(() => ({}));
+          const token = sessRes?.vnpost_session?.access_token || cfg?.anonKey || '';
+          const rpcRes = await SupabaseCloud.rpc('owner_get_shop_order_defaults', { p_shop_id: shopId }).catch(() => null);
+          let cloudDefaults = rpcRes?.ok ? rpcRes?.data?.order_defaults : null;
+          let pkgWeight = 0;
+
+          if (cfg?.url && cfg?.anonKey) {
+            const shopRes = await fetch(
+              `${cfg.url.replace(/\/$/, '')}/rest/v1/shops?id=eq.${encodeURIComponent(shopId)}&select=order_defaults,default_package_weight`,
+              { headers: { apikey: cfg.anonKey, Authorization: `Bearer ${token}` } }
+            ).catch(() => null);
+            if (shopRes && shopRes.ok) {
+              const rows = await shopRes.json().catch(() => []);
+              if (rows?.[0]) {
+                pkgWeight = Number(rows[0].default_package_weight) || 0;
+                if (!cloudDefaults && rows[0].order_defaults) cloudDefaults = rows[0].order_defaults;
+              }
+            }
+          }
+
+          if (cloudDefaults && typeof cloudDefaults === 'object') {
+            const rawVnp = Number(cloudDefaults.defaultWeight) || 0;
+            const rawKg = Number(cloudDefaults.defaultWeightKg) || 0;
+            let vnpGram = rawVnp > 0 ? rawVnp : (pkgWeight >= 10 ? pkgWeight : (pkgWeight > 0 ? Math.round(pkgWeight * 1000) : (rawKg > 0 ? Math.round(rawKg * 1000) : 200)));
+            if ((vnpGram === 200 || vnpGram === 500) && pkgWeight > 0 && pkgWeight !== 200 && pkgWeight !== 500) {
+              vnpGram = pkgWeight >= 10 ? pkgWeight : Math.round(pkgWeight * 1000);
+            } else if (vnpGram === 200 && rawKg > 0 && rawKg !== 0.2 && rawKg !== 0.5) {
+              vnpGram = rawKg >= 10 ? rawKg : Math.round(rawKg * 1000);
+            }
+            let jtKg = rawKg > 0 ? rawKg : (pkgWeight > 0 ? (pkgWeight >= 10 ? pkgWeight / 1000 : pkgWeight) : (vnpGram / 1000));
+            if ((jtKg === 0.2 || jtKg === 0.5) && pkgWeight > 0 && pkgWeight !== 200 && pkgWeight !== 500) {
+              jtKg = pkgWeight >= 10 ? pkgWeight / 1000 : pkgWeight;
+            } else if (jtKg === 0.2 && vnpGram > 0 && vnpGram !== 200 && vnpGram !== 500) {
+              jtKg = vnpGram >= 10 ? vnpGram / 1000 : vnpGram;
+            }
+            const effPkgGram = vnpGram !== 200 ? Math.round(vnpGram) : (jtKg !== 0.2 ? Math.round(jtKg * 1000) : (pkgWeight || 200));
+
+            await chrome.storage.local.set({
+              order_default_settings: {
+                ...cloudDefaults,
+                defaultWeight: vnpGram,
+                defaultWeightKg: jtKg
+              },
+              default_goods_name: cloudDefaults.defaultItemName || cloudDefaults.defaultGoodsName || 'Hàng hóa',
+              default_weight_vnpost: vnpGram,
+              default_weight_jt: jtKg,
+              default_package_weight: effPkgGram,
+              draft_queue_enabled: cloudDefaults.showDraftQueue ?? true,
+              order_defaults_synced_at: Date.now()
+            }).catch(() => {});
+          }
+        } catch (_) {}
       }
     }
   } catch (e) {
@@ -241,8 +302,9 @@ chrome.alarms.create(ALARM_VERSION_CHECK, { periodInMinutes: 30 });
 chrome.alarms.create(ALARM_CACHE_EVICTION, { periodInMinutes: 240 });
 // ALARM_DEVICE_CHECK được đăng ký ở phần dưới cùng với enforceDeviceRevokedRule
 
-// Chạy kiểm tra phiên bản ngay khi khởi động
+// Chạy kiểm tra phiên bản & đồng bộ cấu hình shop ngay khi khởi động
 setTimeout(_autoCheckVersion, 2000);
+setTimeout(_autoSyncConfig, 3500);
 setTimeout(() => {
   if (typeof parseCache !== 'undefined' && typeof parseCache.evictExpiredKeys === 'function') {
     parseCache.evictExpiredKeys().catch(() => {});

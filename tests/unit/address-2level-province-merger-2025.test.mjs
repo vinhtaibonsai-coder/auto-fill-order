@@ -70,7 +70,7 @@ test('Địa chỉ 2 cấp mới 2025: Bình Chuẩn, Thuận An, Bình Dương 
   const res2Level = await AddressRules.resolveTwoLevel(parsed.ward, parsed.district, parsed.province);
   assert.equal(res2Level.province, 'Thành phố Hồ Chí Minh', '2 cấp mới phải gộp Bình Dương về Thành phố Hồ Chí Minh');
   assert.equal(res2Level.district, '', '2 cấp mới phải bỏ quận/huyện');
-  assert.equal(res2Level.ward, 'Phường Bình Chuẩn', '2 cấp mới giữ nguyên Phường Bình Chuẩn, không bị sáp nhập nhầm sang phường khác');
+  assert.equal(res2Level.ward, 'Phường Thuận Giao', 'Theo bảng đối chiếu chính thức, Phường Bình Chuẩn bị chia; mã 25969 giữ nguyên thành Phường Thuận Giao');
 });
 
 test('Province Merger Map: Quy hoạch gộp 29 tỉnh thành 2025 hoạt động chính xác', (t) => {

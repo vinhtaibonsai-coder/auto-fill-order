@@ -283,16 +283,16 @@
       });
     },
 
-    async _saveOrdersToLocal(orders) {
+    async _saveOrdersToLocal(rawOrders) {
+      const orders = Array.isArray(rawOrders)
+        ? rawOrders.map(o => this._compactOrderForLocal(o))
+        : [];
       const key = await this._getScopedKey('savedOrders');
       const now = Date.now();
       const payload = { 
         [key]: orders,
         draft_queue_updated_at: now
       };
-      if (key !== 'savedOrders') {
-        payload.savedOrders = orders;
-      }
       return new Promise((resolve, reject) => {
         try {
           if (this.isExtensionAvailable()) {
@@ -300,15 +300,21 @@
               if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.lastError) {
                 reject(chrome.runtime.lastError);
               } else {
+                if (key !== 'savedOrders' && typeof chrome.storage.local.remove === 'function') {
+                  chrome.storage.local.remove(['savedOrders'], () => {});
+                }
                 this._invalidateOrdersCache();
                 resolve();
               }
             });
           } else {
-            localStorage.setItem(key, JSON.stringify(orders));
-            if (key !== 'savedOrders') {
-              localStorage.setItem('savedOrders', JSON.stringify(orders));
+            try {
+              localStorage.setItem(key, JSON.stringify(orders));
+            } catch (quotaErr) {
+              if (key !== 'savedOrders') localStorage.removeItem('savedOrders');
+              localStorage.setItem(key, JSON.stringify(orders.slice(0, 1000)));
             }
+            if (key !== 'savedOrders') localStorage.removeItem('savedOrders');
             localStorage.setItem('draft_queue_updated_at', String(now));
             this._invalidateOrdersCache();
             resolve();
@@ -402,7 +408,7 @@
           return idB - idA;
         });
 
-        if (combinedList.length > 1000) combinedList = combinedList.slice(0, 1000);
+        if (combinedList.length > 5000) combinedList = combinedList.slice(0, 5000);
 
         const otherShopsOrders = rawOrders.filter(o => o && String(o.shopId || '') !== (activeShopId || ''));
         const mergedAll = [...combinedList, ...otherShopsOrders];
@@ -506,14 +512,14 @@
         }
       }
 
-      // Giới hạn lưu trữ cục bộ tối đa 1000 đơn hàng gần nhất của shop này
-      if (updatedOrdersList.length > 1000) {
+      // Giới hạn lưu trữ cục bộ tối đa 5000 đơn hàng gần nhất của shop này
+      if (updatedOrdersList.length > 5000) {
         updatedOrdersList.sort((a,b) => {
           const tA = Number(a.id?.split('_')[1]) || 0;
           const tB = Number(b.id?.split('_')[1]) || 0;
           return tB - tA;
         });
-        updatedOrdersList = updatedOrdersList.slice(0, 1000);
+        updatedOrdersList = updatedOrdersList.slice(0, 5000);
       }
 
       // Hợp nhất với các shop khác
@@ -790,8 +796,8 @@
                   const tB = Number(b.id?.split('_')[1]) || 0;
                   return tB - tA;
                 });
-                if (merged.length > 1000) {
-                  merged = merged.slice(0, 1000);
+                if (merged.length > 5000) {
+                  merged = merged.slice(0, 5000);
                 }
                 await this._saveOrdersToLocal(merged);
                 resolve({ ok: true, count: merged.length - localOrders.length });
@@ -826,8 +832,8 @@
             const tB = Number(b.id?.split('_')[1]) || 0;
             return tB - tA;
           });
-          if (merged.length > 1000) {
-            merged = merged.slice(0, 1000);
+          if (merged.length > 5000) {
+            merged = merged.slice(0, 5000);
           }
           await this._saveOrdersToLocal(merged);
           return { ok: true, count: merged.length - localOrders.length };
@@ -924,7 +930,7 @@
                   const tB = Number(b.id?.split('_')[1]) || 0;
                   return tB - tA;
                 });
-                if (merged.length > 1000) merged = merged.slice(0, 1000);
+                if (merged.length > 5000) merged = merged.slice(0, 5000);
                 await this._saveOrdersToLocal(merged);
                 resolve({ ok: true, count: cloudOrders.length, newCount: merged.length - localOrders.length });
               });
@@ -941,7 +947,7 @@
           cloudOrders.forEach(o => { if (!localMap.has(o.id)) localMap.set(o.id, o); });
           let merged = Array.from(localMap.values());
           merged.sort((a, b) => (Number(b.id?.split('_')[1]) || 0) - (Number(a.id?.split('_')[1]) || 0));
-          if (merged.length > 1000) merged = merged.slice(0, 1000);
+          if (merged.length > 5000) merged = merged.slice(0, 5000);
           await this._saveOrdersToLocal(merged);
           return { ok: true, count: cloudOrders.length, newCount: merged.length - localOrders.length };
         }
@@ -988,25 +994,53 @@
       });
     },
 
-    async _saveSubmittedOrdersToLocal(orders) {
+    _compactOrderForLocal(order) {
+      if (!order || typeof order !== 'object') return order;
+      const copy = { ...order };
+      if (typeof copy.imageThumbnail === 'string' && copy.imageThumbnail.length > 4096) {
+        delete copy.imageThumbnail;
+      }
+      if (typeof copy.rawImage === 'string' && copy.rawImage.length > 4096) {
+        delete copy.rawImage;
+      }
+      return copy;
+    },
+
+    async _saveSubmittedOrdersToLocal(rawOrders) {
+      const orders = Array.isArray(rawOrders)
+        ? rawOrders.map(o => this._compactOrderForLocal(o))
+        : [];
       const key = await this._getSubmittedKey();
       const activeShop = await this.getActiveShop().catch(() => null);
       const shopId = activeShop ? (activeShop.id || activeShop) : 'shop_default';
       const fallbackKey = `submittedOrders_${shopId}`;
+      const payload = { [key]: orders, [fallbackKey]: orders };
       return new Promise((resolve, reject) => {
         try {
           if (this.isExtensionAvailable()) {
-            chrome.storage.local.set({ [key]: orders, [fallbackKey]: orders, submittedOrders: orders }, () => {
+            chrome.storage.local.set(payload, () => {
               if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.lastError) {
                 reject(chrome.runtime.lastError);
               } else {
+                if (key !== 'submittedOrders' && fallbackKey !== 'submittedOrders' && typeof chrome.storage.local.remove === 'function') {
+                  chrome.storage.local.remove(['submittedOrders'], () => {});
+                }
                 resolve();
               }
             });
           } else {
-            localStorage.setItem(key, JSON.stringify(orders));
-            localStorage.setItem(fallbackKey, JSON.stringify(orders));
-            localStorage.setItem('submittedOrders', JSON.stringify(orders));
+            try {
+              localStorage.setItem(key, JSON.stringify(orders));
+              if (fallbackKey !== key) localStorage.setItem(fallbackKey, JSON.stringify(orders));
+              if (key !== 'submittedOrders' && fallbackKey !== 'submittedOrders') {
+                localStorage.removeItem('submittedOrders');
+              }
+            } catch (quotaErr) {
+              if (key !== 'submittedOrders') localStorage.removeItem('submittedOrders');
+              if (fallbackKey !== key) localStorage.removeItem(fallbackKey);
+              localStorage.removeItem('savedOrders');
+              localStorage.setItem(key, JSON.stringify(orders.slice(0, 1500)));
+            }
             resolve();
           }
         } catch (e) {
@@ -2071,12 +2105,12 @@
 
                 let merged = Array.from(map.values());
                 merged.sort((a, b) => new Date(b.submittedAt || b.submitted_at || 0) - new Date(a.submittedAt || a.submitted_at || 0));
-                if (merged.length > 500) merged = merged.slice(0, 500);
+                if (merged.length > 5000) merged = merged.slice(0, 5000);
 
                 // Push merged list back to cloud to guarantee 100% cloud sync
                 chrome.runtime.sendMessage({ action: 'pushSubmittedOrders', orders: merged }, () => {});
 
-                chrome.storage.local.set({ [this._submittedKey]: merged }, () => {
+                this._saveSubmittedOrdersToLocal(merged).then(() => {
                   resolve({ ok: true, count: cloudOrders.length, newCount: merged.length - localOrders.length });
                 });
               });
@@ -2108,13 +2142,13 @@
 
           let merged = Array.from(map.values());
           merged.sort((a, b) => new Date(b.submittedAt || b.submitted_at || 0) - new Date(a.submittedAt || a.submitted_at || 0));
-          if (merged.length > 500) merged = merged.slice(0, 500);
+          if (merged.length > 5000) merged = merged.slice(0, 5000);
 
           if (c && typeof c.pushSubmittedOrders === 'function') {
             c.pushSubmittedOrders(merged).catch(() => {});
           }
 
-          localStorage.setItem(this._submittedKey, JSON.stringify(merged));
+          await this._saveSubmittedOrdersToLocal(merged);
           return { ok: true, count: (cloudOrders || []).length, newCount: merged.length - localOrders.length };
         }
       } catch (e) { return { ok: false, reason: e.message }; }

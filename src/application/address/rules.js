@@ -29,6 +29,12 @@
       const _pw = (s) => _nn(s).replace(/^(phuong|xa|thi tran|thi xa|p\.|x\.)\s+/, '').trim();
       const _pd = (s) => _nn(s).replace(/^(quan|huyen|thi xa|thanh pho|tp\.?|q\.|h\.)\s+/, '').trim();
       const _pp = (s) => _nn(s).replace(/^(tinh|thanh pho|tp\.?|t\.?)\s+/, '').trim();
+      // Chỉ quy đổi khi old_unit khớp DUY NHẤT 1 xã/phường mới; nếu mơ hồ thì không đoán bừa.
+      const findUniqueOldWard = (list, wn) => {
+        if (!wn) return null;
+        const matches = (list || []).filter(w => (w.old_units || []).some(o => _pw(o) === wn));
+        return matches.length === 1 ? matches[0] : null;
+      };
 
       // === Bước 0.5: Phát hiện và quy đổi địa chỉ cấp 2 mới (chuẩn VNPost sau sáp nhập 2025) ===
       if (prov && newAdmDb) {
@@ -51,8 +57,8 @@
               isCurrentActiveWardInProv = provKeys.some(k => ADM_DB.wards[k].some(w => _pw(w) === wardNorm));
             }
             if (!newWard && !isCurrentActiveWardInProv) {
-              newWard = newWards.find(w => (w.old_units || []).some(o => _pw(o) === wardNorm));
-              viaOldUnit = true;
+              newWard = findUniqueOldWard(newWards, wardNorm);
+              viaOldUnit = !!newWard;
             }
             if (newWard) {
               let finalWard = newWard.name;
@@ -120,8 +126,8 @@
               let newWard = newWards.find(w => _pw(w.name) === wardNorm);
               let viaOldUnit = false;
               if (!newWard) {
-                newWard = newWards.find(w => (w.old_units || []).some(o => _pw(o) === wardNorm));
-                viaOldUnit = true;
+                newWard = findUniqueOldWard(newWards, wardNorm);
+                viaOldUnit = !!newWard;
               }
               if (newWard) {
                 let finalWard = newWard.name;
@@ -414,8 +420,8 @@
             let newWard = newWards.find(w => _pw(w.name) === wardNorm);
             let viaOldUnit = false;
             if (!newWard) {
-              newWard = newWards.find(w => (w.old_units || []).some(o => _pw(o) === wardNorm));
-              viaOldUnit = true;
+              newWard = findUniqueOldWard(newWards, wardNorm);
+              viaOldUnit = !!newWard;
             }
             if (newWard) {
               const oldWard = ward;

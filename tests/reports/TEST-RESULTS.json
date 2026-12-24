@@ -7,7 +7,7 @@
     {
       "name": "test-data.json is valid JSON",
       "status": "✅ PASS",
-      "duration": "1ms"
+      "duration": "0ms"
     },
     {
       "name": "master_admin config exists",
@@ -122,7 +122,7 @@
     {
       "name": "File exists: src/domain/permission/permission.service.js",
       "status": "✅ PASS",
-      "duration": "1ms"
+      "duration": "0ms"
     },
     {
       "name": "File exists: src/domain/audit/audit.service.js",
@@ -222,7 +222,7 @@
     {
       "name": "File exists: database/migrations/v119_retention_automation_snapshots.sql",
       "status": "✅ PASS",
-      "duration": "1ms"
+      "duration": "0ms"
     },
     {
       "name": "File exists: database/migrations/v120_reseller_portal_production.sql",
@@ -302,7 +302,7 @@
     {
       "name": "File exists: src/domain/admin/wallet.engine.js",
       "status": "✅ PASS",
-      "duration": "0ms"
+      "duration": "1ms"
     },
     {
       "name": "File exists: src/domain/admin/unit-economics.engine.js",
@@ -387,7 +387,7 @@
     {
       "name": "Migration database/migrations/v5_master_admin_schema.sql contains required keywords",
       "status": "✅ PASS",
-      "duration": "1ms"
+      "duration": "0ms"
     },
     {
       "name": "Migration database/migrations/v6_DEPRECATED_panel_accounts.sql contains required keywords",
@@ -397,7 +397,7 @@
     {
       "name": "Migration database/migrations/v109_admin_p1_p2_commercial_intelligence.sql contains required keywords",
       "status": "✅ PASS",
-      "duration": "0ms"
+      "duration": "1ms"
     },
     {
       "name": "Migration database/migrations/v110_admin_p3_retention_engine.sql contains required keywords",
@@ -422,7 +422,7 @@
     {
       "name": "Migration database/migrations/v115_system_incidents_and_alert_rules.sql contains required keywords",
       "status": "✅ PASS",
-      "duration": "1ms"
+      "duration": "0ms"
     },
     {
       "name": "Migration database/migrations/v116_provider_resilience_and_analytics.sql contains required keywords",
@@ -432,7 +432,7 @@
     {
       "name": "Migration database/migrations/v117_standardize_job_outbox_reliability.sql contains required keywords",
       "status": "✅ PASS",
-      "duration": "0ms"
+      "duration": "1ms"
     },
     {
       "name": "Migration database/migrations/v118_data_quality_intelligence.sql contains required keywords",
@@ -457,7 +457,7 @@
     {
       "name": "Migration database/migrations/v122_unit_economics_intelligence.sql contains required keywords",
       "status": "✅ PASS",
-      "duration": "0ms"
+      "duration": "1ms"
     },
     {
       "name": "Migration database/migrations/v123_harden_admin_delete_shop_idor.sql contains required keywords",
@@ -472,12 +472,12 @@
     {
       "name": "auth.service.js exports required functions",
       "status": "✅ PASS",
-      "duration": "1ms"
+      "duration": "0ms"
     },
     {
       "name": "auth.session.js handles session management",
       "status": "✅ PASS",
-      "duration": "0ms"
+      "duration": "1ms"
     },
     {
       "name": "permission.service.js exports RBAC logic",
@@ -492,17 +492,17 @@
     {
       "name": "audit.service.js logs actions",
       "status": "✅ PASS",
-      "duration": "1ms"
+      "duration": "0ms"
     },
     {
       "name": "admin-dashboard/master-admin.js is non-empty",
       "status": "✅ PASS",
-      "duration": "0ms"
+      "duration": "1ms"
     },
     {
       "name": "admin-dashboard/login.html has login form",
       "status": "✅ PASS",
-      "duration": "1ms"
+      "duration": "0ms"
     },
     {
       "name": "AI Cost engine exports calculateAiCost",
@@ -532,7 +532,7 @@
     {
       "name": "Reseller engine exports calculateCommission and calculateRefundReversal",
       "status": "✅ PASS",
-      "duration": "0ms"
+      "duration": "1ms"
     },
     {
       "name": "Prepaid wallet engine exports WalletEngine",
@@ -547,7 +547,7 @@
     {
       "name": "Quick-copy persistence exports obfuscatePayload and clearAllLocalDrafts",
       "status": "✅ PASS",
-      "duration": "1ms"
+      "duration": "0ms"
     },
     {
       "name": "No hardcoded Supabase service_role key in source",
@@ -557,16 +557,16 @@
     {
       "name": "No hardcoded passwords in source code",
       "status": "✅ PASS",
-      "duration": "1ms"
+      "duration": "2ms"
     },
     {
       "name": "manifest.json has minimum permissions",
       "status": "✅ PASS",
-      "duration": "1ms"
+      "duration": "0ms"
     }
   ],
-  "startTime": "2026-12-15T10:07:29.110Z",
-  "endTime": "2026-12-15T10:07:29.178Z",
+  "startTime": "2026-12-17T07:09:13.648Z",
+  "endTime": "2026-12-17T07:09:13.687Z",
   "environment": {
     "offline_dev_mode": true,
     "supabase_configured": false,

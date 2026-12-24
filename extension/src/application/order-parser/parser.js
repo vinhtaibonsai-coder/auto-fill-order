@@ -107,7 +107,9 @@ const OrderProcessor = {
       }
 
       // 3. Tìm số tiền kèm đơn vị tiền tệ rõ ràng nằm trong dòng (vd: "Đã lên Cloud 1.100.000đ 🔵 Shop trả cước")
-      const currencyMatch = raw.match(/\b([0-9]{1,3}(?:\.[0-9]{3})+|[0-9]+)\s*(?:đ|d|vnd|đồng|dong)(?!\p{L})/iu);
+      // Không bắt nhầm "36 đồng nội" (đồng = địa danh) thành tiền tệ: từ "đồng/dong" phải đứng cuối cụm,
+      // không được theo sau bởi một từ khác (vd: "đồng nội", "đồng bằng"...).
+      const currencyMatch = raw.match(/\b([0-9]{1,3}(?:\.[0-9]{3})+|[0-9]+)\s*(?:(?:đ|d|vnd)(?!\p{L})|(?:đồng|dong)(?!\p{L})(?!\s+\p{L}))/iu);
       if (currencyMatch && currencyMatch[1]) {
         const amount = OrderProcessor.parseCOD(currencyMatch[1]) || 0;
         if (amount > 0) {
@@ -626,6 +628,12 @@ const OrderProcessor = {
         const prefixNameMatch = l.match(/^([a-zA-ZÀ-ỹ\s]{2,35})[:;\-–]\s*(?:sđt|sdt|đt|dt|tel|phone|lh)?\s*(?:\+84|84|0)(?:\s*[\.\-]?\s*\d){8,10}\b/i);
         if (prefixNameMatch && prefixNameMatch[1]) {
           let clean = prefixNameMatch[1].trim();
+          // Nếu dòng gộp tên+SĐT+địa chỉ (vd: "Việt, 0911..., 202 Đinh Tiên Hoàng...") thì phần tên
+          // trước SĐT thường chỉ là mảnh tên đơn lẻ; bỏ qua để bước sau lấy họ tên đầy đủ từ dòng nick/acc.
+          const restAfterPhone = l.slice(prefixNameMatch[0].length).trim();
+          const isSingleWord = !/\s/.test(clean);
+          const restHasAddress = /(?:đường|phố|ngõ|phường|xã|quận|huyện|tỉnh|tp\.|thành\s*phố|số\s*nhà|tổ|khu|căn\s*hộ|chung\s*cư|tòa)/i.test(restAfterPhone);
+          if (isSingleWord && restHasAddress) continue;
           // Loại bỏ nếu phần bắt match chỉ là nhãn SĐT, địa chỉ, COD (vd: "Sdt: 0982...", "Đc : 84...", "Cod : 0...")
           if (/^(?:sđt|sdt|đt|dt|tel|phone|lh|liên\s*hệ|điện\s*thoại|hotline|zalo|địa\s*chỉ|đ\/c|đc|dc|address|cod|tiền|thu\s*hộ|thu\s*cước|cước|ship|giá)(?:\s*(?:nhận|người\s*nhận|kh|khách|của\s*khách|liên\s*hệ))?$/i.test(clean)) continue;
           clean = clean.replace(/^(khách\s*hàng|người\s*nhận|khách|tên)[:\s]*/i, '').trim();
@@ -656,6 +664,36 @@ const OrderProcessor = {
         }
       }
 
+      // Bước 1.1: Ưu tiên dòng tên ngắn nằm sát ngay trên dòng SĐT (vd: "Tuấn vandijk\n0372662492", "Quân\n0904983747")
+      // trước dòng nick Facebook không có SĐT (vd: "quan tran ( acc kim sa tùng )").
+      if (phones.length > 0) {
+        for (let i = 0; i < lines.length; i++) {
+          const l = lines[i];
+          if (phones.some(p => l.replace(/\D/g, '').includes(p.replace(/\D/g, '')))) {
+            if (i > 0) {
+              let prev = lines[i - 1].trim();
+              prev = prev.replace(/^(?:(?:tên\s*)?người\s*nhận|tên\s*khách|tên|khách|anh|chị|em|c\/|a\/|đ\/c)[:\s\-•]*/iu, '').trim();
+              prev = prev.replace(/\t+/g, ' ').replace(/\s+/g, ' ');
+              prev = prev.split(/[\(\[]/)[0].trim().replace(/^[-\|\:\s\.\,\/]+|[-\|\:\s\.\,\/]+$/g, '').trim();
+              // Nếu dòng trên chỉ là 1 từ và là hậu tố của tên đầy đủ ở dòng kề trước (vd: "Phạm Lân" / "lân" / "0946..."),
+              // bỏ qua để các bước sau lấy nguyên họ tên thay vì chỉ mảnh "lân".
+              if (i >= 2 && !/\s/.test(prev)) {
+                const above = lines[i - 2].trim().toLowerCase();
+                if (above !== prev.toLowerCase() && above.endsWith(' ' + prev.toLowerCase()) && !/\d/.test(above)) continue;
+              }
+              // Một dòng đơn lẻ kết bằng dấu phẩy là mảnh tên từ dòng gộp tên+SĐT+địa chỉ (vd: "Việt,"),
+              // không phải tên đầy đủ → bỏ qua để bước sau lấy họ tên đầy đủ từ dòng nick/acc.
+              if (!/\s/.test(prev) && lines[i - 1].endsWith(',')) continue;
+              const isAddrOrCode = /\d/.test(prev) || /(?:ấp|thôn|xóm|xã|huyện|tỉnh|quận|phường|đường|phố|ngõ|ngách|số\s*nhà|cầu|kho|chung\s*cư|tòa|e\d+[\.-]|cod|tiền|hà\s*nội|hcm|đà\s*nẵng|cần\s*thơ)/i.test(prev);
+              const isPhoneOrLabel = /^(?:sđt|sdt|đt|dt|tel|phone|lh|liên\s*hệ|mobile|cod|tiền|cước|người\s*nhận|tên\s*khách|khách|địa\s*chỉ|đc|đ\/c)[:\s\-•]*$/iu.test(prev);
+              if (!isAddrOrCode && !isPhoneOrLabel && prev.length >= 2 && prev.length <= 35 && !chatterKeywords.test(prev)) {
+                return prev;
+              }
+            }
+          }
+        }
+      }
+
       // Bước 1.5: Tìm dòng chứa tên kèm Nick/Acc Facebook (vd: "lại văn vũ ( acc kim sa tùng )", "vu quang anh ( acc diem huong )", "đạt lưu ) acc diem huong )")
       for (const l of lines) {
         const trimmed = l.trim();
@@ -673,26 +711,6 @@ const OrderProcessor = {
           const isAddress = /(?:ấp|thôn|xóm|xã|huyện|tỉnh|quận|phường|đường|phố|ngõ|ngách|số\s*nhà|tdp|kp|khu|vinhomes|city|chung\s*cư|tòa|toà)/i.test(clean);
           if (clean.length >= 2 && clean.length <= 45 && !isAddress && !chatterKeywords.test(clean)) {
             return clean;
-          }
-        }
-      }
-
-      // Bước 1.1: Ưu tiên dòng tên ngắn nằm sát ngay trên dòng SĐT (vd: "Tuấn vandijk\n0372662492")
-      if (phones.length > 0) {
-        for (let i = 0; i < lines.length; i++) {
-          const l = lines[i];
-          if (phones.some(p => l.replace(/\D/g, '').includes(p.replace(/\D/g, '')))) {
-            if (i > 0) {
-              let prev = lines[i - 1].trim();
-              prev = prev.replace(/^(?:(?:tên\s*)?người\s*nhận|tên\s*khách|tên|khách|anh|chị|em|c\/|a\/|đ\/c)[:\s\-•]*/iu, '').trim();
-              prev = prev.replace(/\t+/g, ' ').replace(/\s+/g, ' ');
-              prev = prev.split(/[\(\[]/)[0].trim().replace(/^[-\|\:\s\.\,\/]+|[-\|\:\s\.\,\/]+$/g, '').trim();
-              const isAddrOrCode = /\d/.test(prev) || /(?:ấp|thôn|xóm|xã|huyện|tỉnh|quận|phường|đường|phố|ngõ|ngách|số\s*nhà|cầu|kho|chung\s*cư|tòa|e\d+[\.-]|cod|tiền|hà\s*nội|hcm|đà\s*nẵng|cần\s*thơ)/i.test(prev);
-              const isPhoneOrLabel = /^(?:sđt|sdt|đt|dt|tel|phone|lh|liên\s*hệ|mobile|cod|tiền|cước|người\s*nhận|tên\s*khách|khách|địa\s*chỉ|đc|đ\/c)[:\s\-•]*$/iu.test(prev);
-              if (!isAddrOrCode && !isPhoneOrLabel && prev.length >= 2 && prev.length <= 35 && !chatterKeywords.test(prev)) {
-                return prev;
-              }
-            }
           }
         }
       }

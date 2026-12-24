@@ -387,6 +387,9 @@ Deno.serve(async (req) => {
     }
 
     // 7. Ghi chép lịch sử đổi trạng thái vào order_events (nếu có bảng)
+    const statusChanged = String(mappedStatus || '').toLowerCase() !== String(currentStatus || '').toLowerCase();
+    const resolvedOrderCode = orderCode || (submittedOrder ? submittedOrder.order_code : '') || (draftOrder ? draftOrder.order_code : '') || '';
+    const resolvedTrackingCode = itemCode || (submittedOrder ? submittedOrder.tracking_code : '') || '';
     try {
       await supabase
         .from('order_events')
@@ -395,9 +398,15 @@ Deno.serve(async (req) => {
           submitted_order_id: submittedOrder ? String(submittedOrder.id) : null,
           shop_id: shopId,
           event: 'WEBHOOK_UPDATE',
+          event_type: statusChanged ? 'STATUS_CHANGED' : 'WEBHOOK_UPDATE',
+          actor_type: 'CARRIER',
+          source: 'webhook',
+          order_code: resolvedOrderCode || null,
           status: mappedStatus,
           before_status: currentStatus,
           after_status: mappedStatus,
+          before_patch: { status: currentStatus },
+          after_patch: { status: mappedStatus, tracking_code: resolvedTrackingCode || null },
           meta: {
             carrier: 'vnpost',
             statusCode,
@@ -409,6 +418,47 @@ Deno.serve(async (req) => {
           created_at: new Date().toISOString()
         });
     } catch (_) {}
+
+    // Uu tien 5: Tao thong bao real-time khi trang thai don thay doi
+    if (statusChanged) {
+      try {
+        const statusLabelMap: Record<string, string> = {
+          submitted: '\u0110\u00e3 g\u1eedi',
+          pending: 'Ch\u1edd x\u1eed l\u00fd',
+          processing: '\u0110ang x\u1eed l\u00fd',
+          delivering: '\u0110ang giao h\u00e0ng',
+          delivered: 'Giao th\u00e0nh c\u00f4ng',
+          returned: 'Chuy\u1ec3n ho\u00e0n',
+          cancelled: '\u0110\u00e3 h\u1ee7y',
+          failed: 'Giao th\u1ea5t b\u1ea1i'
+        };
+        const oldLabel = statusLabelMap[String(currentStatus || '').toLowerCase()] || String(currentStatus || '\u0110\u00e3 g\u1eedi');
+        const newLabel = statusLabelMap[String(mappedStatus || '').toLowerCase()] || String(mappedStatus || '');
+        const ref = resolvedTrackingCode || resolvedOrderCode || '\u0111\u01a1n h\u00e0ng';
+        const level = mappedStatus === 'delivered'
+          ? 'SUCCESS'
+          : (['returned', 'failed', 'cancelled'].includes(String(mappedStatus)) ? 'WARNING' : 'INFO');
+        const notifTitle = `C\u1eadp nh\u1eadt \u0111\u01a1n ${ref}: ${newLabel}`;
+        const notifMessage = `${ref}${resolvedOrderCode && resolvedTrackingCode ? ' (' + resolvedOrderCode + ')' : ''}: ${oldLabel} -> ${newLabel}${statusName ? ' (' + statusName + ')' : ''} - VNPOST`;
+
+        const notifRow: Record<string, any> = {
+          title: notifTitle,
+          message: notifMessage,
+          content: notifMessage,
+          type: 'ORDER_STATUS',
+          level,
+          target: 'all',
+          shop_id: shopId,
+          is_read: false,
+          is_global: false,
+          created_at: new Date().toISOString()
+        };
+        const { error: notifErr } = await supabase.from('notifications').insert(notifRow);
+        if (notifErr) console.warn('Notification insert warning:', notifErr.message);
+      } catch (notifEx) {
+        console.warn('Notification insert exception:', notifEx);
+      }
+    }
 
     return json({ 
       success: true, 

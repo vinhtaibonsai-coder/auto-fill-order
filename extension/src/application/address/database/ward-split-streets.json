@@ -1,0 +1,731 @@
+{
+  "version": 1,
+  "source": "AnDpTri/vietnamese-address-normalization (bang_xa_chia_theo_duong.csv @1f1adc5)",
+  "old_wards": [
+    {
+      "old_code": "00007",
+      "old_name": "Phường Cống Vị",
+      "old_district": "Quận Ba Đình",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "daotan": "00025",
+        "lieugiai": "00008"
+      }
+    },
+    {
+      "old_code": "00025",
+      "old_name": "Phường Ngọc Khánh",
+      "old_district": "Quận Ba Đình",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "daotan": "00025",
+        "lieugiai": "00025",
+        "nguyenchithanh": "00025",
+        "phamhuythong": "00025"
+      }
+    },
+    {
+      "old_code": "00034",
+      "old_name": "Phường Thành Công",
+      "old_district": "Quận Ba Đình",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "thanhcong": "00025"
+      }
+    },
+    {
+      "old_code": "00070",
+      "old_name": "Phường Hàng Trống",
+      "old_district": "Quận Hoàn Kiếm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "lethaito": "00070"
+      }
+    },
+    {
+      "old_code": "00073",
+      "old_name": "Phường Cửa Nam",
+      "old_district": "Quận Hoàn Kiếm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "lythuongkiet": "00082"
+      }
+    },
+    {
+      "old_code": "00079",
+      "old_name": "Phường Tràng Tiền",
+      "old_district": "Quận Hoàn Kiếm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "batrieu": "00082",
+        "dinhtienhoang": "00070",
+        "lephunghieu": "00070",
+        "lydaothanh": "00070",
+        "lythaito": "00070",
+        "ngoquyen": "00070",
+        "tongdan": "00070"
+      }
+    },
+    {
+      "old_code": "00094",
+      "old_name": "Phường Nhật Tân",
+      "old_district": "Quận Tây Hồ",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "nhatchieu": "00103"
+      }
+    },
+    {
+      "old_code": "00097",
+      "old_name": "Phường Tứ Liên",
+      "old_district": "Quận Tây Hồ",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "ngo84photulien": "00097"
+      }
+    },
+    {
+      "old_code": "00100",
+      "old_name": "Phường Quảng An",
+      "old_district": "Quận Tây Hồ",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "ngo9phodangthaimai": "00103",
+        "quangan": "00103",
+        "tuhoa": "00103",
+        "xuandieu": "00103"
+      }
+    },
+    {
+      "old_code": "00112",
+      "old_name": "Phường Thụy Khuê",
+      "old_district": "Quận Tây Hồ",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "thuykhue": "00103"
+      }
+    },
+    {
+      "old_code": "00118",
+      "old_name": "Phường Ngọc Thụy",
+      "old_district": "Quận Long Biên",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "ngocthuy": "00118"
+      }
+    },
+    {
+      "old_code": "00124",
+      "old_name": "Phường Đức Giang",
+      "old_district": "Quận Long Biên",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "ngogiatu": "00127"
+      }
+    },
+    {
+      "old_code": "00139",
+      "old_name": "Phường Bồ Đề",
+      "old_district": "Quận Long Biên",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "ngo21927bode": "00118"
+      }
+    },
+    {
+      "old_code": "00157",
+      "old_name": "Phường Nghĩa Đô",
+      "old_district": "Quận Cầu Giấy",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "hoangquocviet": "00160",
+        "ngach54hoangquocviet": "00160",
+        "phungchikien": "00160"
+      }
+    },
+    {
+      "old_code": "00163",
+      "old_name": "Phường Mai Dịch",
+      "old_district": "Quận Cầu Giấy",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "dangthuytram": "00160",
+        "tranvy": "00619"
+      }
+    },
+    {
+      "old_code": "00166",
+      "old_name": "Phường Dịch Vọng",
+      "old_district": "Quận Cầu Giấy",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "caugiay": "00166",
+        "khucthuadu": "00166",
+        "nguyenphongsac": "00166",
+        "thanhthai": "00166",
+        "trandangninh": "00166",
+        "tranquykien": "00166"
+      }
+    },
+    {
+      "old_code": "00167",
+      "old_name": "Phường Dịch Vọng Hậu",
+      "old_district": "Quận Cầu Giấy",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "dangthuytram": "00160",
+        "ngach138phamtuantai": "00160",
+        "ngach184phamtuantai": "00160",
+        "ngach188phamtuantai": "00160",
+        "ngach196phamtuantai": "00160",
+        "ngach31phamtuantai": "00160",
+        "ngach416tranquochoan": "00160",
+        "ngo12phamtuantai": "00160",
+        "ngo1phamtuantai": "00160",
+        "ngo2phamtuantai": "00160",
+        "ngo31phanvantruong": "00166",
+        "ngo33phamtuantai": "00160",
+        "ngo33phanvantruong": "00166",
+        "ngo39phamtuantai": "00160",
+        "ngo3phamtuantai": "00160",
+        "ngo46tranquochoan": "00160",
+        "ngo62dangthuytram": "00160",
+        "ngo6tranquochoan": "00160",
+        "ngo82phodichvonghau": "00166",
+        "nguyenphongsac": "00160",
+        "phamtuantai": "00160",
+        "phamvandong": "00160",
+        "tranthaitong": "00166",
+        "xuanthuy": "00166"
+      }
+    },
+    {
+      "old_code": "00172",
+      "old_name": "Phường Yên Hòa",
+      "old_district": "Quận Cầu Giấy",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "phamvanbach": "00166",
+        "trungkinh": "00175",
+        "vuphamham": "00175"
+      }
+    },
+    {
+      "old_code": "00175",
+      "old_name": "Phường Trung Hòa",
+      "old_district": "Quận Cầu Giấy",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "nguyenngocvu": "00175",
+        "nguyenthidinh": "00175",
+        "tranduyhung": "00175",
+        "trunghoa": "00175"
+      }
+    },
+    {
+      "old_code": "00178",
+      "old_name": "Phường Cát Linh",
+      "old_district": "Quận Đống Đa",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "catlinh": "00190"
+      }
+    },
+    {
+      "old_code": "00190",
+      "old_name": "Phường Ô Chợ Dừa",
+      "old_district": "Quận Đống Đa",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "dongcac": "00235",
+        "hoangcau": "00190",
+        "ngo16hoangcau": "00190"
+      }
+    },
+    {
+      "old_code": "00199",
+      "old_name": "Phường Láng Hạ",
+      "old_district": "Quận Đống Đa",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "nguyenchithanh": "00199",
+        "thaithinh": "00235"
+      }
+    },
+    {
+      "old_code": "00208",
+      "old_name": "Phường Nam Đồng",
+      "old_district": "Quận Đống Đa",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "delathanh": "00226",
+        "ngo211xadan": "00235",
+        "ngoxadan2": "00235"
+      }
+    },
+    {
+      "old_code": "00214",
+      "old_name": "Phường Quang Trung",
+      "old_district": "Quận Đống Đa",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "ngach31167tayson": "00229"
+      }
+    },
+    {
+      "old_code": "00226",
+      "old_name": "Phường Phương Liên - Trung Tự",
+      "old_district": "Quận Đống Đa",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "dangvanngu": "00229",
+        "phamngocthach": "00229"
+      }
+    },
+    {
+      "old_code": "00241",
+      "old_name": "Phường Nguyễn Du",
+      "old_district": "Quận Hai Bà Trưng",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "batrieu": "00256",
+        "buithixuan": "00256",
+        "doantrannghiep": "00256",
+        "hue": "00256",
+        "maihacde": "00256",
+        "quangtrung": "00256",
+        "tohienthanh": "00256",
+        "trannhantong": "00256",
+        "trieuvietvuong": "00256",
+        "tuetinh": "00256"
+      }
+    },
+    {
+      "old_code": "00256",
+      "old_name": "Phường Lê Đại Hành",
+      "old_district": "Quận Hai Bà Trưng",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "batrieu": "00256",
+        "ledaihanh": "00256",
+        "maihacde": "00256",
+        "ngobatrieu": "00256",
+        "thaiphien": "00256",
+        "tohienthanh": "00256"
+      }
+    },
+    {
+      "old_code": "00283",
+      "old_name": "Phường Vĩnh Tuy",
+      "old_district": "Quận Hai Bà Trưng",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "minhkhai": "00283"
+      }
+    },
+    {
+      "old_code": "00298",
+      "old_name": "Phường Trương Định",
+      "old_district": "Quận Hai Bà Trưng",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "truongdinh": "00322"
+      }
+    },
+    {
+      "old_code": "00316",
+      "old_name": "Phường Đại Kim",
+      "old_district": "Quận Hoàng Mai",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "kimgiang": "00316",
+        "nguyencanhdi": "00316"
+      }
+    },
+    {
+      "old_code": "00337",
+      "old_name": "Phường Hoàng Liệt",
+      "old_district": "Quận Hoàng Mai",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "linhduong": "00337",
+        "nguyenphanchanh": "00337"
+      }
+    },
+    {
+      "old_code": "00343",
+      "old_name": "Phường Nhân Chính",
+      "old_district": "Quận Thanh Xuân",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "nguynhukontum": "00367",
+        "quannhan": "00367"
+      }
+    },
+    {
+      "old_code": "00346",
+      "old_name": "Phường Thượng Đình",
+      "old_district": "Quận Thanh Xuân",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "nguyentrai": "00367"
+      }
+    },
+    {
+      "old_code": "00349",
+      "old_name": "Phường Khương Trung",
+      "old_district": "Quận Thanh Xuân",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "hoangvanthai": "00364",
+        "khuongtrung": "00364"
+      }
+    },
+    {
+      "old_code": "00355",
+      "old_name": "Phường Thanh Xuân Trung",
+      "old_district": "Quận Thanh Xuân",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "hadinh": "00364",
+        "khuatduytien": "00367",
+        "nguyentrai": "00367"
+      }
+    },
+    {
+      "old_code": "00364",
+      "old_name": "Phường Khương Đình",
+      "old_district": "Quận Thanh Xuân",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "vutongphan": "00364"
+      }
+    },
+    {
+      "old_code": "00373",
+      "old_name": "Phường Hạ Đình",
+      "old_district": "Quận Thanh Xuân",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "ngo460khuongdinh": "00364"
+      }
+    },
+    {
+      "old_code": "00577",
+      "old_name": "Xã Đa Tốn",
+      "old_district": "Huyện Gia Lâm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "ngoctrai10": "00565",
+        "ngoctrai11": "00565",
+        "ngoctrai12": "00565",
+        "ngoctrai15": "00565",
+        "ngoctrai16": "00565",
+        "ngoctrai17": "00565",
+        "ngoctrai18": "00565",
+        "ngoctrai19": "00565",
+        "ngoctrai2": "00565",
+        "ngoctrai20": "00565",
+        "ngoctrai21": "00565",
+        "ngoctrai22": "00565",
+        "ngoctrai3": "00565",
+        "ngoctrai5": "00565",
+        "ngoctrai6": "00565",
+        "ngoctrai9": "00565",
+        "sanho1": "00565",
+        "sanho10": "00565",
+        "sanho11": "00565",
+        "sanho12": "00565",
+        "sanho15": "00565",
+        "sanho16": "00565",
+        "sanho2": "00565",
+        "sanho3": "00565",
+        "sanho5": "00565",
+        "sanho7": "00565",
+        "sanho8": "00565",
+        "sanho9": "00565",
+        "saobien18": "00565",
+        "saobien25": "00565"
+      }
+    },
+    {
+      "old_code": "00601",
+      "old_name": "Phường Đông Ngạc",
+      "old_district": "Quận Bắc Từ Liêm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "levanhien": "00602",
+        "nonglam": "00602"
+      }
+    },
+    {
+      "old_code": "00610",
+      "old_name": "Phường Xuân Đỉnh",
+      "old_district": "Quận Bắc Từ Liêm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "hoangtangbi": "00602"
+      }
+    },
+    {
+      "old_code": "00611",
+      "old_name": "Phường Xuân Tảo",
+      "old_district": "Quận Bắc Từ Liêm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "xuanla": "00611"
+      }
+    },
+    {
+      "old_code": "00616",
+      "old_name": "Phường Cổ Nhuế 1",
+      "old_district": "Quận Bắc Từ Liêm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "dangthuytram": "00160",
+        "hoangquocviet": "00160",
+        "ngach221dangthuytram": "00160",
+        "ngach386dangthuytram": "00160",
+        "ngach4214hoangquocviet": "00160",
+        "ngach6121phamtuantai": "00160",
+        "ngach6133phamtuantai": "00160",
+        "ngach6139phamtuantai": "00160",
+        "ngo234hoangquocviet": "00160",
+        "ngo238hoangquocviet": "00160",
+        "ngo26dangthuytram": "00160",
+        "ngo3phamtuantai": "00160",
+        "ngo445hoangquocviet": "00160",
+        "ngo61phamtuantai": "00160",
+        "ngo6dangthuytram": "00160",
+        "phamtuantai": "00160",
+        "phamvandong": "00160"
+      }
+    },
+    {
+      "old_code": "00617",
+      "old_name": "Phường Cổ Nhuế 2",
+      "old_district": "Quận Bắc Từ Liêm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "conhue": "00602"
+      }
+    },
+    {
+      "old_code": "00625",
+      "old_name": "Phường Mỹ Đình 1",
+      "old_district": "Quận Nam Từ Liêm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "dinhthon": "00592"
+      }
+    },
+    {
+      "old_code": "00626",
+      "old_name": "Phường Mỹ Đình 2",
+      "old_district": "Quận Nam Từ Liêm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "leductho": "00592"
+      }
+    },
+    {
+      "old_code": "00628",
+      "old_name": "Phường Tây Mỗ",
+      "old_district": "Quận Nam Từ Liêm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "taymo": "00634"
+      }
+    },
+    {
+      "old_code": "00631",
+      "old_name": "Phường Mễ Trì",
+      "old_district": "Quận Nam Từ Liêm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "lequangdao": "00592",
+        "metri": "00592"
+      }
+    },
+    {
+      "old_code": "00634",
+      "old_name": "Phường Đại Mỗ",
+      "old_district": "Quận Nam Từ Liêm",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "daimo": "00634"
+      }
+    },
+    {
+      "old_code": "09541",
+      "old_name": "Phường Mộ Lao",
+      "old_district": "Quận Hà Đông",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "nguyenvanloc": "09556",
+        "tranphu": "09556"
+      }
+    },
+    {
+      "old_code": "09542",
+      "old_name": "Phường Văn Quán",
+      "old_district": "Quận Hà Đông",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "tranphu": "09556"
+      }
+    },
+    {
+      "old_code": "09586",
+      "old_name": "Phường Sơn Lộc",
+      "old_district": "Thị xã Sơn Tây",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "chuathong": "09574"
+      }
+    },
+    {
+      "old_code": "09922",
+      "old_name": "Xã Phú Cát",
+      "old_district": "Huyện Quốc Oai",
+      "province": "Thành phố Hà Nội",
+      "streets": {
+        "khucongnghiepcongnghecao2": "09952"
+      }
+    },
+    {
+      "old_code": "11344",
+      "old_name": "Phường Cầu Đất",
+      "old_district": "Quận Ngô Quyền",
+      "province": "Thành phố Hải Phòng",
+      "streets": {
+        "nguyenkhuyen": "11359"
+      }
+    },
+    {
+      "old_code": "26737",
+      "old_name": "Phường Đa Kao",
+      "old_district": "Quận 1",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "phankebinh": "26737"
+      }
+    },
+    {
+      "old_code": "26746",
+      "old_name": "Phường Nguyễn Thái Bình",
+      "old_district": "Quận 1",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "ducchinh": "26743",
+        "nguyenthaibinh": "26743",
+        "pasteur": "26740"
+      }
+    },
+    {
+      "old_code": "26752",
+      "old_name": "Phường Cầu Ông Lãnh",
+      "old_district": "Quận 1",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "hem212bd69nguyentrai": "26758",
+        "hem212bnguyentrai": "26758",
+        "nguyentrai": "26758"
+      }
+    },
+    {
+      "old_code": "27007",
+      "old_name": "Phường 15",
+      "old_district": "Quận Tân Bình",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "phamvanbach": "27007"
+      }
+    },
+    {
+      "old_code": "27019",
+      "old_name": "Phường Tân Quý",
+      "old_district": "Quận Tân Phú",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "docongtuong": "27019"
+      }
+    },
+    {
+      "old_code": "27040",
+      "old_name": "Phường Tân Thới Hòa",
+      "old_district": "Quận Tân Phú",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "hem158phananh": "27028",
+        "luongminhnguyet": "27028",
+        "luongthevinh": "27028"
+      }
+    },
+    {
+      "old_code": "27091",
+      "old_name": "Phường An Phú",
+      "old_district": "Thành phố Thủ Đức",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "dkdtlakeviewcity": "27097"
+      }
+    },
+    {
+      "old_code": "27148",
+      "old_name": "Phường 4",
+      "old_district": "Quận 3",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "nguyenthuonghien": "27154"
+      }
+    },
+    {
+      "old_code": "27169",
+      "old_name": "Phường 14",
+      "old_district": "Quận 10",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "3thang2": "27169",
+        "lythuongkiet": "27169",
+        "thanhthai": "27169"
+      }
+    },
+    {
+      "old_code": "27418",
+      "old_name": "Phường 5",
+      "old_district": "Quận 8",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "phamhung": "27418"
+      }
+    },
+    {
+      "old_code": "27430",
+      "old_name": "Phường 16",
+      "old_district": "Quận 8",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "benphudinh": "27427"
+      }
+    },
+    {
+      "old_code": "27448",
+      "old_name": "Phường Bình Trị Đông A",
+      "old_district": "Quận Bình Tân",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "huonglo2": "27448"
+      }
+    },
+    {
+      "old_code": "27493",
+      "old_name": "Phường Phú Mỹ",
+      "old_district": "Quận 7",
+      "province": "Thành phố Hồ Chí Minh",
+      "streets": {
+        "daotri": "27484"
+      }
+    }
+  ]
+}

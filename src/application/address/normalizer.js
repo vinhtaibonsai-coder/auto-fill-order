@@ -60,11 +60,19 @@
       // Xóa các đuôi hội thoại thừa (vd: "e nhé", "em nha", "nhé shop", v.v.)
       clean = clean.replace(/(?:\s+|[,\.\-\u2013\u2022]\s*)(?<!\p{L})(?:(?:giao|ship|gửi)\s+(?:nhanh|gấp|cho\s+em|cho\s+mình|e|em)\s+)?(?:e\s+nhé|em\s+nhé|e\s+nha|em\s+nha|nhé\s+e|nhé\s+em|nha\s+e|nha\s+em|nhé|nha(?!\s+(?:trang|xá|mần|bè|nam|bắc|tây|đông|trung))|nghe|ơi|nhé\s+bạn|nhé\s+shop|nhé\s+ad|nhé\s+anh|nhé\s+chị|nhé\s+ạ|nha\s+ạ|(?:cảm|cám)\s*ơn|ạ\s*$|dạ\s*$)(?!\p{L}).*$/giu, '');
 
-      // Chuẩn hóa vị trí dấu thanh tiếng Việt (kiểu gõ cũ hoà, hoá, thuỷ, khoẻ -> hòa, hóa, thủy, khỏe)
+      // Chuẩn hóa vị trí dấu thanh tiếng Việt (kiểu gõ cũ hoà, hoá, thuỷ, khoẻ -> hòa, hóa, thủy, khỏe).
+      // CHỈ áp dụng khi vần "oa/oe/uy" đứng cuối âm tiết (không theo sau bởi chữ cái khác)
+      // để tránh làm hỏng tên đường/phường phổ biến: Hoàng -> Hòang, Khoái -> Khóai,
+      // Quỳnh -> Qùynh, Huỳnh -> Hùynh, toán -> tóan, ngoài -> ngòai.
+      // Với "quy" (qu + y), "u" là phụ âm đệm nên dấu thanh luôn nằm ở "y": quý, quỳ, quỳnh...
       clean = clean
-        .replace(/oà/g, 'òa').replace(/oá/g, 'óa').replace(/oả/g, 'ỏa').replace(/oã/g, 'õa').replace(/oạ/g, 'ọa')
-        .replace(/oè/g, 'òe').replace(/oé/g, 'óe').replace(/oẻ/g, 'ỏe').replace(/oẽ/g, 'õe').replace(/oẹ/g, 'ọe')
-        .replace(/uỳ/g, 'ùy').replace(/uý/g, 'úy').replace(/uỷ/g, 'ủy').replace(/uỹ/g, 'ũy').replace(/uỵ/g, 'ụy');
+        .replace(/oà(?!\p{L})/gu, 'òa').replace(/oá(?!\p{L})/gu, 'óa').replace(/oả(?!\p{L})/gu, 'ỏa')
+        .replace(/oã(?!\p{L})/gu, 'õa').replace(/oạ(?!\p{L})/gu, 'ọa')
+        .replace(/oè(?!\p{L})/gu, 'òe').replace(/oé(?!\p{L})/gu, 'óe').replace(/oẻ(?!\p{L})/gu, 'ỏe')
+        .replace(/oẽ(?!\p{L})/gu, 'õe').replace(/oẹ(?!\p{L})/gu, 'ọe')
+        .replace(/(?<!q)uỳ(?!\p{L})/gu, 'ùy').replace(/(?<!q)uý(?!\p{L})/gu, 'úy')
+        .replace(/(?<!q)uỷ(?!\p{L})/gu, 'ủy').replace(/(?<!q)uỹ(?!\p{L})/gu, 'ũy')
+        .replace(/(?<!q)uỵ(?!\p{L})/gu, 'ụy');
 
       // Xóa tiền tố nhãn địa chỉ như "đ/c", "d/c", "dc", "đc", "địa chỉ:" trước khi xử lý dấu gạch chéo
       clean = clean.replace(/(?<![\p{L}\d])(?:đ\/c|d\/c|dc|đc|địa\s*chỉ)\s*[:\s\-•]*/giu, '');
@@ -92,7 +100,8 @@
       // Chuỗi dính từ 3 chữ số trở lên như P705 thường là số phòng, không phải phường.
       clean = clean.replace(/(?<![\p{L}\d\/])p(?:\.\s*|\s+)(?=\p{L}(?!\.)|\d{1,2}\b)/gu, 'phường ');
       clean = clean.replace(/(?<![\p{L}\d\/])q(?:\.\s*|\s+)(?=\p{L}(?!\.)|\d{1,2}\b)/gu, 'quận ');
-      clean = clean.replace(/(?<![\p{L}\d\/])h(?:\.\s*|\s+)(?=\p{L}(?!\.))/gu, 'huyện ');
+      // Chỉ mở rộng "h." có dấu chấm (tránh nhầm "Ea H Leo" / "Ea H'Leo" thành "Ea Huyện Leo").
+      clean = clean.replace(/(?<![\p{L}\d\/])h\.\s*(?=\p{L}(?!\.))/gu, 'huyện ');
       clean = clean.replace(/(?<![\p{L}\d\/])x(?:\.\s*|\s+)(?=\p{L}(?!\.))/gu, 'xã ');
 
       // 3. Chuyển đổi các ký tự phân cách cấp hành chính (dấu gạch nối '-' và dấu chấm '.' giữa các cụm từ) thành dấu phẩy ','

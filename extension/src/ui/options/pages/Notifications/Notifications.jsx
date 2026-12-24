@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Bell, Check, CheckCheck, AlertTriangle, Info, AlertCircle, ShieldAlert, Volume2, Sparkles, Filter, Settings } from 'lucide-react';
 import { AuthSession } from '../../../../domain/auth/auth.session.esm.js';
+import {
+  applyNotificationRealtimeEvent,
+  normalizeNotificationRow,
+  mergeNotificationList
+} from '../../../../domain/notification/notification-stream.js';
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function Notifications() {
   const [notifications, setNotifications] = useState([]);
@@ -14,8 +21,40 @@ export default function Notifications() {
       return new Set();
     }
   });
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [popupEnabled, setPopupEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try { return localStorage.getItem('af_notification_sound_enabled') !== '0'; } catch (_) { return true; }
+  });
+  const [popupEnabled, setPopupEnabled] = useState(() => {
+    try { return localStorage.getItem('af_notification_popup_enabled') !== '0'; } catch (_) { return true; }
+  });
+
+  const updateSoundEnabled = (val) => {
+    setSoundEnabled(val);
+    try { localStorage.setItem('af_notification_sound_enabled', val ? '1' : '0'); } catch (_) {}
+  };
+  const updatePopupEnabled = (val) => {
+    setPopupEnabled(val);
+    try { localStorage.setItem('af_notification_popup_enabled', val ? '1' : '0'); } catch (_) {}
+  };
+
+  const playNotificationChime = useCallback(() => {
+    try {
+      if (typeof window === 'undefined') return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.value = 0.05;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.16);
+      osc.onended = () => { try { ctx.close(); } catch (_) {} };
+    } catch (_) {}
+  }, []);
 
   const persistReadIds = (newSet) => {
     try {
@@ -53,7 +92,7 @@ export default function Notifications() {
     }
 
     if (remoteNotifications.length > 0) {
-      setNotifications(remoteNotifications);
+      setNotifications(mergeNotificationList(remoteNotifications, []));
       setIsLoading(false);
       return;
     }
@@ -88,10 +127,63 @@ export default function Notifications() {
     loadNotifications();
   }, [loadNotifications]);
 
-  const markAllAsRead = () => {
+  // Ưu tiên 5: Lắng nghe thông báo real-time từ kênh Supabase của Options App
+  useEffect(() => {
+    const handleNotificationsUpdated = (event) => {
+      const payload = event?.detail;
+      if (!payload) return;
+      const eventType = String(payload.eventType || '').toUpperCase();
+      if (eventType === 'INSERT') {
+        const row = normalizeNotificationRow(payload.new);
+        if (row && soundEnabled) {
+          playNotificationChime();
+        }
+      }
+      setNotifications(prev => applyNotificationRealtimeEvent(prev, payload));
+    };
+    window.addEventListener('notifications-updated', handleNotificationsUpdated);
+    return () => window.removeEventListener('notifications-updated', handleNotificationsUpdated);
+  }, [soundEnabled, playNotificationChime]);
+
+  const syncNotificationRead = async (id) => {
+    if (!id || !UUID_PATTERN.test(String(id))) return;
+    try {
+      const configRes = await globalThis.SupabaseCloud?.loadConfig?.();
+      const sess = await AuthSession.getSession();
+      if (!configRes?.url || !sess?.access_token) return;
+      await fetch(`${configRes.url}/rest/v1/rpc/mark_notification_read`, {
+        method: 'POST',
+        headers: {
+          apikey: configRes.anonKey,
+          Authorization: `Bearer ${sess.access_token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ p_notification_id: id })
+      });
+    } catch (_) {}
+  };
+
+  const markAllAsRead = async () => {
     const allIds = new Set(notifications.map(n => n.id));
     setReadIds(allIds);
     persistReadIds(allIds);
+    setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+    try {
+      const configRes = await globalThis.SupabaseCloud?.loadConfig?.();
+      const sess = await AuthSession.getSession();
+      if (!configRes?.url || !sess?.access_token) return;
+      if (sess?.active_shop_id) {
+        await fetch(`${configRes.url}/rest/v1/rpc/mark_all_notifications_read`, {
+          method: 'POST',
+          headers: {
+            apikey: configRes.anonKey,
+            Authorization: `Bearer ${sess.access_token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ p_shop_id: sess.active_shop_id })
+        });
+      }
+    } catch (_) {}
   };
 
   const markAsRead = (id) => {
@@ -101,6 +193,8 @@ export default function Notifications() {
       persistReadIds(next);
       return next;
     });
+    setNotifications(prev => prev.map(n => (n.id === id ? { ...n, is_read: true } : n)));
+    syncNotificationRead(id);
   };
 
   const formatTime = (iso) => {
@@ -124,20 +218,25 @@ export default function Notifications() {
     if (l === 'WARNING' || l === 'WARN') {
       return { label: 'CẢNH BÁO', bg: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', icon: AlertTriangle };
     }
+    if (l === 'SUCCESS') {
+      return { label: 'THÀNH CÔNG', bg: 'var(--color-success-bg, #dcfce7)', color: 'var(--color-success-text, #15803d)', icon: Check };
+    }
     return { label: 'THÔNG TIN', bg: 'var(--color-info-bg, rgba(37, 99, 235, 0.1))', color: 'var(--primary)', icon: Info };
   };
 
+  const isNotificationRead = useCallback((n) => Boolean(n && (readIds.has(n.id) || n.is_read === true)), [readIds]);
+
   const filteredNotifications = useMemo(() => {
     return notifications.filter(n => {
-      const isUnread = !readIds.has(n.id);
+      const isUnread = !isNotificationRead(n);
       if (activeFilter === 'unread') return isUnread;
       if (activeFilter === 'warning') return String(n.level).toUpperCase().includes('WARN') || String(n.level).toUpperCase().includes('ERR');
       if (activeFilter === 'info') return String(n.level).toUpperCase().includes('INFO');
       return true;
     });
-  }, [notifications, activeFilter, readIds]);
+  }, [notifications, activeFilter, isNotificationRead]);
 
-  const unreadCount = notifications.filter(n => !readIds.has(n.id)).length;
+  const unreadCount = notifications.filter(n => !isNotificationRead(n)).length;
 
   return (
     <div>
@@ -241,7 +340,7 @@ export default function Notifications() {
             ) : (
               filteredNotifications.map(n => {
                 const badge = getLevelBadge(n.level);
-                const isRead = readIds.has(n.id);
+                const isRead = isNotificationRead(n);
                 const IconComp = badge.icon;
 
                 return (
@@ -283,7 +382,7 @@ export default function Notifications() {
                           )}
                         </div>
                         <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.45 }}>
-                          {n.content}
+                          {n.content || n.message}
                         </div>
                       </div>
                     </div>
@@ -327,7 +426,7 @@ export default function Notifications() {
                 <input
                   type="checkbox"
                   checked={soundEnabled}
-                  onChange={(e) => setSoundEnabled(e.target.checked)}
+                  onChange={(e) => updateSoundEnabled(e.target.checked)}
                   style={{ width: '18px', height: '18px', accentColor: 'var(--primary)', cursor: 'pointer' }}
                 />
               </label>
@@ -342,7 +441,7 @@ export default function Notifications() {
                 <input
                   type="checkbox"
                   checked={popupEnabled}
-                  onChange={(e) => setPopupEnabled(e.target.checked)}
+                  onChange={(e) => updatePopupEnabled(e.target.checked)}
                   style={{ width: '18px', height: '18px', accentColor: 'var(--primary)', cursor: 'pointer' }}
                 />
               </label>

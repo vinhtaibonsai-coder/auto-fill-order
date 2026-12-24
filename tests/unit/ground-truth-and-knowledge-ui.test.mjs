@@ -15,11 +15,21 @@ assert.match(contentIndexCode, /function detectAndRecordGroundTruth/, 'detectAnd
 assert.match(contentIndexCode, /globalThis\.__AF_INITIAL_PARSED_DATA__/, 'Must snapshot initial parsed data');
 assert.match(contentIndexCode, /globalThis\.__AF_RAW_ORDER_INPUT__/, 'Must snapshot raw order input');
 assert.match(contentIndexCode, /confidence:\s*100/, 'Ground truth learning must set confidence to 100');
-assert.match(contentIndexCode, /category:\s*'order_code_pattern'/, 'Order code delta must sync to shop_learning_kb as order_code_pattern');
+assert.match(
+  contentIndexCode,
+  /AddressLearning\.recordUserCorrection\(\{[\s\S]*?field,[\s\S]*?confirmed:\s*true/,
+  'Order code delta must sync through the reusable field-correction pipeline'
+);
+assert.doesNotMatch(
+  contentIndexCode,
+  /category:\s*'order_code_pattern'/,
+  'Order-code corrections must not use the retired order_code_pattern path'
+);
 assert.match(contentIndexCode, /detectAndRecordGroundTruth\(\s*globalThis\.__AF_INITIAL_PARSED_DATA__/, 'Must be invoked during carrier order approval');
 
 // Mock execution environment to test detectAndRecordGroundTruth logic
 const mockLearned = [];
+const mockCorrections = [];
 let mockBatchSyncCalls = [];
 
 globalThis.AddressNormalizer = {
@@ -38,6 +48,9 @@ globalThis.AddressParser = {
 globalThis.AddressLearning = {
   learn: async (rawAddr, parsed, phone) => {
     mockLearned.push({ rawAddr, parsed, phone });
+  },
+  recordUserCorrection: async (payload) => {
+    mockCorrections.push(payload);
   },
   getAuthAndConfig: async () => ({
     session: { active_shop_id: 'shop-test-123', access_token: 'token-abc' },
@@ -58,6 +71,7 @@ const detectAndRecordGroundTruth = globalThis.detectAndRecordGroundTruth;
 
 // Case 1: No delta -> Should not record ground truth
 mockLearned.length = 0;
+mockCorrections.length = 0;
 mockBatchSyncCalls.length = 0;
 const initial1 = {
   address: 'KCX Tân Thuận, Quận 7, TP Hồ Chí Minh',
@@ -71,9 +85,11 @@ const final1 = {
 };
 await detectAndRecordGroundTruth(initial1, final1, 'KCX Tân Thuận, Quận 7, TP Hồ Chí Minh');
 assert.equal(mockLearned.length, 0, 'No address delta should result in no learning');
+assert.equal(mockCorrections.length, 0, 'No field delta should result in no correction');
 assert.equal(mockBatchSyncCalls.length, 0, 'No code delta should result in no cloud entry');
 
 // Case 2: Address corrected by human -> Should record with confidence 100
+mockCorrections.length = 0;
 const initial2 = {
   address: 'Tòa nhà TTC, Phường Tân Thuận',
   orderCode: 'ORD-002',
@@ -92,7 +108,8 @@ assert.equal(mockLearned[0].parsed.province, 'TP. Hồ Chí Minh');
 assert.equal(mockLearned[0].parsed.district, 'Quận 7');
 assert.equal(mockLearned[0].parsed.ward, 'Phường Tân Thuận Đông');
 
-// Case 3: Order code corrected by human -> Should queue order_code_pattern
+// Case 3: Order code corrected by human -> Should record a confirmed field correction
+mockCorrections.length = 0;
 const initial3 = {
   address: '123 Le Loi',
   orderCode: 'LỖI_MÃ',
@@ -104,12 +121,18 @@ const final3 = {
   phone: '0988776655'
 };
 await detectAndRecordGroundTruth(initial3, final3, '123 Le Loi\nNHUT-889');
-assert.equal(mockBatchSyncCalls.length, 1, 'Should call sync_shop_learning_batch for order_code_pattern');
-const entry = mockBatchSyncCalls[0].body.p_entries[0];
-assert.equal(entry.category, 'order_code_pattern');
-assert.equal(entry.raw_key, 'NHUT-889');
-assert.equal(entry.normalized_value.code, 'NHUT-889');
-assert.equal(entry.confidence, 100);
+assert.equal(mockCorrections.length, 1, 'Should record exactly one order-code field correction');
+const correction = mockCorrections[0];
+assert.equal(correction.field, 'orderCode');
+assert.equal(correction.originalValue, 'LỖI_MÃ');
+assert.equal(correction.correctedValue, 'NHUT-889');
+assert.equal(correction.confirmed, true, 'Carrier approval correction must be confirmed');
+assert.equal(correction.phone, '0988776655');
+
+// The reusable correction pipeline itself promotes confirmed fixes to confidence 100.
+const learningSrc = fs.readFileSync(path.join(rootDir, 'src/application/address/learning.js'), 'utf8');
+assert.match(learningSrc, /category:\s*'field_correction'/, 'Field corrections must sync as field_correction');
+assert.match(learningSrc, /const confidence = confirmed \? 100 : 98/, 'Confirmed corrections must carry confidence 100');
 
 console.log('✅ detectAndRecordGroundTruth logic verified successfully.');
 

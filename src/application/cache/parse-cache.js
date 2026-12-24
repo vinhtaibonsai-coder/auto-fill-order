@@ -4,7 +4,7 @@
 
 const PARSER_VERSION = '1.0.2';
 const DEFAULT_TTL_MS = 2 * 60 * 60 * 1000; // 2 giờ
-const MAX_MEMORY_ITEMS = 500;
+const MAX_MEMORY_ITEMS = 2000;
 
 class ParseCache {
   constructor(options = {}) {

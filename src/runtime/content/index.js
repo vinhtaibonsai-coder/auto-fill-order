@@ -249,6 +249,9 @@
           if (typeof AddressLearning !== 'undefined' && typeof AddressLearning.syncFromCloud === 'function') {
             AddressLearning.syncFromCloud().catch(() => {});
           }
+          if (typeof syncOrderDefaultsFromCloud === 'function') {
+            syncOrderDefaultsFromCloud(false).catch(() => {});
+          }
 
           if (typeof createInputPanel === 'function') {
             try {
@@ -299,6 +302,182 @@
     }
   }
 
+  let _orderDefaultsSyncPromise = null;
+  let _lastOrderDefaultsSyncAt = 0;
+
+  function _normalizeSyncedOrderDefaults(rawDefaults = {}, shopRow = null) {
+    const base = (rawDefaults && typeof rawDefaults === 'object') ? rawDefaults : {};
+    const rawPkg = Number(shopRow?.default_package_weight) || 0;
+    const rawVnp = Number(base.defaultWeight) || 0;
+    const rawKg = Number(base.defaultWeightKg) || 0;
+
+    let vnpGram = rawVnp > 0 ? rawVnp : (rawPkg >= 10 ? rawPkg : (rawPkg > 0 ? Math.round(rawPkg * 1000) : (rawKg > 0 ? Math.round(rawKg * 1000) : 200)));
+    if ((vnpGram === 200 || vnpGram === 500) && rawPkg > 0 && rawPkg !== 200 && rawPkg !== 500) {
+      vnpGram = rawPkg >= 10 ? rawPkg : Math.round(rawPkg * 1000);
+    } else if (vnpGram === 200 && rawKg > 0 && rawKg !== 0.2 && rawKg !== 0.5) {
+      vnpGram = rawKg >= 10 ? rawKg : Math.round(rawKg * 1000);
+    }
+
+    let jtKg = rawKg > 0 ? rawKg : (rawPkg > 0 ? (rawPkg >= 10 ? rawPkg / 1000 : rawPkg) : (vnpGram >= 10 ? vnpGram / 1000 : 0.2));
+    if ((jtKg === 0.2 || jtKg === 0.5) && rawPkg > 0 && rawPkg !== 200 && rawPkg !== 500) {
+      jtKg = rawPkg >= 10 ? rawPkg / 1000 : rawPkg;
+    } else if (jtKg === 0.2 && vnpGram > 0 && vnpGram !== 200 && vnpGram !== 500) {
+      jtKg = vnpGram >= 10 ? vnpGram / 1000 : vnpGram;
+    }
+
+    const pkgGram = (vnpGram !== 200 && vnpGram > 0)
+      ? Math.round(vnpGram)
+      : (jtKg !== 0.2 && jtKg > 0 ? Math.round(jtKg * 1000) : (rawPkg > 0 ? rawPkg : 200));
+
+    const merged = {
+      defaultCarrier: base.defaultCarrier || 'vnpost',
+      defaultItemName: String(base.defaultItemName || base.defaultGoodsName || '').trim() || 'Hàng hóa',
+      defaultWeight: vnpGram,
+      defaultWeightKg: jtKg,
+      defaultCod: Number(base.defaultCod) || 0,
+      autoParse: base.autoParse !== false,
+      autoNormalizeAddress: base.autoNormalizeAddress !== false,
+      requireReviewOnLowConfidence: base.requireReviewOnLowConfidence !== false,
+      showDraftQueue: base.showDraftQueue !== false
+    };
+
+    return { merged, vnpGram, jtKg, pkgGram };
+  }
+
+  function _applyOrderDefaultsToActiveStore(merged) {
+    if (!merged || typeof merged !== 'object') return;
+    globalThis.__AF_ORDER_DEFAULTS__ = merged;
+
+    if (globalThis.parsedDataStore && typeof globalThis.parsedDataStore === 'object') {
+      const store = globalThis.parsedDataStore;
+      store.defaultGoodsName = merged.defaultItemName || store.defaultGoodsName || 'Hàng hóa';
+      store.defaultWeightVnpost = Number(merged.defaultWeight) || store.defaultWeightVnpost || 200;
+      store.defaultWeightJt = Number(merged.defaultWeightKg) || store.defaultWeightJt || 0.2;
+      store.requireReviewOnLowConfidence = merged.requireReviewOnLowConfidence !== false;
+      if (!store.hasExplicitWeight && !(Number(store.explicitWeightGrams) > 0)) {
+        const curPlat = typeof getCurrentPlatform === 'function' ? (getCurrentPlatform()?.id || getCurrentPlatform()) : '';
+        const isJtPlat = curPlat === 'jt' || (typeof window !== 'undefined' && window.location.hostname.includes('jtexpress.vn'));
+        store.weight = isJtPlat ? store.defaultWeightJt : store.defaultWeightVnpost;
+        store.weightGrams = isJtPlat ? Math.round(store.defaultWeightJt * 1000) : store.defaultWeightVnpost;
+      }
+    }
+
+    try {
+      window.dispatchEvent(new CustomEvent('autofill:order-defaults-updated', { detail: merged }));
+    } catch (_) {}
+  }
+
+  async function syncOrderDefaultsFromCloud(force = false) {
+    const now = Date.now();
+    if (!force && _orderDefaultsSyncPromise) return _orderDefaultsSyncPromise;
+    if (!force && now - _lastOrderDefaultsSyncAt < 10000) return globalThis.__AF_ORDER_DEFAULTS__ || null;
+
+    _orderDefaultsSyncPromise = (async () => {
+      try {
+        const cfg = (typeof SupabaseCloud !== 'undefined' && typeof SupabaseCloud.loadConfig === 'function')
+          ? await SupabaseCloud.loadConfig().catch(() => null)
+          : null;
+        if (!cfg || !cfg.url || !cfg.anonKey || String(cfg.url).includes('YOUR_SUPABASE')) return null;
+
+        let session = null;
+        if (typeof AuthSession !== 'undefined' && typeof AuthSession.getSession === 'function') {
+          session = await AuthSession.getSession().catch(() => null);
+        }
+
+        let shopId = session?.active_shop_id || '';
+        let token = session?.access_token || '';
+        if ((!shopId || !token) && typeof chrome !== 'undefined' && chrome.storage?.local) {
+          const localInfo = await new Promise(resolve => {
+            chrome.storage.local.get(['activeShopId', 'activeShop', 'vnpost_session'], res => {
+              if (chrome.runtime?.lastError) return resolve({});
+              resolve(res || {});
+            });
+          });
+          if (!shopId) {
+            shopId = localInfo?.activeShopId ||
+              localInfo?.activeShop?.id ||
+              localInfo?.vnpost_session?.active_shop_id || '';
+          }
+          if (!token) token = localInfo?.vnpost_session?.access_token || '';
+        }
+        if (!shopId) return null;
+
+        const baseUrl = String(cfg.url).replace(/\/$/, '');
+        const headers = {
+          apikey: cfg.anonKey,
+          Authorization: `Bearer ${token || cfg.anonKey}`,
+          'Content-Type': 'application/json'
+        };
+
+        let cloudData = null;
+        let shopRow = null;
+        try {
+          const rpcRes = await fetch(`${baseUrl}/rest/v1/rpc/owner_get_shop_order_defaults`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ p_shop_id: shopId })
+          });
+          if (rpcRes && rpcRes.ok) {
+            const payload = await rpcRes.json().catch(() => null);
+            if (payload?.order_defaults) cloudData = payload.order_defaults;
+          }
+        } catch (_) {}
+
+        try {
+          const shopRes = await fetch(
+            `${baseUrl}/rest/v1/shops?id=eq.${encodeURIComponent(shopId)}&select=id,name,order_defaults,default_package_weight,default_package_note`,
+            { headers }
+          );
+          if (shopRes && shopRes.ok) {
+            const rows = await shopRes.json().catch(() => []);
+            if (rows?.[0]) {
+              shopRow = rows[0];
+              if (!cloudData && rows[0].order_defaults) cloudData = rows[0].order_defaults;
+            }
+          }
+        } catch (_) {}
+
+        if (!cloudData && !shopRow) return null;
+
+        const { merged, vnpGram, jtKg, pkgGram } = _normalizeSyncedOrderDefaults(cloudData, shopRow);
+        _lastOrderDefaultsSyncAt = Date.now();
+
+        if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+          await new Promise(resolve => {
+            chrome.storage.local.set({
+              order_default_settings: merged,
+              default_goods_name: merged.defaultItemName,
+              default_weight_vnpost: vnpGram,
+              default_weight_jt: jtKg,
+              default_package_weight: pkgGram,
+              draft_queue_enabled: merged.showDraftQueue,
+              order_defaults_synced_at: _lastOrderDefaultsSyncAt
+            }, () => resolve());
+          });
+        }
+        try {
+          localStorage.setItem('order_default_settings', JSON.stringify(merged));
+          localStorage.setItem('default_goods_name', merged.defaultItemName);
+          localStorage.setItem('default_weight_vnpost', String(vnpGram));
+          localStorage.setItem('default_weight_jt', String(jtKg));
+          localStorage.setItem('default_package_weight', String(pkgGram));
+          localStorage.setItem('draft_queue_enabled', String(merged.showDraftQueue));
+        } catch (_) {}
+
+        _applyOrderDefaultsToActiveStore(merged);
+        return merged;
+      } catch (err) {
+        console.warn('[syncOrderDefaultsFromCloud] Warning:', err?.message || err);
+        return null;
+      } finally {
+        _orderDefaultsSyncPromise = null;
+      }
+    })();
+
+    return _orderDefaultsSyncPromise;
+  }
+
+  globalThis.syncOrderDefaultsFromCloud = syncOrderDefaultsFromCloud;
   globalThis.checkUrlAndInject = checkUrlAndInject;
 
   // ─── ĐĂNG KÝ SỰ KIỆN URL NAVIGATION & TUẦN HOÀN THEO DÕI URL (SPA POLL) ───
@@ -381,12 +560,32 @@
       chrome.storage.onChanged.addListener((changes, area) => {
         if (area === 'local' && (changes.vnpost_session || changes.currentUser || changes.activeShop || changes.activeShopId)) {
           setTimeout(checkUrlAndInject, 60);
+          syncOrderDefaultsFromCloud(true).catch(() => {});
           if (typeof AddressLearning !== 'undefined' && typeof AddressLearning.activateShop === 'function') {
             AddressLearning.activateShop().catch(() => {});
           }
           if (typeof AddressLearning !== 'undefined' && typeof AddressLearning.syncFromCloud === 'function') {
             AddressLearning.syncFromCloud().catch(() => {});
           }
+        }
+        if (area === 'local' && (changes.order_default_settings || changes.default_goods_name || changes.default_weight_vnpost || changes.default_weight_jt || changes.default_package_weight)) {
+          chrome.storage.local.get([
+            'order_default_settings',
+            'default_goods_name',
+            'default_weight_vnpost',
+            'default_weight_jt',
+            'default_package_weight'
+          ], (res) => {
+            if (chrome.runtime?.lastError) return;
+            const raw = res?.order_default_settings || {};
+            const { merged } = _normalizeSyncedOrderDefaults({
+              ...raw,
+              ...(res?.default_goods_name ? { defaultItemName: raw.defaultItemName || res.default_goods_name } : {}),
+              ...(res?.default_weight_vnpost ? { defaultWeight: raw.defaultWeight ?? Number(res.default_weight_vnpost) } : {}),
+              ...(res?.default_weight_jt ? { defaultWeightKg: raw.defaultWeightKg ?? Number(res.default_weight_jt) } : {})
+            }, res?.default_package_weight ? { default_package_weight: res.default_package_weight } : null);
+            _applyOrderDefaultsToActiveStore(merged);
+          });
         }
         if (area === 'local' && Object.keys(changes).some(key => key.startsWith('shop_address_aliases_cache:'))) {
           if (typeof AddressLearning !== 'undefined' && typeof AddressLearning.activateShop === 'function') {
@@ -426,6 +625,17 @@
     if (e.key === 'vnpost_session' || e.key === 'currentUser' || e.key === 'activeShopId') {
       setTimeout(checkUrlAndInject, 60);
     }
+  });
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncOrderDefaultsFromCloud(false).catch(() => {});
+      }
+    });
+  }
+  window.addEventListener('focus', () => {
+    syncOrderDefaultsFromCloud(false).catch(() => {});
   });
 
   // Tự động xóa dữ liệu trên panel khi bấm "Tạo đơn hàng mới" / "Tạo đơn mới" trên giao diện trang web hoặc modal kết quả
@@ -903,6 +1113,7 @@
 
       if (globalThis.parsedDataStore && addrResult) {
         globalThis.parsedDataStore.addressParts = {
+          street: addrResult.street || '',
           ward: addrResult.ward || '',
           district: addrResult.district || '',
           province: addrResult.province || ''
@@ -1161,6 +1372,15 @@
         carrierAccount: carrierAcc,
         activeShopName: activeShopName
       };
+      // Đảm bảo dữ liệu hành chính 2 cấp mới đã sẵn sàng trước khi bóc tách địa chỉ
+      if (typeof globalThis !== 'undefined' && !globalThis.NEW_ADM_DB && typeof globalThis.loadNewAdmDb === 'function') {
+        try {
+          await Promise.race([
+            globalThis.loadNewAdmDb(),
+            new Promise(resolve => setTimeout(resolve, 2000))
+          ]);
+        } catch (_) {}
+      }
       let localResult = runLocalComputerParser(text, parseCtx);
       if (typeof AddressLearning !== 'undefined' && typeof AddressLearning.applyCorrections === 'function') {
         localResult = await AddressLearning.applyCorrections(localResult, text);
@@ -1197,9 +1417,11 @@
       cleanRaw = cleanRaw.replace(/(^|,\s*)([a-zAÀ-ỹ])/g, (_, sp, c) => sp + c.toUpperCase());
       localResult.address = cleanRaw || rawExtractedAddress;
 
-      // Nạp cấu hình mặc định (khối lượng, tên hàng hóa mặc định từ Cài đặt cửa hàng / Đơn hàng)
+      // Nạp cấu hình mặc định (khối lượng, tên hàng hóa mặc định, COD mặc định & cờ quy trình từ Cài đặt cửa hàng / Đơn hàng)
+      let ordAutoNormalizeAddress = true;
+      let ordRequireReviewOnLowConfidence = true;
       try {
-        let defWeightVnpost, defWeightJt, defGoodsName, defPkgWeight;
+        let defWeightVnpost, defWeightJt, defGoodsName, defPkgWeight, defCod = 0, ordSettingsObj = null;
         if (typeof chrome !== 'undefined' && chrome.storage?.local) {
           const res = await new Promise(r => {
             chrome.storage.local.get([
@@ -1215,19 +1437,27 @@
             });
           });
           const ord = res?.order_default_settings || {};
+          ordSettingsObj = Object.keys(ord).length > 0 ? ord : null;
           defWeightVnpost = ord.defaultWeight !== undefined ? Number(ord.defaultWeight) : res?.default_weight_vnpost;
           defWeightJt = ord.defaultWeightKg !== undefined ? Number(ord.defaultWeightKg) : res?.default_weight_jt;
           defGoodsName = ord.defaultItemName || ord.defaultGoodsName || res?.default_goods_name;
+          defCod = Number(ord.defaultCod) || 0;
+          if (ord.autoNormalizeAddress === false) ordAutoNormalizeAddress = false;
+          if (ord.requireReviewOnLowConfidence === false) ordRequireReviewOnLowConfidence = false;
           defPkgWeight = res?.default_package_weight || (typeof res?.activeShop === 'object' ? res.activeShop?.default_package_weight : null);
         }
-        if (!defWeightVnpost || !defWeightJt || !defGoodsName || !defPkgWeight) {
+        if (!ordSettingsObj || !defWeightVnpost || !defWeightJt || !defGoodsName || !defPkgWeight) {
           try {
             const raw = localStorage.getItem('order_default_settings');
             if (raw) {
               const obj = JSON.parse(raw);
+              if (!ordSettingsObj && obj && typeof obj === 'object') ordSettingsObj = obj;
               if (!defWeightVnpost && obj.defaultWeight) defWeightVnpost = Number(obj.defaultWeight);
               if (!defWeightJt && obj.defaultWeightKg) defWeightJt = Number(obj.defaultWeightKg);
               if (!defGoodsName && (obj.defaultItemName || obj.defaultGoodsName)) defGoodsName = obj.defaultItemName || obj.defaultGoodsName;
+              if (!defCod && obj.defaultCod) defCod = Number(obj.defaultCod) || 0;
+              if (obj.autoNormalizeAddress === false) ordAutoNormalizeAddress = false;
+              if (obj.requireReviewOnLowConfidence === false) ordRequireReviewOnLowConfidence = false;
             }
             if (!defWeightVnpost) defWeightVnpost = localStorage.getItem('default_weight_vnpost');
             if (!defWeightJt) defWeightJt = localStorage.getItem('default_weight_jt');
@@ -1235,11 +1465,29 @@
             if (!defPkgWeight) defPkgWeight = localStorage.getItem('default_package_weight');
           } catch (_) {}
         }
+        if (!ordSettingsObj && globalThis.__AF_ORDER_DEFAULTS__) {
+          const cachedOrd = globalThis.__AF_ORDER_DEFAULTS__;
+          if (!defWeightVnpost && cachedOrd.defaultWeight) defWeightVnpost = Number(cachedOrd.defaultWeight);
+          if (!defWeightJt && cachedOrd.defaultWeightKg) defWeightJt = Number(cachedOrd.defaultWeightKg);
+          if (!defGoodsName && cachedOrd.defaultItemName) defGoodsName = cachedOrd.defaultItemName;
+          if (!defCod && cachedOrd.defaultCod) defCod = Number(cachedOrd.defaultCod) || 0;
+          if (cachedOrd.autoNormalizeAddress === false) ordAutoNormalizeAddress = false;
+          if (cachedOrd.requireReviewOnLowConfidence === false) ordRequireReviewOnLowConfidence = false;
+        }
         // Kiểm tra OrderStorage.getActiveShop()
-        if ((!defPkgWeight || !defWeightVnpost) && typeof OrderStorage !== 'undefined' && typeof OrderStorage.getActiveShop === 'function') {
+        if ((!defPkgWeight || !defWeightVnpost || !ordSettingsObj) && typeof OrderStorage !== 'undefined' && typeof OrderStorage.getActiveShop === 'function') {
           try {
             const shop = await OrderStorage.getActiveShop().catch(() => null);
-            if (shop?.default_package_weight) defPkgWeight = shop.default_package_weight;
+            if (shop?.default_package_weight && !defPkgWeight) defPkgWeight = shop.default_package_weight;
+            if (shop?.order_defaults && typeof shop.order_defaults === 'object') {
+              const sOrd = shop.order_defaults;
+              if (!defGoodsName && (sOrd.defaultItemName || sOrd.defaultGoodsName)) defGoodsName = sOrd.defaultItemName || sOrd.defaultGoodsName;
+              if (!defWeightVnpost && sOrd.defaultWeight) defWeightVnpost = Number(sOrd.defaultWeight);
+              if (!defWeightJt && sOrd.defaultWeightKg) defWeightJt = Number(sOrd.defaultWeightKg);
+              if (!defCod && sOrd.defaultCod) defCod = Number(sOrd.defaultCod) || 0;
+              if (sOrd.autoNormalizeAddress === false) ordAutoNormalizeAddress = false;
+              if (sOrd.requireReviewOnLowConfidence === false) ordRequireReviewOnLowConfidence = false;
+            }
           } catch (_) {}
         }
 
@@ -1301,6 +1549,12 @@
           localResult.weightGrams = vnpWeight;
         }
         if (defGoodsName && typeof defGoodsName === 'string' && defGoodsName.trim()) localResult.defaultGoodsName = defGoodsName.trim();
+        if (defCod > 0 && !localResult.codFound && !localResult.codExplicitZero && (!localResult.codAmount || Number(localResult.codAmount) === 0)) {
+          localResult.codAmount = defCod;
+          localResult.codFromDefault = true;
+        }
+        localResult.autoNormalizeAddress = ordAutoNormalizeAddress;
+        localResult.requireReviewOnLowConfidence = ordRequireReviewOnLowConfidence;
       } catch (_) {}
 
       if (!localResult.orderCode || localResult.orderCode === '—' || localResult.orderCode === '-' || !localResult.orderCode.trim()) {
@@ -1379,10 +1633,11 @@
         localResult.addressParts = {
           ward:     addrResult.ward     || '',
           district: addrResult.district || '',
-          province: addrResult.province || ''
+          province: addrResult.province || '',
+          street:   addrResult.street   || ''
         };
       } else {
-        localResult.addressParts = { ward: '', district: '', province: '' };
+        localResult.addressParts = { street: '', ward: '', district: '', province: '' };
       }
       globalThis.parsedDataStore = localResult;
       try {
@@ -1412,8 +1667,8 @@
           ? twoLevelText
           : cleanText;
 
-        // Tự động gán địa chỉ chuẩn hóa phù hợp vào ô nhận hàng chính (không chèn quận nếu là 2 cấp)
-        if (preferredAddress && preferredAddress !== 'không tìm thấy') {
+        // Tự động gán địa chỉ chuẩn hóa phù hợp vào ô nhận hàng chính khi autoNormalizeAddress được bật
+        if (ordAutoNormalizeAddress !== false && preferredAddress && preferredAddress !== 'không tìm thấy') {
           localResult.address = preferredAddress;
         }
 
@@ -1700,6 +1955,7 @@
                 if (engResult && engResult.fullAddress) {
                   currentData.address = engResult.fullAddress;
                   currentData.addressParts = {
+                    street: engResult.street || '',
                     ward: engResult.ward || '',
                     district: engResult.district || '',
                     province: engResult.province || ''
@@ -3254,7 +3510,7 @@
         weight: globalThis.parsedDataStore?.explicitWeightGrams || globalThis.parsedDataStore?.weight || globalThis.parsedDataStore?.weightGrams || globalThis.parsedDataStore?.defaultWeightVnpost || 200,
         weightGrams: globalThis.parsedDataStore?.explicitWeightGrams || globalThis.parsedDataStore?.weightGrams || globalThis.parsedDataStore?.defaultWeightVnpost || 200,
         defaultWeightVnpost: globalThis.parsedDataStore?.defaultWeightVnpost || 200,
-        productItem: globalThis.parsedDataStore?.productItem || globalThis.parsedDataStore?.defaultGoodsName || '',
+        productItem: globalThis.parsedDataStore?.productItem || globalThis.parsedDataStore?.defaultGoodsName || globalThis.__AF_ORDER_DEFAULTS__?.defaultItemName || '',
         extraNote: globalThis.parsedDataStore?.extraNote || '',
         timestamp: Date.now()
       };

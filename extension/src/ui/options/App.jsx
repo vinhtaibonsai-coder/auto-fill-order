@@ -387,12 +387,31 @@ export default function App() {
               window.dispatchEvent(new CustomEvent('submitted-orders-updated', { detail: payload }));
               window.dispatchEvent(new CustomEvent('orders-updated', { detail: payload }));
               window.dispatchEvent(new CustomEvent('customer-hub-updated', { detail: payload }));
+              // Ưu tiên 5: Phát sự kiện đồng bộ trạng thái đơn khi hãng cập nhật trạng thái
+              const prevStatus = payload?.old?.status;
+              const nextStatus = payload?.new?.status;
+              if (payload?.eventType === 'UPDATE' && prevStatus && nextStatus && String(prevStatus).toLowerCase() !== String(nextStatus).toLowerCase()) {
+                window.dispatchEvent(new CustomEvent('order-status-updated', {
+                  detail: {
+                    ...payload.new,
+                    orderId: payload.new?.id,
+                    orderCode: payload.new?.order_code || payload.new?.orderCode || '',
+                    trackingCode: payload.new?.tracking_code || payload.new?.trackingCode || '',
+                    oldStatus: prevStatus,
+                    newStatus: nextStatus
+                  }
+                }));
+              }
               if (typeof chrome !== 'undefined' && chrome.storage?.local) {
                 chrome.storage.local.set({ last_submitted_order_sync: Date.now() }).catch(() => {});
               }
               if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
                 chrome.runtime.sendMessage({ type: 'cloud_sync_update', table: 'submitted_orders', payload }).catch(() => {});
               }
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, (payload) => {
+              // Ưu tiên 5: Thông báo real-time đa màn hình (TopHeader, Notifications, các trang khác)
+              window.dispatchEvent(new CustomEvent('notifications-updated', { detail: payload }));
             })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
               window.dispatchEvent(new CustomEvent('draft-queue-updated', { detail: payload }));

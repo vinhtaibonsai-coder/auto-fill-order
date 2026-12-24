@@ -143,7 +143,8 @@
         confidence: clampConfidence(input.confidence),
         sourceType: input.sourceType || 'legacy',
         verified: Boolean(input.verified),
-        updatedAt: input.updatedAt || Date.now()
+        updatedAt: input.updatedAt || Date.now(),
+        engineVersion: input.engineVersion ?? metadata.engineVersion ?? null
       };
     }
     const normalizedValue = normalizeAddressValue(input);
@@ -153,7 +154,8 @@
       confidence: clampConfidence(metadata.confidence ?? input?.confidence ?? 90),
       sourceType,
       verified: Boolean(metadata.verified ?? input?.verified ?? sourceType === 'admin_verified'),
-      updatedAt: metadata.updatedAt || Date.now()
+      updatedAt: metadata.updatedAt || Date.now(),
+      engineVersion: metadata.engineVersion ?? input?.engineVersion ?? null
     };
   }
 
@@ -495,7 +497,12 @@
       const verified = Boolean(options.verified || sourceType === 'admin_verified' || sourceType === 'human_confirmed');
       if (!verified && confidence < 85) return null;
 
-      const incoming = toCacheEntry(correctAddressObj, { confidence, sourceType, verified });
+      const incoming = toCacheEntry(correctAddressObj, {
+        confidence,
+        sourceType,
+        verified,
+        engineVersion: options.engineVersion ?? globalThis.ADDRESS_PARSER_VERSION ?? null
+      });
       if (typeof globalThis.AddressSanitizer !== 'undefined' && typeof globalThis.AddressSanitizer.cleanObject === 'function' && incoming.normalizedValue) {
         incoming.normalizedValue = globalThis.AddressSanitizer.cleanObject(incoming.normalizedValue);
       }
@@ -600,7 +607,7 @@
               ? globalThis.AddressSanitizer.cleanObject(entry.normalizedValue)
               : entry.normalizedValue;
             this._enqueue(shopId, { action: 'hit', category: 'address_raw', raw_key: rawKey, hit_delta: 1 }).catch(() => {});
-            return { match: matchVal, confidence: entry.confidence, source: 'akb_raw', sourceType: entry.sourceType, verified: entry.verified };
+            return { match: matchVal, confidence: entry.confidence, source: 'akb_raw', sourceType: entry.sourceType, verified: entry.verified, engineVersion: entry.engineVersion ?? null };
           }
         }
         if (BUILTIN_SEEDED_LEARNING[rawKey]) {
@@ -620,7 +627,7 @@
             ? globalThis.AddressSanitizer.cleanObject(entry.normalizedValue)
             : entry.normalizedValue;
           this._enqueue(shopId, { action: 'hit', category: 'customer_phone', raw_key: phoneKey, hit_delta: 1 }).catch(() => {});
-          return { match: matchVal, confidence: entry.confidence, source: 'akb_phone', sourceType: entry.sourceType, verified: entry.verified };
+          return { match: matchVal, confidence: entry.confidence, source: 'akb_phone', sourceType: entry.sourceType, verified: entry.verified, engineVersion: entry.engineVersion ?? null };
         }
       }
       return null;

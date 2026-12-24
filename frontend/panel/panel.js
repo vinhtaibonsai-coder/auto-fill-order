@@ -453,6 +453,10 @@
               <button id="panel-menu-privacy" type="button" role="menuitem">🛡️ Chính sách bảo mật</button>
               <button id="panel-menu-logout" type="button" role="menuitem">⇥ Đăng xuất</button>
             </div>
+            <div id="panel-order-defaults-strip" class="panel-defaults-strip" title="Cấu hình mặc định đơn hàng đang áp dụng từ Cài đặt cửa hàng">
+              <span id="panel-defaults-summary" class="panel-defaults-summary">⚙ Mặc định: Hàng hóa · 200g</span>
+              <button id="panel-btn-sync-defaults" class="panel-defaults-sync-btn" type="button" title="Đồng bộ cấu hình mặc định từ Cloud">↻</button>
+            </div>
           </div>
         </div>
 
@@ -702,6 +706,17 @@
               <button id="customer-history-search-btn" type="button">Tìm</button>
             </div>
             <div id="customer-history-result" class="customer-history-result">Đang cập nhật lịch sử khách hàng...</div>
+          </section>
+
+          <section id="saved-address-templates-card" class="saved-address-templates-card" hidden>
+            <div class="saved-address-templates-heading">
+              <div class="customer-history-title-wrap">
+                <span class="customer-history-icon">📌</span>
+                <strong>Mẫu địa chỉ khách hàng</strong>
+              </div>
+              <button id="btn-save-address-template" type="button" class="saved-address-add-btn" title="Lưu địa chỉ đang hiển thị thành mẫu">+ Lưu mẫu</button>
+            </div>
+            <div id="saved-address-templates-list" class="saved-address-templates-list"></div>
           </section>
         </div>
 
@@ -1043,6 +1058,352 @@
         }
       };
 
+      // ─── ƯU TIÊN 4: GỢI Ý ĐƠN LẶP LẠI & MẪU ĐỊA CHỈ KHÁCH HÀNG ───────────
+      const getCustomerSuggestionsLib = () => globalThis.CustomerSuggestions || null;
+      const ADDRESS_TEMPLATES_STORAGE_KEY = (getCustomerSuggestionsLib() && getCustomerSuggestionsLib().SAVED_ADDRESS_TEMPLATES_KEY) || 'af_saved_address_templates_v1';
+      let savedAddressTemplates = [];
+      const showPanelToastSafe = (msg, type = 'success') => {
+        if (typeof showVnpostToast === 'function') showVnpostToast(msg, type);
+      };
+
+      const loadSavedAddressTemplates = async () => {
+        const lib = getCustomerSuggestionsLib();
+        return new Promise(resolve => {
+          const finish = (list) => {
+            savedAddressTemplates = lib ? lib.normalizeTemplateList(list) : (Array.isArray(list) ? list : []);
+            resolve(savedAddressTemplates);
+          };
+          try {
+            if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local && chrome.storage.local.get) {
+              chrome.storage.local.get([ADDRESS_TEMPLATES_STORAGE_KEY], (res) => {
+                finish((res && res[ADDRESS_TEMPLATES_STORAGE_KEY]) || []);
+              });
+            } else {
+              const raw = localStorage.getItem(ADDRESS_TEMPLATES_STORAGE_KEY);
+              finish(raw ? JSON.parse(raw) : []);
+            }
+          } catch (_) {
+            finish([]);
+          }
+        });
+      };
+
+      const persistSavedAddressTemplates = (list) => {
+        savedAddressTemplates = Array.isArray(list) ? list : [];
+        try {
+          if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local && chrome.storage.local.set) {
+            chrome.storage.local.set({ [ADDRESS_TEMPLATES_STORAGE_KEY]: savedAddressTemplates });
+          } else {
+            localStorage.setItem(ADDRESS_TEMPLATES_STORAGE_KEY, JSON.stringify(savedAddressTemplates));
+          }
+        } catch (_) {}
+      };
+
+      const isBlankSuggestValue = (value) => {
+        const lib = getCustomerSuggestionsLib();
+        if (lib && typeof lib.isBlankValue === 'function') return lib.isBlankValue(value);
+        return value === undefined || value === null || String(value).trim() === '';
+      };
+
+      const getCurrentAddressValue = () => {
+        const storeAddr = globalThis.parsedDataStore && globalThis.parsedDataStore.address;
+        if (!isBlankSuggestValue(storeAddr)) return String(storeAddr).trim();
+        const el = root.getElementById('rev-address');
+        const domAddr = el ? String(el.textContent || '').trim() : '';
+        if (!isBlankSuggestValue(domAddr)) return domAddr;
+        return '';
+      };
+
+      const applyPanelFieldValues = async (fields) => {
+        if (!fields || !globalThis.parsedDataStore) return [];
+        const applied = [];
+        const domMap = { name: 'rev-name', phone: 'rev-phone', address: 'rev-address', codAmount: 'rev-cod', orderCode: 'rev-code' };
+        for (const key of Object.keys(domMap)) {
+          if (fields[key] === undefined || fields[key] === null || fields[key] === '') continue;
+          let value = fields[key];
+          if (key === 'codAmount') {
+            value = Number(String(value).replace(/\D/g, '')) || 0;
+          }
+          const el = root.getElementById(domMap[key]);
+          if (key === 'orderCode') {
+            const platId = typeof getCurrentPlatform === 'function' ? (getCurrentPlatform()?.id || getCurrentPlatform()) : 'vnpost';
+            if (platId === 'vnpost' && typeof formatVNPostOrderCode === 'function' && value) {
+              value = formatVNPostOrderCode(String(value));
+            }
+          }
+          if (el) {
+            if (key === 'codAmount') el.textContent = Number(value).toLocaleString('vi-VN') + ' đ';
+            else el.textContent = String(value);
+          }
+          globalThis.parsedDataStore[key] = value;
+          if (key === 'codAmount') globalThis.parsedDataStore.codExplicitZero = value === 0;
+          if (typeof onFieldEditHandler === 'function') {
+            try { await Promise.resolve(onFieldEditHandler(key, value)); } catch (_) {}
+          }
+          applied.push(key);
+        }
+        if (fields.productItem !== undefined && fields.productItem !== null && String(fields.productItem).trim() !== '') {
+          globalThis.parsedDataStore.productItem = String(fields.productItem).trim();
+          applied.push('productItem');
+        }
+        if (fields.extraNote !== undefined && fields.extraNote !== null && String(fields.extraNote).trim() !== '') {
+          globalThis.parsedDataStore.extraNote = String(fields.extraNote).trim();
+          applied.push('extraNote');
+        }
+        if (typeof updateOrderReadinessBadge === 'function') {
+          try { updateOrderReadinessBadge(globalThis.parsedDataStore); } catch (_) {}
+        }
+        return applied;
+      };
+
+      const saveAddressAsTemplate = (addressOverride, labelOverride) => {
+        const lib = getCustomerSuggestionsLib();
+        if (!lib) {
+          showPanelToastSafe('Tính năng mẫu địa chỉ chưa sẵn sàng.', 'warning');
+          return;
+        }
+        const address = String(addressOverride || getCurrentAddressValue() || '').trim();
+        if (!address) {
+          showPanelToastSafe('Chưa có địa chỉ để lưu thành mẫu.', 'warning');
+          return;
+        }
+        let label = labelOverride;
+        if (label === undefined) {
+          const fallbackLabel = String((globalThis.parsedDataStore && globalThis.parsedDataStore.name) || address.slice(0, 28)).trim();
+          label = typeof window.prompt === 'function' ? window.prompt('Đặt tên cho mẫu địa chỉ:', fallbackLabel) : fallbackLabel;
+          if (label === null) return;
+        }
+        const next = lib.upsertAddressTemplate(savedAddressTemplates, {
+          label: String(label || '').trim() || address.slice(0, 32),
+          address,
+          name: (globalThis.parsedDataStore && globalThis.parsedDataStore.name) || '',
+          phone: (globalThis.parsedDataStore && globalThis.parsedDataStore.phone) || '',
+          note: (globalThis.parsedDataStore && globalThis.parsedDataStore.extraNote) || ''
+        });
+        persistSavedAddressTemplates(next);
+        renderSavedAddressTemplates();
+        showPanelToastSafe('Đã lưu mẫu địa chỉ khách hàng.', 'success');
+      };
+
+      const renderSavedAddressTemplates = () => {
+        const card = root.getElementById('saved-address-templates-card');
+        const listEl = root.getElementById('saved-address-templates-list');
+        if (!card || !listEl) return;
+        const lib = getCustomerSuggestionsLib();
+        const currentAddress = getCurrentAddressValue();
+        const templates = lib ? lib.sortAddressTemplates(savedAddressTemplates) : savedAddressTemplates;
+        savedAddressTemplates = templates;
+        const shouldShow = templates.length > 0 || Boolean(currentAddress);
+        card.hidden = !shouldShow;
+        if (!shouldShow) return;
+        listEl.replaceChildren();
+        if (templates.length === 0) {
+          const hint = document.createElement('div');
+          hint.className = 'saved-address-templates-empty';
+          hint.textContent = 'Chưa có mẫu. Bấm "+ Lưu mẫu" để lưu địa chỉ hiện tại dùng lại cho đơn sau.';
+          listEl.appendChild(hint);
+          return;
+        }
+        templates.forEach(tpl => {
+          const row = document.createElement('div');
+          row.className = 'saved-address-template-item';
+
+          const applyBtn = document.createElement('button');
+          applyBtn.type = 'button';
+          applyBtn.className = 'saved-address-template-apply';
+          applyBtn.title = 'Áp dụng mẫu địa chỉ này';
+          const labelSpan = document.createElement('strong');
+          labelSpan.className = 'saved-address-template-label';
+          labelSpan.textContent = tpl.label || tpl.address.slice(0, 32);
+          const addrSpan = document.createElement('span');
+          addrSpan.className = 'saved-address-template-address';
+          addrSpan.textContent = tpl.address + (Number(tpl.useCount) > 0 ? ` · ${tpl.useCount} lần` : '');
+          applyBtn.append(labelSpan, addrSpan);
+          applyBtn.addEventListener('click', async () => {
+            const fields = { address: tpl.address };
+            if (isBlankSuggestValue(globalThis.parsedDataStore && globalThis.parsedDataStore.name) && tpl.name) fields.name = tpl.name;
+            if (isBlankSuggestValue(globalThis.parsedDataStore && globalThis.parsedDataStore.phone) && tpl.phone) fields.phone = tpl.phone;
+            await applyPanelFieldValues(fields);
+            const currentLib = getCustomerSuggestionsLib();
+            const updated = currentLib ? currentLib.recordAddressTemplateUsage(savedAddressTemplates, tpl.id) : savedAddressTemplates;
+            persistSavedAddressTemplates(updated);
+            renderSavedAddressTemplates();
+            showPanelToastSafe(`Đã áp dụng mẫu địa chỉ: ${tpl.label}`, 'success');
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'saved-address-template-delete';
+          delBtn.textContent = '×';
+          delBtn.title = 'Xóa mẫu địa chỉ này';
+          delBtn.setAttribute('aria-label', 'Xóa mẫu địa chỉ');
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof window.confirm === 'function' && !window.confirm(`Xóa mẫu địa chỉ "${tpl.label}"?`)) return;
+            const currentLib = getCustomerSuggestionsLib();
+            const next = currentLib
+              ? currentLib.removeAddressTemplate(savedAddressTemplates, tpl.id)
+              : savedAddressTemplates.filter(item => item.id !== tpl.id);
+            persistSavedAddressTemplates(next);
+            renderSavedAddressTemplates();
+            showPanelToastSafe('Đã xóa mẫu địa chỉ.', 'info');
+          });
+
+          row.append(applyBtn, delBtn);
+          listEl.appendChild(row);
+        });
+      };
+
+      const renderRepeatSuggestionCard = (suggestions) => {
+        if (!suggestions || !suggestions.hasHistory) return null;
+        const lib = getCustomerSuggestionsLib();
+        const card = document.createElement('div');
+        card.className = 'customer-repeat-suggestions';
+        card.id = 'customer-repeat-suggestions';
+
+        const head = document.createElement('div');
+        head.className = 'repeat-suggestions-head';
+        const title = document.createElement('strong');
+        title.textContent = 'Gợi ý đơn lặp lại';
+        const tier = document.createElement('span');
+        tier.className = 'repeat-tier-badge';
+        tier.textContent = `${suggestions.tierLabel} · ${suggestions.totalOrders} đơn`;
+        head.append(title, tier);
+        card.appendChild(head);
+
+        const meta = document.createElement('div');
+        meta.className = 'repeat-suggestions-meta';
+        const metaParts = [];
+        if (suggestions.lastOrderAt) metaParts.push('Lần cuối: ' + formatHistoryDateTime(suggestions.lastOrderAt));
+        if (suggestions.totalCod > 0) metaParts.push('Tổng COD: ' + Number(suggestions.totalCod).toLocaleString('vi-VN') + ' đ');
+        if (suggestions.daysSinceLastOrder !== null && suggestions.daysSinceLastOrder !== undefined) {
+          metaParts.push(suggestions.daysSinceLastOrder === 0 ? 'Mua hôm nay' : `${suggestions.daysSinceLastOrder} ngày trước`);
+        }
+        meta.textContent = metaParts.join(' · ');
+        if (meta.textContent) card.appendChild(meta);
+
+        const latest = (suggestions.suggestions || []).find(item => item.type === 'order');
+        if (latest) {
+          const reuseBtn = document.createElement('button');
+          reuseBtn.type = 'button';
+          reuseBtn.className = 'repeat-reuse-latest-btn';
+          const main = document.createElement('span');
+          main.textContent = '🔁 Điền lại đơn gần nhất';
+          const sub = document.createElement('span');
+          sub.className = 'repeat-reuse-sub';
+          sub.textContent = `${latest.description} · chỉ điền ô còn trống`;
+          reuseBtn.append(main, sub);
+          reuseBtn.addEventListener('click', async () => {
+            if (!globalThis.parsedDataStore || !lib) return;
+            const applied = lib.applyRepeatSuggestion(globalThis.parsedDataStore, latest, { overwrite: false });
+            if (!applied.appliedFields.length) {
+              showPanelToastSafe('Các trường gợi ý đã có dữ liệu, không ghi đè.', 'info');
+              return;
+            }
+            const fieldsToApply = {};
+            applied.appliedFields.forEach(field => { fieldsToApply[field] = applied.order[field]; });
+            await applyPanelFieldValues(fieldsToApply);
+            showPanelToastSafe(`Đã điền ${applied.appliedFields.length} trường từ đơn gần nhất.`, 'success');
+          });
+          card.appendChild(reuseBtn);
+        }
+
+        const addressInsights = suggestions.addressInsights || [];
+        if (addressInsights.length > 0) {
+          const chipLabel = document.createElement('div');
+          chipLabel.className = 'repeat-chip-label';
+          chipLabel.textContent = 'Địa chỉ hay dùng';
+          card.appendChild(chipLabel);
+          const row = document.createElement('div');
+          row.className = 'repeat-chip-row';
+          addressInsights.slice(0, 3).forEach(item => {
+            const wrap = document.createElement('span');
+            wrap.className = 'repeat-address-chip-wrap';
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'repeat-address-chip';
+            chip.textContent = `${item.address} · ${item.count} lần`;
+            chip.title = 'Áp dụng địa chỉ này';
+            chip.addEventListener('click', async () => {
+              await applyPanelFieldValues({ address: item.address });
+              showPanelToastSafe('Đã áp dụng địa chỉ hay dùng.', 'success');
+            });
+            const star = document.createElement('button');
+            star.type = 'button';
+            star.className = 'repeat-address-save-btn';
+            star.textContent = '☆';
+            star.title = 'Lưu địa chỉ này vào mẫu';
+            star.setAttribute('aria-label', 'Lưu địa chỉ vào mẫu');
+            star.addEventListener('click', (e) => {
+              e.stopPropagation();
+              saveAddressAsTemplate(item.address, item.address.slice(0, 32));
+            });
+            wrap.append(chip, star);
+            row.appendChild(wrap);
+          });
+          card.appendChild(row);
+        }
+
+        const goodsInsights = suggestions.goodsInsights || [];
+        if (goodsInsights.length > 0) {
+          const chipLabel = document.createElement('div');
+          chipLabel.className = 'repeat-chip-label';
+          chipLabel.textContent = 'Món hay mua';
+          card.appendChild(chipLabel);
+          const row = document.createElement('div');
+          row.className = 'repeat-chip-row';
+          goodsInsights.slice(0, 3).forEach(item => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'repeat-goods-chip';
+            chip.textContent = `${item.goods} · ${item.count} lần`;
+            chip.title = 'Ghi nhận hàng hóa cho đơn mới';
+            chip.addEventListener('click', () => {
+              if (!globalThis.parsedDataStore) return;
+              globalThis.parsedDataStore.productItem = item.goods;
+              showPanelToastSafe(`Đã ghi nhận hàng hóa: ${item.goods}`, 'success');
+            });
+            row.appendChild(chip);
+          });
+          card.appendChild(row);
+        }
+
+        return card;
+      };
+
+      root.getElementById('btn-save-address-template')?.addEventListener('click', () => saveAddressAsTemplate());
+      globalThis.renderPanelSavedAddressTemplates = renderSavedAddressTemplates;
+      loadSavedAddressTemplates().finally(() => renderSavedAddressTemplates());
+
+      if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage && !globalThis.__afCustomerHistoryRealtimeBound) {
+        globalThis.__afCustomerHistoryRealtimeBound = true;
+        let customerRefreshTimer = null;
+        const scheduleCustomerHistoryRefresh = () => {
+          const lastQuery = globalThis.__afLastCustomerLookupQuery;
+          if (!lastQuery) return;
+          if (customerRefreshTimer) clearTimeout(customerRefreshTimer);
+          customerRefreshTimer = setTimeout(() => {
+            if (typeof globalThis.lookupPanelCustomerHistory === 'function') {
+              globalThis.lookupPanelCustomerHistory(lastQuery);
+            }
+          }, 600);
+        };
+        chrome.runtime.onMessage.addListener((msg) => {
+          if (!msg) return;
+          const relevantType = msg.type === 'cloud_sync_update' || msg.type === 'order_submitted' || msg.type === 'submitted_orders_updated';
+          if (relevantType && (!msg.table || msg.table === 'submitted_orders')) {
+            scheduleCustomerHistoryRefresh();
+          }
+        });
+        if (chrome.storage && chrome.storage.onChanged) {
+          chrome.storage.onChanged.addListener((changes, areaName) => {
+            if (areaName === 'local' && changes && changes.last_submitted_order_sync) {
+              scheduleCustomerHistoryRefresh();
+            }
+          });
+        }
+      }
+
       const lookupCustomerHistory = async (query) => {
         const card = root.getElementById('customer-history-card');
         const resultEl = root.getElementById('customer-history-result');
@@ -1050,11 +1411,13 @@
         if (!card || !resultEl) return;
 
         const rawQuery = String(query || '').trim();
+        globalThis.__afLastCustomerLookupQuery = rawQuery;
         if (!rawQuery) {
           card.hidden = true;
           resultEl.textContent = 'Chưa có thông tin khách hàng để xem lịch sử.';
           if (countEl) { countEl.textContent = ''; countEl.hidden = true; }
           setCustomerOrderCountBadge(0);
+          renderSavedAddressTemplates();
           return;
         }
 
@@ -1148,6 +1511,11 @@
           return timeB - timeA;
         });
 
+        const customerSuggestionsLib = getCustomerSuggestionsLib();
+        const repeatSuggestions = customerSuggestionsLib
+          ? customerSuggestionsLib.buildRepeatOrderSuggestions(combinedOrders, rawQuery)
+          : null;
+
         const customerData = cloud?.customer || null;
         const totalCount = Math.max(
           Number(customerData?.total_orders || 0),
@@ -1183,6 +1551,10 @@
         headerInfo.appendChild(summary);
         resultEl.appendChild(headerInfo);
 
+        // 1b. Ưu tiên 4: Gợi ý đơn lặp lại (chỉ điền ô còn trống, tuyệt đối không ghi đè dữ liệu đã nhập)
+        const repeatSuggestionsEl = renderRepeatSuggestionCard(repeatSuggestions);
+        if (repeatSuggestionsEl) resultEl.appendChild(repeatSuggestionsEl);
+
         // 2. Render danh sách đơn hàng đã lên (Hiển thị mã đơn, ngày giờ lên đơn, bấm vào xem chi tiết)
         if (combinedOrders.length > 0) {
           const ordersSectionTitle = document.createElement('div');
@@ -1204,6 +1576,9 @@
             const timeDisplay = formatHistoryDateTime(order.submittedAt);
             const codDisplay = Number(order.codAmount || 0).toLocaleString('vi-VN') + ' đ';
             const carrierDisplay = (order.carrier || '').toUpperCase();
+            const statusLabel = customerSuggestionsLib && typeof customerSuggestionsLib.getOrderStatusLabel === 'function'
+              ? customerSuggestionsLib.getOrderStatusLabel(order.status)
+              : '';
 
             // Summary Header row
             const summaryRow = document.createElement('div');
@@ -1216,6 +1591,7 @@
                 </div>
                 <div class="customer-history-order-meta">
                   ${carrierDisplay ? `<span class="order-carrier-badge carrier-${carrierDisplay.toLowerCase()}">${escapeHTML(carrierDisplay)}</span>` : ''}
+                  ${statusLabel ? `<span class="order-status-badge" title="Trạng thái giao hàng">${escapeHTML(statusLabel)}</span>` : ''}
                   <span class="order-time-badge" title="Thời gian lên đơn">🕒 ${escapeHTML(timeDisplay)}</span>
                 </div>
               </div>
@@ -1361,6 +1737,14 @@
           });
           resultEl.appendChild(addressList);
         }
+
+        renderSavedAddressTemplates();
+        return {
+          customer: customerData,
+          orders: combinedOrders,
+          addresses: cloud?.addresses || [],
+          suggestions: repeatSuggestions
+        };
       };
       globalThis.lookupPanelCustomerHistory = lookupCustomerHistory;
 
@@ -2186,7 +2570,7 @@
           weightGrams: isJtPlatform ? Math.round(jtDefaultWeight * 1000) : vnpDefaultWeight,
           imageThumbnail: base64Data,
           rawText: textSummary,
-          addressParts: { ward: '', district: '', province: '' }
+          addressParts: { street: '', ward: '', district: '', province: '' }
         };
 
         globalThis.parsedDataStore = parsed;
@@ -2339,14 +2723,17 @@
         if (dupAlert) dupAlert.style.display = 'none';
         const historyCard = root.getElementById('customer-history-card');
         if (historyCard) historyCard.hidden = true;
+        globalThis.__afLastCustomerLookupQuery = '';
         if (typeof setCustomerOrderCountBadge === 'function') {
           setCustomerOrderCountBadge(0);
         }
+        renderSavedAddressTemplates();
         updateOrderReadinessBadge(null);
       };
 
       window.addEventListener('autofill:clear-order', () => {
         globalThis.parsedDataStore = null;
+        globalThis.__afLastCustomerLookupQuery = '';
         if (typeof globalThis.resetSourceOrderCard === 'function') {
           globalThis.resetSourceOrderCard();
         }
@@ -2471,14 +2858,26 @@
 
         // XỬ LÝ DÁN ẢNH (Ctrl+V) VÀO TEXTAREA
         txtArea.addEventListener('paste', (e) => {
-          // Nếu clipboard có text thì ưu tiên dán text bình thường, và tự động kích hoạt bóc tách
+          // Nếu clipboard có text thì ưu tiên dán text bình thường, và tự động kích hoạt bóc tách khi autoParse đang bật
           const plainText = e.clipboardData?.getData('text/plain');
           if (plainText && plainText.trim().length > 0) {
-            window.setTimeout(() => {
-              if (typeof onParseHandler === 'function') {
-                onParseHandler();
+            let shouldAutoParse = globalThis.__AF_ORDER_DEFAULTS__?.autoParse !== false;
+            try {
+              if (globalThis.__AF_ORDER_DEFAULTS__ === undefined) {
+                const rawOrd = localStorage.getItem('order_default_settings');
+                if (rawOrd) {
+                  const parsedOrd = JSON.parse(rawOrd);
+                  if (parsedOrd && parsedOrd.autoParse === false) shouldAutoParse = false;
+                }
               }
-            }, 80);
+            } catch (_) {}
+            if (shouldAutoParse) {
+              window.setTimeout(() => {
+                if (typeof onParseHandler === 'function') {
+                  onParseHandler();
+                }
+              }, 80);
+            }
             return;
           }
 
@@ -2768,6 +3167,113 @@
           });
         }
       }
+
+      // ─── HIỂN THỊ & ĐỒNG BỘ LIVE CẤU HÌNH MẶC ĐỊNH ĐƠN HÀNG ───
+      (function initOrderDefaultsStrip() {
+        const summaryEl = root.getElementById('panel-defaults-summary');
+        const syncBtn = root.getElementById('panel-btn-sync-defaults');
+        if (!summaryEl) return;
+
+        const isKgCarrier = platformObj.id === 'jt' || platformObj.id === 'ghtk';
+
+        const renderSummary = (ord = {}, extra = {}) => {
+          const itemName = String(ord.defaultItemName || ord.defaultGoodsName || extra.defaultGoodsName || '').trim() || 'Hàng hóa';
+          const pkgNum = Number(extra.pkgWeight) || 0;
+          const vnpNum = Number(ord.defaultWeight) || Number(extra.vnpWeight) || 0;
+          const jtNum = Number(ord.defaultWeightKg) || Number(extra.jtWeight) || 0;
+
+          let gramVal = vnpNum > 0 ? vnpNum : (pkgNum >= 10 ? pkgNum : (pkgNum > 0 ? Math.round(pkgNum * 1000) : 200));
+          if ((gramVal === 200 || gramVal === 500) && pkgNum > 0 && pkgNum !== 200 && pkgNum !== 500) {
+            gramVal = pkgNum >= 10 ? pkgNum : Math.round(pkgNum * 1000);
+          } else if (gramVal === 200 && jtNum > 0 && jtNum !== 0.2 && jtNum !== 0.5) {
+            gramVal = jtNum >= 10 ? jtNum : Math.round(jtNum * 1000);
+          }
+
+          let kgVal = jtNum > 0 ? jtNum : (pkgNum > 0 ? (pkgNum >= 10 ? pkgNum / 1000 : pkgNum) : (gramVal / 1000));
+          if ((kgVal === 0.2 || kgVal === 0.5) && pkgNum > 0 && pkgNum !== 200 && pkgNum !== 500) {
+            kgVal = pkgNum >= 10 ? pkgNum / 1000 : pkgNum;
+          } else if (kgVal === 0.2 && gramVal > 0 && gramVal !== 200 && gramVal !== 500) {
+            kgVal = gramVal >= 10 ? gramVal / 1000 : gramVal;
+          }
+
+          const weightLabel = isKgCarrier ? `${kgVal}kg` : `${gramVal.toLocaleString('vi-VN')}g`;
+          const codVal = Number(ord.defaultCod) || 0;
+          const codLabel = codVal > 0 ? ` · COD ${codVal.toLocaleString('vi-VN')}đ` : '';
+          summaryEl.textContent = `⚙ Mặc định: ${itemName} · ${weightLabel}${codLabel}`;
+          summaryEl.title = `Hàng: ${itemName} | VNPost/Viettel: ${gramVal}g | J&T/GHTK: ${kgVal}kg${codLabel} | AutoParse: ${ord.autoParse !== false ? 'Bật' : 'Tắt'}`;
+        };
+
+        const loadAndRenderDefaults = () => {
+          if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+            chrome.storage.local.get([
+              'order_default_settings',
+              'default_goods_name',
+              'default_weight_vnpost',
+              'default_weight_jt',
+              'default_package_weight'
+            ], (res) => {
+              if (chrome.runtime?.lastError) return;
+              const ord = res?.order_default_settings || globalThis.__AF_ORDER_DEFAULTS__ || {};
+              if (ord && Object.keys(ord).length > 0 && !globalThis.__AF_ORDER_DEFAULTS__) {
+                globalThis.__AF_ORDER_DEFAULTS__ = ord;
+              }
+              renderSummary(ord, {
+                defaultGoodsName: res?.default_goods_name,
+                vnpWeight: res?.default_weight_vnpost,
+                jtWeight: res?.default_weight_jt,
+                pkgWeight: res?.default_package_weight
+              });
+            });
+            return;
+          }
+          try {
+            const ord = JSON.parse(localStorage.getItem('order_default_settings') || '{}');
+            renderSummary(ord, {
+              defaultGoodsName: localStorage.getItem('default_goods_name'),
+              vnpWeight: localStorage.getItem('default_weight_vnpost'),
+              jtWeight: localStorage.getItem('default_weight_jt'),
+              pkgWeight: localStorage.getItem('default_package_weight')
+            });
+          } catch (_) {}
+        };
+
+        loadAndRenderDefaults();
+        window.addEventListener('autofill:order-defaults-updated', (ev) => {
+          if (ev?.detail) renderSummary(ev.detail, {});
+          else loadAndRenderDefaults();
+        });
+
+        if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
+          chrome.storage.onChanged.addListener((changes, areaName) => {
+            if (areaName !== 'local') return;
+            if (changes.order_default_settings || changes.default_goods_name || changes.default_weight_vnpost || changes.default_weight_jt || changes.default_package_weight) {
+              loadAndRenderDefaults();
+            }
+          });
+        }
+
+        if (syncBtn) {
+          syncBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (syncBtn.disabled) return;
+            syncBtn.disabled = true;
+            syncBtn.classList.add('is-spinning');
+            try {
+              const updated = typeof globalThis.syncOrderDefaultsFromCloud === 'function'
+                ? await globalThis.syncOrderDefaultsFromCloud(true)
+                : null;
+              loadAndRenderDefaults();
+              if (updated && typeof showVnpostToast === 'function') {
+                showVnpostToast('✅ Đã đồng bộ cấu hình mặc định từ Cloud!', 'success', 2600);
+              }
+            } finally {
+              syncBtn.disabled = false;
+              syncBtn.classList.remove('is-spinning');
+            }
+          });
+        }
+      })();
 
       // ─── TỰ ĐỘNG KẾT NỐI CLOUD + HIỂN THỊ TÊN MÁY ───
       (function autoConnectPanelCloud() {
@@ -4081,6 +4587,9 @@
       }
 
       updateOrderReadinessBadge(data);
+      if (typeof globalThis.renderPanelSavedAddressTemplates === 'function') {
+        globalThis.renderPanelSavedAddressTemplates();
+      }
       if (typeof globalThis.lookupPanelCustomerHistory === 'function') {
         globalThis.lookupPanelCustomerHistory(data.phone || data.name || '');
       }

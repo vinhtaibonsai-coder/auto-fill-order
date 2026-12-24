@@ -1,6 +1,6 @@
 {
   "testSuite": "G004 Carrier Browser Smoke Test",
-  "timestamp": "2026-12-15T10:07:38.973Z",
+  "timestamp": "2026-12-17T07:09:23.696Z",
   "carriers": {
     "vnpost": {
       "happyPath": {
